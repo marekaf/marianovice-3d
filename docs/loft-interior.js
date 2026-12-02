@@ -77,26 +77,6 @@ export function loftInteriorModel(data) {
     for (let plate = 0; plate < 2; plate++) cylinder(`rack_plate_${sign}_${plate}`, [6.335 + sign * (.74 + plate * .038), 16.90, 1.345], plate ? .18 : .225, .032, 'rubber', 'x');
     cylinder(`rack_collar_${sign}`, [6.335 + sign * .84, 16.90, 1.345], .044, .045, 'accent', 'x');
   }
-  const desk = {x0:4.7,z0:14.2,x1:6.3,z1:14.9,height:.75375};
-  footprints.push({name:'PC desk',...desk,provisional:true,source:'PC desk, monitor and dock in home-gym.md; 160 × 70 cm top and position are estimates'});
-  box('desk_top',desk.x0,desk.z0,.72875,1.6,.7,.025,'cabinet');
-  for(const [i,x] of [4.76,6.20].entries())for(const [j,z] of [14.26,14.80].entries())
-    box(`desk_leg_${i}_${j}`,x,z,.00375,.04,.04,.725,'metal');
-  box('desk_rear_rail',4.76,14.80,.65,1.48,.04,.065,'metal');
-  box('desk_monitor_foot',5.32,14.28,.75375,.36,.20,.012,'metal');
-  box('desk_monitor_stand',5.48,14.33,.76575,.04,.04,.18,'metal');
-  box('desk_monitor_body',5.19,14.32,.90,.62,.045,.36,'equipment', 'furniture');
-  box('desk_monitor_glass',5.20,14.366,.91,.60,.003,.34,'display');
-  box('desk_dock',5.96,14.30,.75375,.20,.10,.03,'equipment');
-  box('desk_keyboard',5.23,14.67,.75375,.45,.16,.02,'equipment');
-  box('desk_mouse',5.77,14.72,.75375,.065,.10,.035,'equipment');
-  cylinder('desk_chair_pedestal',[5.5,15.35,.24],.035,.44,'metal');
-  for(let i=0;i<5;i++){
-    const a=i/5*Math.PI*2;
-    beam(`desk_chair_base_${i}`,[5.5,15.35,.07],[5.5+Math.cos(a)*.28,15.35+Math.sin(a)*.28,.055],.035,.035,'metal');
-  }
-  box('desk_chair_seat',5.25,15.10,.44,.5,.5,.07,'upholstery');
-  box('desk_chair_back',5.25,15.55,.50,.5,.07,.45,'upholstery');
   const bike = { x0: 8.22, z0: 16.52, x1: 9.10, z1: 18.48, height: 1.15 };
   footprints.push({ name: 'Bike and smart trainer', ...bike, provisional: true, source: 'Generic direct-drive trainer and road bike; owned models not found in notes' });
   box('trainer_mat', 8.16, 16.48, .00375, 1.02, 2.05, .009, 'rubber');
@@ -144,14 +124,13 @@ export function loftInteriorModel(data) {
     { name: 'Door approach', x0: 6.5, z0: 14.18, x1: 7.65, z1: 15.1, height: 2 },
     { name: 'Main access', x0: 6.78, z0: 15.1, x1: 7.60, z1: 16.78, height: 2 },
     { name: 'Rack loading and exercise', x0: 5.10, z0: 16.10, x1: 7.56, z1: 18.68, height: 2.17, sharedUse: true },
-    { name: 'Desk chair access', x0: 4.7, z0: 14.9, x1: 6.3, z1: 15.9, height: 2, sharedUse: true },
     { name: 'Bike mounting', x0: 7.8, z0: 16.4, x1: 9.3, z1: 18.65, height: 1.8, sharedUse: true },
   ];
   return { name: 'Loft room details', floorHeight: 0, parts, materials, footprints, clearances, lights: [],
     notes: [
       'Loft room and landing use Champagne vinyl and Mocha 205F paint. Attic store remains concrete.',
-      'Room 2.02 holds the owned ATX PRX-720, a PC desk with monitor and dock, and a provisional direct-drive bike trainer. The previous cabinets are removed.',
-      'Rack dimensions follow the specified equipment. Desk, chair, monitor, dock, bike and trainer dimensions and positions are illustrative pending selection.',
+      'Room 2.02 holds the owned ATX PRX-720 and a provisional direct-drive bike trainer.',
+      'Rack dimensions follow the specified equipment. Bike and trainer dimensions and positions are illustrative pending selection.',
       'Rack top is 2.174 m above the model floor, leaving about 96 mm to the 2.27 m ceiling before fixtures. Rack pull-ups and standing overhead barbell presses do not fit the documented headroom.',
       'Exercise and mounting spaces are shared-use proposals, not safety certification. Confirm actual ceiling strip, floor loading, mat thickness and equipment envelopes on site.',
       'Existing measured ceiling and model floor datum are preserved. This is not a revised structural or headroom drawing.',
@@ -186,7 +165,6 @@ export function attachLoftInterior(THREE, loft, data, { buildModel, renderer, ap
   const atticFloorOffset = data.rooms.find(room=>room.id==='2.03').floorY - data.floorY;
   return { group, flooring, notes: model.notes, clearances: model.clearances, presets: {
     room: { position: [7.4, 1.65, 15.9], target: [7.35, .80, 17.8] },
-    desk: { position: [6.65, 1.4, 15.45], target: [5.3, .65, 14.6] },
     trainer: { position: [7.65, 1.5, 15.95], target: [8.65, .65, 17.5] },
     landing: { position: [8.75, 1.58, 15.1], target: [7.7, 1.1, 14.5] },
     attic: { position: [7.2, 1.55 + atticFloorOffset, 5.8], target: [6.7, 1.2 + atticFloorOffset, .9] },
