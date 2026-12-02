@@ -14,7 +14,7 @@ function loadScript(name) {
 
 export async function loadOfficeIntegration() {
   if (typeof OfficeRooms === 'undefined') await loadScript('office-rooms.js?v=4160387de045');
-  if (typeof OfficeFurniture === 'undefined') await loadScript('office-furniture.js?v=8df023c1bbba');
+  if (typeof OfficeFurniture === 'undefined') await loadScript('office-furniture.js?v=1247eb7dca78');
   return { createOffice, decorateWallMesh, attach };
 }
 
@@ -45,9 +45,9 @@ export function applyChampagneFloor(THREE, group, roomModel, renderer) {
   });
 }
 
-function createOffice(THREE, house, id, { buildModel, renderer, standing = false, shelfLed = true, doorOpen = false, finishesOnly = false } = {}) {
+function createOffice(THREE, house, id, { buildModel, renderer, standing = false, shelfLed = true, g8Position = 'rig', doorOpen = false, finishesOnly = false } = {}) {
   const roomModel = OfficeRooms.build(house, id, { doorOpen });
-  const furnitureModel = OfficeFurniture.build(id, { standing, shelfLed });
+  const furnitureModel = OfficeFurniture.build(id, { standing, shelfLed, g8Position });
   const shellModel = finishesOnly ? { ...roomModel, parts: roomModel.parts.filter(p => p.name.startsWith('plank_')) } : roomModel;
   const shell = buildModel(THREE, shellModel);
   applyChampagneFloor(THREE, shell, roomModel, renderer);

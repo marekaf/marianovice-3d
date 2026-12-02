@@ -60,6 +60,7 @@
     <h2>Explore</h2>
     <div class="views"><button data-view="cutaway">Desk wall</button><button data-view="reverse">Opposite wall</button><button data-view="plan">Floor plan</button><button data-view="doorway">From doorway</button><button data-view="seated">Seated view</button><button data-view="standing">Standing view</button></div>
     <label><input id="raised" type="checkbox">Raise work desk</label>
+    <label id="g8PositionControl">G8 position<select id="g8Position"><option value="rig">Racing cockpit</option><option value="desk">Autonomous desk</option></select></label>
     <label><input id="ceiling" type="checkbox">Show ceiling</label>
     <label><input id="doorOpen" type="checkbox">Open room door</label>
     <label id="shelfLedControl"><input id="shelfLed" type="checkbox" checked>Shelf LED</label>
@@ -74,12 +75,12 @@
   <main id="viewport"><div id="caption"></div><div id="hint"></div><div id="error" role="alert"></div></main>
   <script src="../house-interior.js?v=76e1603ce670"></script>
   <script src="office-rooms.js?v=4160387de045"></script>
-  <script src="office-furniture.js?v=8df023c1bbba"></script>
+  <script src="office-furniture.js?v=1247eb7dca78"></script>
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { buildModel } from '../model3d.js?v=fcc58a756a0b';
-    import { loadOfficeIntegration } from './office-integration.js?v=57c7d81042e0';
+    import { loadOfficeIntegration } from './office-integration.js?v=7893cf58437e';
     const officeIntegration = await loadOfficeIntegration();
     const viewport=document.querySelector('#viewport'), roomSelect=document.querySelector('#room');
     const raised=document.querySelector('#raised'), ceiling=document.querySelector('#ceiling');
@@ -146,9 +147,10 @@
       try {
         dispose(shell);dispose(furniture);
         ({roomModel,furnitureModel,shell,furniture}=officeIntegration.createOffice(THREE,HOUSE_INTERIOR,roomSelect.value,
-          {buildModel,renderer,doorOpen:document.querySelector('#doorOpen').checked,standing:raised.checked,shelfLed:document.querySelector('#shelfLed').checked}));
+          {buildModel,renderer,doorOpen:document.querySelector('#doorOpen').checked,standing:raised.checked,shelfLed:document.querySelector('#shelfLed').checked,g8Position:document.querySelector('#g8Position').value}));
         scene.add(shell,furniture);
         document.querySelector('#shelfLedControl').hidden=true;
+        document.querySelector('#g8PositionControl').hidden=roomSelect.value!=='1.05';
         const b=roomModel.bounds,cx=(b.x0+b.x1)/2,cz=(b.z0+b.z1)/2;
         sunlight.position.set(cx-5,6,cz-1);sunlight.target.position.set(cx,.5,cz);fill.position.set(cx+3,4,cz+2);
         document.querySelector('#description').textContent=roomSelect.value==='1.05'?'Liftor and Autonomous desks on the atrium wall, with the RECART cockpit at the east end. RUDSTA display cabinets and a lounge corner face them.':'An adjustable atrium-wall desk, sofa against the bathroom wall, and storage beside the niche.';
@@ -166,6 +168,7 @@
     raised.addEventListener('change',()=>build(false));ceiling.addEventListener('change',()=>applyView(false));
     document.querySelector('#doorOpen').addEventListener('change',()=>build(false));
     document.querySelector('#shelfLed').addEventListener('change',()=>build(false));
+    document.querySelector('#g8Position').addEventListener('change',()=>build(false));
     renderer.domElement.addEventListener('pointerdown',e=>{if(['seated','standing','doorway'].includes(view)){drag={x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId);}});
     renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;yaw-=(e.clientX-drag.x)*.004;pitch=Math.max(-1.2,Math.min(1.2,pitch-(e.clientY-drag.y)*.004));drag={x:e.clientX,y:e.clientY};eyeLook();});
     for(const event of ['pointerup','pointercancel','lostpointercapture'])renderer.domElement.addEventListener(event,()=>drag=null);

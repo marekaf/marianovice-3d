@@ -12,20 +12,31 @@ function bounds(part){
 }
 const local=part=>bounds(part).map(([a,b],i)=>[(a-[.45,12.45,0][i])*100,(b-[.45,12.45,0][i])*100]);
 const overlap=(a,b)=>a.every(([lo,hi],i)=>Math.min(hi,b[i][1])-Math.max(lo,b[i][0])>1e-8);
-for(const standing of [false,true]){
-  const model=OfficeFurniture.build('1.05',{standing});
+for(const standing of [false,true])for(const g8Position of ['rig','desk']){
+  const model=OfficeFurniture.build('1.05',{standing,g8Position});
   const get=name=>{const part=model.parts.find(p=>p.name===name);assert(part,name);return part;};
   const extent=(name,wanted)=>local(get(name)).forEach((range,i)=>range.forEach((v,j)=>close(v,wanted[i][j])));
   extent('liftor_top',[[0,160],[0,80],standing?[109.5,112]:[71.5,74]]);
-  extent('autonomous_top',[[160,295],[0,74],[71.5,74]]);
-  extent('autonomous_foot_1',[[259.7,266.7],[4,70],[0,2]]);
-  extent('autonomous_crossbar',[[163.5,263.2],[35,39],[64,68]]);
+  extent('autonomous_top',[[160,295],[5,79],[71.5,74]]);
+  extent('autonomous_foot_1',[[259.7,266.7],[9,75],[0,2]]);
+  extent('autonomous_crossbar',[[163.5,263.2],[40,44],[64,68]]);
   extent('recart_rail_0',[[266.4,397],[12.5,20.3],[2.6,10.4]]);
   extent('recart_rail_1',[[266.4,397],[62.7,70.5],[2.6,10.4]]);
   extent('recart_upright_0',[[299.6,307.4],[12.5,20.3],[10.4,70.7]]);
   extent('recart_wheel_deck',[[307.4,353.6],[18,65],[41.3,43.3]]);
   extent('recart_pedal_deck',[[266.4,299.6],[18,65],[10.4,24]]);
-  extent('g8_panel',[[300,312.81],[.8,82.16],[85,121.35]]);
+  extent('g8_panel',g8Position==='rig'?[[300,312.81],[.8,82.16],[85,121.35]]:[[189,270.36],[22,34.81],[82,118.35]]);
+  assert.equal(model.g8Position,g8Position);
+  assert(!model.parts.some(p=>p.name.startsWith('g8_wall_')));
+  const pole=get('lx_pole');
+  close(pole.position[0]-.45,2.8);close(pole.position[1]-12.45,.08);
+  close(pole.position[2]-pole.height/2,.74);close(pole.position[2]+pole.height/2,.94);
+  const pc=model.footprints.find(f=>f.name==='gaming_pc');
+  close(pc.x0-.45,1.65);close(pc.x1-.45,1.88);close(pc.z0-12.45,.15);close(pc.z1-12.45,.61);
+  close(local(get('gaming_pc_foot_0_0'))[2][0],74);close(local(get('gaming_pc_case'))[2][1],121);
+  assert(!overlap(bounds(get('gaming_pc_case')),bounds(get('g8_panel'))),'PC and monitor have separate footprints');
+  for(const name of ['lx_clamp_upper','lx_clamp_back','lx_clamp_lower'])
+    assert(!overlap(bounds(get(name)),bounds(get('autonomous_top'))),`${name} does not enter the top`);
   extent('eton_mat',[[227,397],[0,103],[0,.5]]);
   extent('eket_0_bottom',[[23.5,58.5],[0,35],[180,181.8]]);
   extent('eket_9_top',[[338.5,373.5],[0,35],[213.2,215]]);
@@ -63,4 +74,4 @@ close(leafBounds[0][0],320);close(leafBounds[0][1],400);close(leaf.position[1]-r
 for(const part of OfficeFurniture.build('1.05').parts.filter(p=>/^(recart_|g8_|autonomous_)/.test(p.name)&&p.type==='box'))
   assert(!overlap(bounds(part),bounds(leaf)),`${part.name} touches the open door`);
 assert(OfficeFurniture.build('1.08').parts.some(p=>p.name==='sofa_base'));
-console.log('Office 1.05: dimensions, door/window, under-top pedal overlap and solid frame clearance pass (2 mm column / 6 mm foot, estimated geometry).');
+console.log('Office 1.05: both G8 desk-arm states, PC, dimensions, door/window and under-top pedal clearance pass (2 mm column / 6 mm foot, estimated geometry).');

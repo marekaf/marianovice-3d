@@ -1,5 +1,5 @@
 const OfficeFurniture = (() => {
-  function build(id, { standing = false, shelfLed = true } = {}) {
+  function build(id, { standing = false, shelfLed = true, g8Position = 'rig' } = {}) {
     if (!['1.05', '1.08'].includes(id)) throw new Error(`Unsupported office ${id}`);
     const main = id === '1.05', parts = [], footprints = [], lights = [], notes = [
       'Concept furniture, not a measured fit-out or certified ergonomic specification.',
@@ -30,6 +30,7 @@ const OfficeFurniture = (() => {
     const sphere = (name, position, size, material) => parts.push({ name, type: 'sphere', position, size, material, category: 'furniture' });
     const footprint = (name, x, z, w, d) => footprints.push({ name, x0: x, z0: z, x1: x + w, z1: z + d });
     if (main) {
+      if (!['rig', 'desk'].includes(g8Position)) throw new Error(`Unknown G8 position ${g8Position}`);
       // Layout coordinates are centimetres from the north-west inside corner; model axes are x, south, height.
       const point = ([x, y, z]) => [0.45 + x / 100, 12.45 + y / 100, z / 100];
       const block = (name, x, y, z, w, d, h, material = 'black', bevel = .002) =>
@@ -38,19 +39,19 @@ const OfficeFurniture = (() => {
       const round = (name, p, r, h, material = 'black', axis = 'z') => cylinder(name, point(p), r / 100, h / 100, material, axis);
       const area = (name, x, y, w, d) => footprint(name, .45 + x / 100, 12.45 + y / 100, w / 100, d / 100);
       const top = standing ? 112 : 74;
-      function liftDesk(name, x, w, d, height, columns, footLength, material) {
-        area(name, x, 0, w, d);
-        block(`${name}_top`, x, 0, height - 2.5, w, d, 2.5, material, .006);
+      function liftDesk(name, x, w, d, height, columns, footLength, material, y = 0) {
+        area(name, x, y, w, d);
+        block(`${name}_top`, x, y, height - 2.5, w, d, 2.5, material, .006);
         for (const [i, cx] of columns.entries()) {
-          block(`${name}_foot_${i}`, cx - 3.5, (d - footLength) / 2, 0, 7, footLength, 2);
-          block(`${name}_column_${i}`, cx - 3, d / 2 - 3, 2, 6, 6, 43);
-          block(`${name}_telescope_${i}`, cx - 2.5, d / 2 - 2.5, 43, 5, 5, height - 48, 'metal');
-          block(`${name}_bracket_${i}`, cx - 3.5, 8, height - 5, 7, d - 16, 2.5);
+          block(`${name}_foot_${i}`, cx - 3.5, y + (d - footLength) / 2, 0, 7, footLength, 2);
+          block(`${name}_column_${i}`, cx - 3, y + d / 2 - 3, 2, 6, 6, 43);
+          block(`${name}_telescope_${i}`, cx - 2.5, y + d / 2 - 2.5, 43, 5, 5, height - 48, 'metal');
+          block(`${name}_bracket_${i}`, cx - 3.5, y + 8, height - 5, 7, d - 16, 2.5);
         }
-        block(`${name}_crossbar`, columns[0], d / 2 - 2, height - 10, columns[1] - columns[0], 4, 4);
+        block(`${name}_crossbar`, columns[0], y + d / 2 - 2, height - 10, columns[1] - columns[0], 4, 4);
       }
       liftDesk('liftor', 0, 160, 80, top, [20, 140], 67, 'oak');
-      liftDesk('autonomous', 160, 135, 74, 74, [163.5, 263.2], 66, 'walnut');
+      liftDesk('autonomous', 160, 135, 74, 74, [163.5, 263.2], 66, 'walnut', 5);
       const monitorBottom = 84 + top - 74;
       block('dell_stand_base', 64, 5, top, 32, 22, 1.5, 'charcoal');
       rod('dell_stand', [80, 12, top + 1.5], [80, 12, monitorBottom + 18], 4, 4, 'charcoal');
@@ -106,12 +107,34 @@ const OfficeFurniture = (() => {
       block('recart_seat_back', 388, 17.5, 30, 9, 48, 47, 'black', .035);
       block('recart_seat_headrest', 389, 28, 77, 8, 27, 20, 'black', .03);
       for (const [i, y] of [14.5, 63.5].entries()) block(`recart_seat_bolster_${i}`, 355, y, 28, 34, 5, 14, 'black', .02);
-      block('g8_panel', 300, .8, 85, 12.81, 81.36, 36.35);
-      block('g8_screen', 312.81, 1.8, 86, .1, 79.36, 34.35, 'screen');
-      block('g8_wall_plate', 301, 0, 98, 10, 2, 10, 'metal');
-      rod('g8_wall_arm_0', [306, 2, 103], [295, 18, 103], 3, 3, 'metal');
-      rod('g8_wall_arm_1', [295, 18, 103], [298, 41.5, 103], 3, 3, 'metal');
-      block('g8_vesa_plate', 298, 36.5, 98, 2, 10, 10, 'metal');
+      block('lx_clamp_upper', 276, 3, 74, 8, 10, 1.5);
+      block('lx_clamp_back', 276, 2, 66, 8, 1, 9.5);
+      block('lx_clamp_lower', 276, 3, 66, 8, 8, 1.5);
+      round('lx_clamp_screw', [280, 8, 69], .6, 3, 'metal');
+      round('lx_clamp_pad', [280, 8, 71], 2, 1, 'black');
+      round('lx_pole', [280, 8, 84], 1.7, 20);
+      const rigScreen = g8Position === 'rig';
+      const elbow = rigScreen ? [287, 23, 100] : [260, 10, 97];
+      const mount = rigScreen ? [299, 41.5, 103] : [230, 21, 100];
+      rod('lx_lower_arm', [280, 8, 91], elbow, 3.5, 4);
+      rod('lx_upper_arm', elbow, mount, 3.5, 4);
+      round('lx_elbow', elbow, 2.4, 5);
+      if (rigScreen) {
+        block('g8_panel', 300, .8, 85, 12.81, 81.36, 36.35);
+        block('g8_screen', 312.81, 1.8, 86, .1, 79.36, 34.35, 'screen');
+        block('g8_vesa_plate', 298, 36.5, 98, 2, 10, 10);
+      } else {
+        block('g8_panel', 189, 22, 82, 81.36, 12.81, 36.35);
+        block('g8_screen', 190, 34.81, 83, 79.36, .1, 34.35, 'screen');
+        block('g8_vesa_plate', 225, 20, 95, 10, 2, 10);
+      }
+      area('gaming_pc', 165, 15, 23, 46);
+      for (const [i, x] of [167, 184].entries()) for (const [j, y] of [17, 57].entries())
+        block(`gaming_pc_foot_${i}_${j}`, x, y, 74, 2, 2, 2);
+      block('gaming_pc_case', 165, 15, 76, 22.4, 45.5, 45, 'charcoal');
+      block('gaming_pc_window', 187.4, 18, 79, .6, 40, 38, 'glass');
+      for (let i = 0; i < 3; i++) round(`gaming_pc_front_fan_${i}`, [176.5, 60.8, 83 + i * 13], 5.5, .4, 'black', 'y');
+      block('gaming_pc_power', 183, 59, 120.5, 1, 1, .5, 'metal');
 
       for (let i = 0; i < 10; i++) {
         const x = 23.5 + i * 35;
@@ -147,15 +170,17 @@ const OfficeFurniture = (() => {
       round('floor_lamp_base', [15, 215, 2], 13, 4, 'metal');
       round('floor_lamp_stem', [15, 215, 75], 1, 146, 'metal');
       round('floor_lamp_shade', [15, 215, 148], 14, 20, 'linen');
-      return { name:'1.05 office layout', parts, materials, lights, floorHeight:0, footprints,
+      return { name:'1.05 office layout', parts, materials, lights, floorHeight:0, footprints, g8Position,
         desk:{x:1.25,z:13.6,top:top/100,seatedTop:.74,standingTop:1.12,eyeSeated:1.2,eyeStanding:1.68,facing:[0,-1]},
         notes:[
           'Room 400 × 310 cm, clear height 252 cm. Finished clear size about 397 × 307 cm is an estimate; placement uses the nominal walls.',
           'Liftor Expert 160 × 80 cm, seated top 74 cm, range 61–126 cm. Top thickness 2.5 cm, leg positions and Dell panel bottom 84 cm are estimates. Dell U4919DW panel 121.6 × 36.6 cm.',
-          'Autonomous SmartDesk 2 Premium 135 × 74 cm, walnut top and black frame. Minimum frame width 106.7 cm is unverified. Foot length about 66 cm, frame sections and heights are estimates.',
+          'Autonomous SmartDesk 2 Premium 135 × 74 cm, walnut top and black frame, 5 cm off the atrium wall for the monitor clamp. Minimum frame width 106.7 cm is unverified. Foot length about 66 cm, frame sections and heights are estimates.',
           'RECART GTR S Evo Black pedal end sits under the Autonomous top, east of its east leg. Estimated 6 cm columns and 2 cm foot height leave only 2 mm horizontal and 6 mm vertical clearance; this is not a measured fit approval.',
           'Simagic P1000, Alpha Mini and GT Neo positions and shapes are estimates. RECART seat shape and cushion/back heights are estimates; Eton mat thickness about 0.5 cm is an estimate.',
-          'Samsung Odyssey OLED G8 34-inch G85SD panel 81.36 × 36.35 × 12.81 cm, 5.5 kg, VESA 100. Wall arm geometry is a placeholder; arm not chosen.',
+          'Samsung Odyssey OLED G8 34-inch G85SD panel 81.36 × 36.35 × 12.81 cm, 5.5 kg, VESA 100. Ergotron LX 45-241-224 matte-black desk arm, 20 cm pole, up to 64 cm extension and 33 cm lift, 360-degree pan and rotation; joint and clamp shapes are estimates.',
+          'G8 rig position faces east; desk position faces south. Nominal VESA-centre reach is about 43 cm for the rig and 54 cm for the desk. The rig position requires the Autonomous top at its seated height of about 74 cm; Raise work desk moves only the Liftor.',
+          'Gaming PC on the Autonomous top: mid tower about 23 × 46 × 47 cm, estimate. Case model and internal components are unknown.',
           'Ten IKEA EKET 35 cm cubes, bottom 180 cm and top 215 cm assumed. LED outlet 1.05-L01 at x 30 cm, height 220 cm; lighting hardware not chosen.',
           'Three IKEA RUDSTA 80 × 37 × 120 cm cabinets face north. 3DE ING Glider footprint about 65 cm and lounge armchair about 80 cm are estimates. Side table and floor lamp are placeholders, not chosen.',
           'O3a opening sash is on the atrium half per the architect drawing, not confirmed by SEDMA; fixed glazing faces the guest-room corner.',
