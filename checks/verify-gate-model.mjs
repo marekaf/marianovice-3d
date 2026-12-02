@@ -14,6 +14,7 @@ const sharedPost=model.parts.find(p=>p.name==='gate_post_1');
 const outerPost=model.parts.find(p=>p.name==='gate_post_2');
 assert(Math.abs(Math.min(...outerPost.vertices.map(p=>p[0]))-Math.max(...sharedPost.vertices.map(p=>p[0]))-1)<1e-9);
 assert.deepEqual([model.dims.infill.boardWidth,model.dims.infill.thickness],[.14,.02]);
+assert.equal(model.dims.infill.orientation,'horizontal');
 assert(['sliding_gate','wicket','fixed_panel'].every(name=>model.parts.some(p=>p.name.startsWith(name+'_wpc_board_'))));
 assert.ok(!model.parts.some(p=>p.name.startsWith('wicket_connector')));
 const bounds=vertices=>vertices.reduce((b,p)=>({min:p.map((v,i)=>Math.min(v,b.min[i])),max:p.map((v,i)=>Math.max(v,b.max[i]))}),{min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]});
@@ -27,7 +28,8 @@ for(const part of model.parts){
   if(part.material==='gateWpc'){
     const b=bounds(verticesOf(part));
     assert(Math.abs(b.max[1]-b.min[1]-.02)<1e-8,'Solid boards have 20 mm depth');
-    assert(b.max[0]-b.min[0]<=.14+1e-8);
+    assert(b.max[2]-b.min[2]<=.14+1e-8);
+    assert(b.max[0]-b.min[0]>.8,'Horizontal boards span the leaf width');
     assert(b.min[2]>=.095-1e-8&&b.max[2]<=1.44+1e-8,'Boards fit inside the frame');
   }
 }
@@ -81,7 +83,7 @@ if(process.env.GATE_BROWSER==='1'){
       let finite=true;group.traverse(o=>{if(o.isMesh)finite&&=[...o.geometry.attributes.position.array].every(Number.isFinite);});
       return {finite,triangles:renderer.info.render.triangles,drawCalls:renderer.info.render.calls};
     });
-    assert(result.finite);assert(result.triangles>1000);assert(result.drawCalls<200);
+    assert(result.finite);assert.equal(result.triangles,960);assert(result.drawCalls<200);
     if(process.env.GATE_SCREENSHOT)await page.screenshot({path:process.env.GATE_SCREENSHOT});
     assert.deepEqual(errors,[]);
     console.log(`Browser: ${result.triangles} triangles in ${result.drawCalls} draw calls, finite rendered geometry.`);

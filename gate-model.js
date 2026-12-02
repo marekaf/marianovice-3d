@@ -12,14 +12,14 @@ const GateModel = (() => {
     const shift=-4.10*open,railY=railOffset,bottom=.035,top=1.50,frame=.06;
     function infill(name,x0,x1,z0,z1,transform,category) {
       const boardWidth=.14,gap=.005,thickness=.02;
-      for(let x=x0,i=0;x<x1-1e-8;x+=boardWidth+gap,i++){
-        const right=Math.min(x+boardWidth,x1);
+      for(let z=z0,i=0;z<z1-1e-8;z+=boardWidth+gap,i++){
+        const upper=Math.min(z+boardWidth,z1);
         prism(name+'_board_'+i,[
-          [x,0,z0],[right,0,z0],[right,thickness,z0],[x,thickness,z0],
-          [x,0,z1],[right,0,z1],[right,thickness,z1],[x,thickness,z1]
+          [x0,0,z],[x1,0,z],[x1,thickness,z],[x0,thickness,z],
+          [x0,0,upper],[x1,0,upper],[x1,thickness,upper],[x0,thickness,upper]
         ].map(p=>transform(...p)),'gateWpc',category);
       }
-      return {orientation:'vertical',boardWidth,gap,thickness,provisional:true};
+      return {orientation:'horizontal',boardWidth,gap,thickness,provisional:true};
     }
     const slide=(x,y,z)=>[x+shift,railY+y,z];
     function leaf(name,x0,x1,transform,category){
@@ -62,7 +62,7 @@ const GateModel = (() => {
       gatePaint:{color:'#383e42',roughness:.48,metalness:.45},gateWpc:{color:'#785c45',roughness:.85},gateHardware:{color:'#4b5052',roughness:.4,metalness:.65},gateBlack:{color:'#111619',roughness:.35},gateConcrete:{color:'#858580',roughness:.9},gateAmber:{color:'#d99a38',roughness:.3},
     },dims:{opening:4,leafLength:5.5,tail:1.5,height:top,bottomGap:bottom,wicketOpening:1,wicketHinge:point([5.10,0,0]),slideTravel:4.10,railOffset,infill:infillSpec,openingStart,direction:u,wicketEnd:point([5.28,0,0]),fixedPanelStart:point([-fixedPanelLength-.28,0,0])},notes:[
       'Selected: 4000mm clear opening, 5500mm cantilever leaf, 1500mm height, solid WPC infill, duplex galvanised and RAL7016-coated steel.',
-      'Twinson Massive 9360 is a candidate: 140 × 20 mm solid boards. Vertical orientation, 5mm gaps, walnut colour, frame profiles, fittings and motor housing are illustrative; board orientation and final profile are not selected. Height is shown to the leaf top from paving; confirm the supplier height datum.',
+      'WPC boards run horizontally. Twinson Massive 9360 is a candidate with 140 × 20 mm solid boards; the final profile, 5mm gaps, walnut colour, frame profiles, fittings and motor housing are illustrative. Height is shown to the leaf top from paving; confirm the supplier height datum.',
       'Selected wicket clear opening:1000mm, with a948mm leaf. The north fixed panel meets the model boundary-fence end; its final measured span and the surveyed fence-face registration require confirmation.',
       'The south-hinged wicket shares one steel post with the sliding gate, with no infill between them. Its pillar-side post is independent; no gate or fence parts attach to the shared electrical pillar.',
       '35mm paving clearance is the target with foundation top60mm below paving. The entire opening and run-back need one level plane; ground coordination and structural approvals remain outstanding.',
