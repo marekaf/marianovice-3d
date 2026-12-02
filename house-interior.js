@@ -161,7 +161,7 @@ const HOUSE_OPENINGS = {
   'W9:0': { kind: 'window', width: 2.3, height: 1.35, split: .74, movingHalf: 'south', hinge: 'south', concealedHinges: true },
   'W9:1': { kind: 'window', width: 5.16, height: 2.27, sliding: true, movingHalf: 'north' },
   'W22:0': { kind: 'door', width: 1, height: 2.2, leafWidth: 0.8, leafHeight: 2.1, hinge: 'north' },
-  'W26:0': { kind: 'door', width: 1, height: 2.2, leafWidth: 0.8, leafHeight: 2.1, hinge: 'north' },
+  'W26:0': { kind: 'door', width: 1, height: 2.2, leafWidth: 0.8, leafHeight: 2.1, hinge: 'north', leafInset: .05, depthOffset: 0 },
   'W9:2': { kind: 'entrance', width: 1.425, height: 2.27, hinge: 'south', sidelight: 'north' },
 };
 for (const [key, spec] of Object.entries(HOUSE_OPENINGS)) {
@@ -206,9 +206,9 @@ HOUSE_INTERIOR.buildOpening = function (wall, opening, index, { doorOpen = false
   const center = wall.a[axis] + opening.at + opening.w / 2;
   const start = center - spec.width / 2, end = center + spec.width / 2;
   const sill = opening.sill || 0;
-  const depth = spec.kind === 'window'||spec.provisional ? (wall.a[cross]+wall.b[cross])/2 : wall.a[0] + 0.08;
+  const depth = spec.kind === 'window'||spec.provisional ? (wall.a[cross]+wall.b[cross])/2 : wall.a[0] + (spec.depthOffset ?? 0.08);
   const hingeAtStart = spec.hinge === 'north' || spec.hinge === 'west';
-  const doorEdge = (spec.width - (spec.leafWidth ?? spec.width - .2)) / 2;
+  const doorEdge = spec.leafInset ?? (spec.width - (spec.leafWidth ?? spec.width - .2)) / 2;
   const prefix = `opening_${wall.id}_${index}`;
   const addBox = (name, x, z, y, w, d, h, material, moving = false) => {
     let position = [x, z, y], size = [w, d, h];
@@ -297,7 +297,7 @@ HOUSE_INTERIOR.buildOpening = function (wall, opening, index, { doorOpen = false
   } else {
     const entrance = spec.kind === 'entrance', edge = entrance ? 0.06 : doorEdge;
     const leafStart = entrance ? start + spec.width * 0.28 + 0.03 : start + edge;
-    const leafEnd = end - edge;
+    const leafEnd = spec.leafInset === undefined ? end - edge : leafStart + spec.leafWidth;
     const bottom = spec.bottomGap ?? .01;
     leafWidth = leafEnd - leafStart;
     let leafDepth = depth, leafThickness = 0.075;
@@ -311,8 +311,8 @@ HOUSE_INTERIOR.buildOpening = function (wall, opening, index, { doorOpen = false
       // lining frame does not describe that detail.
       leafThickness = 0.042;
       rail('jamb_north', start, start + edge, 0, spec.height, 'casing', 0.14);
-      rail('jamb_south', end - edge, end, 0, spec.height, 'casing', 0.14);
-      rail('head', start + edge, end - edge, spec.height - 0.08, spec.height, 'casing', 0.14);
+      rail('jamb_south', leafEnd, end, 0, spec.height, 'casing', 0.14);
+      rail('head', leafStart, leafEnd, spec.height - 0.08, spec.height, 'casing', 0.14);
     } else {
       // Sapeli NORMAL lining frame for rebateless leaves: a lining across the wall thickness
       // and a 65 mm casing lying on each wall face, mitred at the head. The casing projection

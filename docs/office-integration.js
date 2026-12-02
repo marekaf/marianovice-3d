@@ -14,7 +14,7 @@ function loadScript(name) {
 
 export async function loadOfficeIntegration() {
   if (typeof OfficeRooms === 'undefined') await loadScript('office-rooms.js?v=4160387de045');
-  if (typeof OfficeFurniture === 'undefined') await loadScript('office-furniture.js?v=f76090b2c03d');
+  if (typeof OfficeFurniture === 'undefined') await loadScript('office-furniture.js?v=8df023c1bbba');
   return { createOffice, decorateWallMesh, attach };
 }
 

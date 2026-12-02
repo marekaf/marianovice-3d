@@ -29,11 +29,143 @@ const OfficeFurniture = (() => {
     const cylinder = (name, position, radius, height, material = 'charcoal', axis = 'z') => parts.push({ name, type: 'cylinder', position, radiusTop: radius, radiusBottom: radius, height, material, axis, segments: 20, category: 'furniture' });
     const sphere = (name, position, size, material) => parts.push({ name, type: 'sphere', position, size, material, category: 'furniture' });
     const footprint = (name, x, z, w, d) => footprints.push({ name, x0: x, z0: z, x1: x + w, z1: z + d });
-    const deskTop = main ? (standing ? 1.12 : 0.74) : (standing ? 0.98 : 0.66);
-    const deskX = 0.55, deskZ = main ? 12.48 : 7.47, direction = main ? -1 : 1;
-    const desk = { x: deskX + 0.9, z: deskZ + 0.4, seatedTop: main ? 0.74 : 0.66,
-      standingTop: main ? 1.12 : 0.98, top: deskTop, eyeSeated: main ? 1.2 : 1.06,
-      eyeStanding: main ? 1.68 : 1.46, facing: [0, direction] };
+    if (main) {
+      // Layout coordinates are centimetres from the north-west inside corner; model axes are x, south, height.
+      const point = ([x, y, z]) => [0.45 + x / 100, 12.45 + y / 100, z / 100];
+      const block = (name, x, y, z, w, d, h, material = 'black', bevel = .002) =>
+        box(name, .45 + x / 100, 12.45 + y / 100, z / 100, w / 100, d / 100, h / 100, material, bevel);
+      const rod = (name, a, b, w, d, material = 'black') => beam(name, point(a), point(b), w / 100, d / 100, material);
+      const round = (name, p, r, h, material = 'black', axis = 'z') => cylinder(name, point(p), r / 100, h / 100, material, axis);
+      const area = (name, x, y, w, d) => footprint(name, .45 + x / 100, 12.45 + y / 100, w / 100, d / 100);
+      const top = standing ? 112 : 74;
+      function liftDesk(name, x, w, d, height, columns, footLength, material) {
+        area(name, x, 0, w, d);
+        block(`${name}_top`, x, 0, height - 2.5, w, d, 2.5, material, .006);
+        for (const [i, cx] of columns.entries()) {
+          block(`${name}_foot_${i}`, cx - 3.5, (d - footLength) / 2, 0, 7, footLength, 2);
+          block(`${name}_column_${i}`, cx - 3, d / 2 - 3, 2, 6, 6, 43);
+          block(`${name}_telescope_${i}`, cx - 2.5, d / 2 - 2.5, 43, 5, 5, height - 48, 'metal');
+          block(`${name}_bracket_${i}`, cx - 3.5, 8, height - 5, 7, d - 16, 2.5);
+        }
+        block(`${name}_crossbar`, columns[0], d / 2 - 2, height - 10, columns[1] - columns[0], 4, 4);
+      }
+      liftDesk('liftor', 0, 160, 80, top, [20, 140], 67, 'oak');
+      liftDesk('autonomous', 160, 135, 74, 74, [163.5, 263.2], 66, 'walnut');
+      const monitorBottom = 84 + top - 74;
+      block('dell_stand_base', 64, 5, top, 32, 22, 1.5, 'charcoal');
+      rod('dell_stand', [80, 12, top + 1.5], [80, 12, monitorBottom + 18], 4, 4, 'charcoal');
+      block('dell_panel', 19.2, 12.5, monitorBottom, 121.6, 5, 36.6);
+      block('dell_screen', 20.2, 17.5, monitorBottom + 1, 119.6, .2, 34.6, 'screen');
+      area('glider', 47.5, 82.5, 65, 65);
+      const chairStart = parts.length;
+      round('glider_lift', [80, 115, 25], 3, 40, 'metal');
+      for (let i = 0; i < 5; i++) {
+        const a = i * Math.PI * 2 / 5, x = 80 + Math.cos(a) * 29, y = 115 + Math.sin(a) * 29;
+        rod(`glider_spoke_${i}`, [80, 115, 12], [x, y, 5], 3, 3);
+        round(`glider_caster_${i}`, [x, y, 3.5], 3.5, 4, 'black', 'x');
+      }
+      block('glider_seat', 55, 90, 40, 50, 50, 7, 'chair', .025);
+      rod('glider_spine', [80, 115, 40], [80, 138, 85], 4, 4);
+      block('glider_back', 57, 134, 49, 46, 6, 49, 'chair', .025);
+      for (const [i, x] of [50, 106].entries()) {
+        rod(`glider_arm_support_${i}`, [x + 2, 115, 43], [x + 2, 115, 65], 2, 2);
+        block(`glider_arm_${i}`, x, 101, 65, 4, 28, 3);
+      }
+      for (const part of parts.slice(chairStart)) part.category = 'chair';
+
+      area('eton_mat', 227, 0, 170, 103);
+      block('eton_mat', 227, 0, 0, 170, 103, .5, 'charcoal', 0);
+      area('recart', 266.4, 6, 130.6, 71);
+      for (const [i, y] of [12.5, 62.7].entries()) block(`recart_rail_${i}`, 266.4, y, 2.6, 130.6, 7.8, 7.8);
+      for (const [i, x] of [268, 389.2].entries()) {
+        for (const [j, y] of [6, 69.2].entries()) block(`recart_foot_${i}_${j}`, x, y, .5, 7.8, 7.8, 2.1);
+        block(`recart_crossrail_${i}`, x, 12.5, 2.6, 7.8, 58, 7.8);
+      }
+      for (const [i, y] of [12.5, 62.7].entries()) block(`recart_upright_${i}`, 299.6, y, 10.4, 7.8, 7.8, 60.3);
+      block('recart_upright_bridge', 299.6, 12.5, 62.9, 7.8, 58, 7.8);
+      block('recart_wheel_deck', 307.4, 18, 41.3, 46.2, 47, 2);
+      for (const [i, y] of [20, 63].entries()) rod(`recart_wheel_brace_${i}`, [303.5, y, 25], [345, y, 41.3], 3, 3);
+      const pedalVertices = [[266.4,18,12],[299.6,18,24],[299.6,65,24],[266.4,65,12],
+        [266.4,18,10.4],[299.6,18,22.4],[299.6,65,22.4],[266.4,65,10.4]].map(point);
+      parts.push({name:'recart_pedal_deck',type:'mesh',vertices:pedalVertices,
+        faces:[[0,1,2,3],[7,6,5,4],[0,4,5,1],[1,5,6,2],[2,6,7,3],[3,7,4,0]],material:'black',category:'furniture'});
+      for (const [i, y] of [26, 41.5, 57].entries()) {
+        rod(`p1000_link_${i}`, [277, y, 16], [273, y, 36], 3, 3, 'metal');
+        block(`p1000_pedal_${i}`, 270, y - 4, 29, 3, 8, 12, 'metal');
+      }
+      block('alpha_mini', 315, 33, 43.3, 22, 17, 14.7);
+      round('alpha_shaft', [339, 41.5, 55], 2, 4, 'metal', 'x');
+      for (let i = 0; i < 24; i++) {
+        const a = i * Math.PI / 12, b = (i + 1) * Math.PI / 12;
+        rod(`gt_neo_rim_${i}`, [341,41.5 + 13.5 * Math.cos(a),55 + 13.5 * Math.sin(a)],
+          [341,41.5 + 13.5 * Math.cos(b),55 + 13.5 * Math.sin(b)], 3, 3);
+      }
+      block('gt_neo_hub', 340, 33, 51, 2, 17, 8);
+      for (const [i, y] of [27, 54].entries()) block(`recart_seat_rail_${i}`, 347, y, 10.4, 50, 2, 6.6, 'metal');
+      block('recart_seat_cushion', 347, 14.5, 17, 44, 54, 13, 'black', .035);
+      block('recart_seat_back', 388, 17.5, 30, 9, 48, 47, 'black', .035);
+      block('recart_seat_headrest', 389, 28, 77, 8, 27, 20, 'black', .03);
+      for (const [i, y] of [14.5, 63.5].entries()) block(`recart_seat_bolster_${i}`, 355, y, 28, 34, 5, 14, 'black', .02);
+      block('g8_panel', 300, .8, 85, 12.81, 81.36, 36.35);
+      block('g8_screen', 312.81, 1.8, 86, .1, 79.36, 34.35, 'screen');
+      block('g8_wall_plate', 301, 0, 98, 10, 2, 10, 'metal');
+      rod('g8_wall_arm_0', [306, 2, 103], [295, 18, 103], 3, 3, 'metal');
+      rod('g8_wall_arm_1', [295, 18, 103], [298, 41.5, 103], 3, 3, 'metal');
+      block('g8_vesa_plate', 298, 36.5, 98, 2, 10, 10, 'metal');
+
+      for (let i = 0; i < 10; i++) {
+        const x = 23.5 + i * 35;
+        block(`eket_${i}_bottom`, x, 0, 180, 35, 35, 1.8, 'cashmere');
+        block(`eket_${i}_top`, x, 0, 213.2, 35, 35, 1.8, 'cashmere');
+        block(`eket_${i}_back`, x, 0, 181.8, 35, 1.8, 31.4, 'cashmere');
+        for (const [j, sx] of [x, x + 33.2].entries()) block(`eket_${i}_side_${j}`, sx, 1.8, 181.8, 1.8, 33.2, 31.4, 'cashmere');
+      }
+      block('led_outlet_1_05_L01', 26, 0, 216, 8, 1.2, 8, 'tray');
+      for (let i = 0; i < 3; i++) {
+        const x = 130 + i * 80;
+        area(`rudsta_${i}`, x, 273, 80, 37);
+        for (const [j, px] of [x, x + 78].entries()) for (const [k, y] of [273, 308].entries())
+          block(`rudsta_${i}_post_${j}_${k}`, px, y, 0, 2, 2, 120);
+        for (const [j, z] of [10, 118].entries()) block(`rudsta_${i}_frame_${j}`, x, 273, z, 80, 37, 2);
+        for (const [j, z] of [39, 68, 97].entries()) block(`rudsta_${i}_shelf_${j}`, x + 2, 275, z, 76, 33, .6, 'glass');
+        for (const [j, px] of [x + 1, x + 78.4].entries()) block(`rudsta_${i}_side_${j}`, px, 275, 12, .6, 33, 106, 'glass');
+        block(`rudsta_${i}_back`, x + 2, 309, 12, 76, .6, 106, 'glass');
+        for (let j = 0; j < 2; j++) {
+          block(`rudsta_${i}_door_${j}`, x + 2 + j * 38, 273, 12, 37.5, .6, 106, 'glass');
+          block(`rudsta_${i}_handle_${j}`, x + 37 + j * 5, 271.8, 60, 1, 1.2, 10, 'metal');
+        }
+      }
+      area('lounge_armchair', 0, 230, 80, 80);
+      round('lounge_base', [40, 270, 3], 32, 6, 'metal');
+      round('lounge_pedestal', [40, 270, 20], 4, 28, 'metal');
+      block('lounge_seat', 8, 236, 32, 64, 65, 12, 'leather', .045);
+      block('lounge_back', 8, 297, 40, 64, 13, 55, 'leather', .04);
+      for (const [i, x] of [0, 70].entries()) block(`lounge_arm_${i}`, x, 242, 42, 10, 60, 15, 'leather', .03);
+      round('side_table_base', [102, 277, 2], 18, 4, 'metal');
+      round('side_table_stem', [102, 277, 24], 2, 44, 'metal');
+      round('side_table_top', [102, 277, 47], 20, 2, 'walnut');
+      round('floor_lamp_base', [15, 215, 2], 13, 4, 'metal');
+      round('floor_lamp_stem', [15, 215, 75], 1, 146, 'metal');
+      round('floor_lamp_shade', [15, 215, 148], 14, 20, 'linen');
+      return { name:'1.05 office layout', parts, materials, lights, floorHeight:0, footprints,
+        desk:{x:1.25,z:13.6,top:top/100,seatedTop:.74,standingTop:1.12,eyeSeated:1.2,eyeStanding:1.68,facing:[0,-1]},
+        notes:[
+          'Room 400 × 310 cm, clear height 252 cm. Finished clear size about 397 × 307 cm is an estimate; placement uses the nominal walls.',
+          'Liftor Expert 160 × 80 cm, seated top 74 cm, range 61–126 cm. Top thickness 2.5 cm, leg positions and Dell panel bottom 84 cm are estimates. Dell U4919DW panel 121.6 × 36.6 cm.',
+          'Autonomous SmartDesk 2 Premium 135 × 74 cm, walnut top and black frame. Minimum frame width 106.7 cm is unverified. Foot length about 66 cm, frame sections and heights are estimates.',
+          'RECART GTR S Evo Black pedal end sits under the Autonomous top, east of its east leg. Estimated 6 cm columns and 2 cm foot height leave only 2 mm horizontal and 6 mm vertical clearance; this is not a measured fit approval.',
+          'Simagic P1000, Alpha Mini and GT Neo positions and shapes are estimates. RECART seat shape and cushion/back heights are estimates; Eton mat thickness about 0.5 cm is an estimate.',
+          'Samsung Odyssey OLED G8 34-inch G85SD panel 81.36 × 36.35 × 12.81 cm, 5.5 kg, VESA 100. Wall arm geometry is a placeholder; arm not chosen.',
+          'Ten IKEA EKET 35 cm cubes, bottom 180 cm and top 215 cm assumed. LED outlet 1.05-L01 at x 30 cm, height 220 cm; lighting hardware not chosen.',
+          'Three IKEA RUDSTA 80 × 37 × 120 cm cabinets face north. 3DE ING Glider footprint about 65 cm and lounge armchair about 80 cm are estimates. Side table and floor lamp are placeholders, not chosen.',
+          'O3a opening sash is on the atrium half per the architect drawing, not confirmed by SEDMA; fixed glazing faces the guest-room corner.',
+        ] };
+    }
+    const deskTop = standing ? 0.98 : 0.66;
+    const deskX = 0.55, deskZ = 7.47, direction = 1;
+    const desk = { x: deskX + 0.9, z: deskZ + 0.4, seatedTop: 0.66,
+      standingTop: 0.98, top: deskTop, eyeSeated: 1.06,
+      eyeStanding: 1.46, facing: [0, direction] };
 
     function deskFrame(name, x, z, w, d, top, adjustable) {
       footprint(name, x, z, w, d);
@@ -60,9 +192,9 @@ const OfficeFurniture = (() => {
       box(`${name}_crossbeam`, x + 0.18, z + d / 2 - 0.027, top - 0.095, w - 0.36, 0.054, 0.04, 'charcoal');
     }
     deskFrame('work_desk', deskX, deskZ, 1.8, 0.8, deskTop, true);
-    const shelfWidth = main ? 3.60 : 1.80, shelfHeight = 0.30, shelfDepth = 0.22, shelfBoard = 0.018;
-    const shelfBays = main ? 8 : 4;
-    const shelfX = (main ? 2.45 : desk.x) - shelfWidth / 2, shelfZ = main ? 12.46 : 8.29 - shelfDepth, shelfBottom = 1.80;
+    const shelfWidth = 1.80, shelfHeight = 0.30, shelfDepth = 0.22, shelfBoard = 0.018;
+    const shelfBays = 4;
+    const shelfX = desk.x - shelfWidth / 2, shelfZ = 8.29 - shelfDepth, shelfBottom = 1.80;
     box('wall_cubby_bottom', shelfX, shelfZ, shelfBottom, shelfWidth, shelfDepth, shelfBoard);
     box('wall_cubby_top', shelfX, shelfZ, shelfBottom + shelfHeight - shelfBoard, shelfWidth, shelfDepth, shelfBoard);
     const cubbyClearWidth = (shelfWidth - shelfBoard * (shelfBays + 1)) / shelfBays;
@@ -70,20 +202,13 @@ const OfficeFurniture = (() => {
       box(`wall_cubby_divider_${i}`, shelfX + i * (cubbyClearWidth + shelfBoard), shelfZ,
         shelfBottom + shelfBoard, shelfBoard, shelfDepth, shelfHeight - 2 * shelfBoard);
     }
-    if (main) {
-      const stripX = shelfX + 0.05, stripZ = shelfZ + shelfDepth - 0.055, stripWidth = shelfWidth - 0.1;
-      box('shelf_led_profile_back', stripX, stripZ, shelfBottom - 0.002, stripWidth, 0.018, 0.002, 'metal', 0);
-      for (const [i, z] of [stripZ, stripZ + 0.016].entries()) box(`shelf_led_profile_edge_${i}`, stripX, z, shelfBottom - 0.009, stripWidth, 0.002, 0.007, 'metal', 0);
-      box('shelf_led_diffuser', stripX + 0.002, stripZ + 0.003, shelfBottom - 0.007, stripWidth - 0.004, 0.012, 0.003, 'shelfDiffuser', 0.001);
-      for (let i = 0; i < 8; i++) lights.push({ name: `shelf_led_light_${i}`, position: [stripX + (i + 0.5) * stripWidth / 8, stripZ + 0.009, shelfBottom - 0.014], color: '#fff0dc', power: shelfLed ? 24 : 0, category: 'furniture' });
-    }
-    notes.push(`${shelfBays}-compartment wall shelf: custom ${Math.round(shelfWidth * 100)}×30×22 cm, 18 mm board. Bottom at 1.80 m above the floor to clear the raised monitor.${main ? ' Underside LED profile spans both desks; light colour and output are indicative.' : ''}`);
+    notes.push(`${shelfBays}-compartment wall shelf: custom ${Math.round(shelfWidth * 100)}×30×22 cm, 18 mm board. Bottom at 1.80 m above the floor to clear the raised monitor.`);
     const userEdge = direction < 0 ? deskZ + 0.8 : deskZ;
     const monitorZ = direction < 0 ? deskZ + 0.16 : deskZ + 0.64;
     const keyboardZ = direction < 0 ? deskZ + 0.51 : deskZ + 0.19;
     box('monitor_base', desk.x - 0.16, monitorZ - 0.09, deskTop, 0.32, 0.18, 0.015, 'charcoal', 0.014);
     beam('monitor_stem', [desk.x, monitorZ, deskTop + 0.015], [desk.x, monitorZ, deskTop + 0.24], 0.035, 0.045);
-    const monitorW = main ? 1.19 : 0.65, monitorH = main ? 0.34 : 0.37;
+    const monitorW = 0.65, monitorH = 0.37;
     box('monitor_frame', desk.x - monitorW / 2, monitorZ - 0.025, deskTop + 0.14, monitorW, 0.05, monitorH, 'black', 0.012);
     const screenZ = monitorZ - direction * 0.026;
     box('monitor_display', desk.x - monitorW / 2 + 0.009, screenZ - 0.001, deskTop + 0.149, monitorW - 0.018, 0.002, monitorH - 0.02, 'screen', 0.004);
@@ -98,12 +223,11 @@ const OfficeFurniture = (() => {
     box('cable_tray_base', deskX + 0.4, trayZ, deskTop - 0.12, 1.0, 0.11, 0.012, 'charcoal');
     for (const [i, px] of [deskX + 0.43, deskX + 1.34].entries()) box(`cable_tray_hanger_${i}`, px, trayZ + 0.035, deskTop - 0.11, 0.02, 0.04, 0.08, 'charcoal');
     box('desk_controller', deskX + 1.48, userEdge - (direction < 0 ? 0.035 : 0), deskTop - 0.055, 0.14, 0.035, 0.025, 'charcoal');
-    if (main) notes.push('Monitor is a generic 49-inch-class ultrawide placeholder, not a selected product.');
 
     function chair(x, z) {
       const firstPart = parts.length;
       footprint('desk_chair', x - 0.35, z - 0.36, 0.7, 0.72);
-      const seat = main ? 0.46 : 0.40;
+      const seat = 0.40;
       cylinder('chair_lift', [x, z, seat / 2], 0.028, seat - 0.12, 'metal');
       for (let i = 0; i < 5; i++) {
         const a = i * Math.PI * 2 / 5, px = x + Math.cos(a) * 0.29, pz = z + Math.sin(a) * 0.29;
@@ -124,72 +248,7 @@ const OfficeFurniture = (() => {
     if (!standing) chair(desk.x, userEdge - direction * 0.43);
     else notes.push('Desk chair omitted in standing view so the working position remains visible.');
 
-    function cabinet(name, x, z, w, d, bottom, h, glazed = false) {
-      footprint(name, x, z, w, d);
-      box(`${name}_base`, x, z, bottom, w, d, 0.025);
-      box(`${name}_top`, x, z, bottom + h - 0.025, w, d, 0.025);
-      for (const [i, px] of [x, x + w - 0.025].entries()) box(`${name}_side_${i}`, px, z, bottom, 0.025, d, h);
-      box(`${name}_back`, x, z + d - 0.012, bottom, w, 0.012, h);
-      for (let i = 1; i < 3; i++) box(`${name}_shelf_${i}`, x + 0.025, z + 0.018, bottom + i * h / 3, w - 0.05, d - 0.03, 0.02);
-      const n = Math.round(w / 0.55);
-      for (let i = 0; i < n; i++) {
-        const px = x + i * w / n;
-        box(`${name}_front_${i}`, px + 0.003, z - 0.002, bottom + 0.025, w / n - 0.006, 0.015, h - 0.05, glazed ? 'glass' : 'oak');
-        box(`${name}_pull_${i}`, px + w / n - 0.045, z - 0.015, bottom + h * 0.47, 0.012, 0.022, 0.10, 'charcoal');
-      }
-    }
-    function brick(name, x, z, bottom, w, d, material) {
-      box(name, x, z, bottom, w, d, 0.024, material, 0.002);
-      for (let i = 0; i < Math.max(1, Math.floor(w / 0.025)); i++) for (let j = 0; j < Math.max(1, Math.floor(d / 0.025)); j++) cylinder(`${name}_stud_${i}_${j}`, [x + 0.0125 + i * 0.025, z + 0.0125 + j * 0.025, bottom + 0.026], 0.007, 0.005, material);
-    }
-    if (main) {
-      const legoX = 2.45;
-      deskFrame('lego_desk', legoX, 12.48, 1.8, 0.8, 0.74, false);
-      for (let i = 0; i < 5; i++) {
-        const px = legoX + 0.09 + i * 0.29, pz = 12.58;
-        box(`sorting_tray_${i}_bottom`, px, pz, 0.74, 0.24, 0.24, 0.008, 'tray');
-        for (const [j, ex] of [px, px + 0.232].entries()) box(`sorting_tray_${i}_side_${j}`, ex, pz, 0.748, 0.008, 0.24, 0.045, 'tray');
-        for (const [j, ez] of [pz, pz + 0.232].entries()) box(`sorting_tray_${i}_end_${j}`, px, ez, 0.748, 0.24, 0.008, 0.045, 'tray');
-        brick(`sorted_brick_${i}`, px + 0.035, pz + 0.045, 0.748, 0.075, 0.05, ['red', 'blue', 'yellow', 'green', 'tray'][i]);
-      }
-      box('lego_build_mat', legoX + 0.52, 12.91, 0.74, 0.64, 0.31, 0.008, 'green');
-      for (let i = 0; i < 5; i++) brick(`lego_model_${i}`, legoX + 0.59 + i * 0.095, 13.01, 0.748, 0.075, 0.075, ['tray', 'blue', 'yellow', 'clay', 'red'][i]);
-      notes.push('Window side: height-adjustable work desk with one compartmented wall shelf. Door side: fixed LEGO table at 74 cm.');
-      const displayX = 0.55, armchairX = 3.50;
-      cabinet('south_storage', displayX, 15.13, 2.2, 0.4, 0, 0.80);
-      cabinet('south_display', displayX, 15.16, 2.2, 0.37, 0.80, 1.05, true);
-      for (let i = 0; i < 4; i++) {
-        const px = displayX + 0.12 + i * 0.51;
-        box(`display_plinth_${i}`, px, 15.21, 0.825, 0.32, 0.24, 0.015, 'black');
-        brick(`display_model_${i}`, px + 0.035, 15.25, 0.84, 0.20, 0.125, i % 2 ? 'blue' : 'tray');
-        brick(`display_model_upper_${i}`, px + 0.07, 15.275, 0.868, 0.125, 0.075, i % 2 ? 'tray' : 'red');
-      }
-      const armchairFirstPart = parts.length;
-      const armchairCenterX = armchairX + 0.4, armchairCenterZ = 14.94;
-      footprint('concept_armchair', armchairCenterX - 0.43, armchairCenterZ - 0.4, 0.87, 0.8);
-      cylinder('armchair_swivel', [armchairX + 0.4, 14.94, 0.18], 0.045, 0.24, 'metal');
-      for (let i = 0; i < 5; i++) {
-        const angle = i * Math.PI * 2 / 5, px = armchairX + 0.4 + Math.cos(angle) * 0.34, pz = 14.94 + Math.sin(angle) * 0.34;
-        beam(`armchair_base_spoke_${i}`, [armchairX + 0.4, 14.94, 0.11], [px, pz, 0.025], 0.045, 0.028, 'metal');
-        cylinder(`armchair_glide_${i}`, [px, pz, 0.012], 0.025, 0.024, 'black');
-      }
-      box('armchair_base', armchairX + 0.05, 14.54, 0.28, 0.7, 0.78, 0.10, 'walnut', 0.035);
-      box('armchair_seat', armchairX + 0.09, 14.56, 0.37, 0.62, 0.63, 0.12, 'leather', 0.045);
-      box('armchair_back_shell', armchairX + 0.05, 15.23, 0.35, 0.7, 0.13, 0.72, 'walnut', 0.045);
-      box('armchair_back', armchairX + 0.08, 15.14, 0.46, 0.64, 0.16, 0.47, 'leather', 0.065);
-      box('armchair_headrest', armchairX + 0.11, 15.14, 0.91, 0.58, 0.17, 0.21, 'leather', 0.065);
-      for (const [i, px] of [armchairX, armchairX + 0.69].entries()) {
-        box(`armchair_side_${i}`, px + 0.018, 14.66, 0.32, 0.075, 0.58, 0.24, 'walnut', 0.025);
-        box(`armchair_arm_${i}`, px, 14.62, 0.54, 0.11, 0.62, 0.09, 'leather', 0.035);
-      }
-      const faceWindow = ([x, z, y]) => [armchairCenterX + z - armchairCenterZ, armchairCenterZ - x + armchairCenterX, y];
-      for (const part of parts.slice(armchairFirstPart)) {
-        if (part.position) part.position = faceWindow(part.position);
-        if (part.start) { part.start = faceWindow(part.start); part.end = faceWindow(part.end); }
-        if (part.size) part.size = [part.size[1], part.size[0], part.size[2]];
-      }
-      notes.push('LEGO models and sorting contents are adjustable placeholders. Leather swivel armchair is an upright 0.80×0.87 m concept, not an exact product; reclined fit is not established.');
-    } else {
+    {
       footprint('sofa', 0.65, 4.33, 2.1, 0.85);
       for (const [i, px] of [0.77, 2.63].entries()) for (const [j, pz] of [4.43, 5.06].entries()) box(`sofa_leg_${i}_${j}`, px - 0.025, pz - 0.025, 0, 0.05, 0.05, 0.16, 'oak');
       box('sofa_base', 0.65, 4.33, 0.14, 2.1, 0.85, 0.22, 'linen', 0.045);
