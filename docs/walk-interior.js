@@ -33,7 +33,7 @@ function insetFacade(mesh,wall,outline) {
 export async function buildWalkInterior(THREE,data,{buildModel,renderer,floorY,exteriorWallHeight=data.clearH,roofWallProfile,loftData,loftRoof,loftWindows}) {
   const {capRoofWall}=await import('./roof-wall-cap.js?v=0ed105086bfd');
   const [officeModule,living,bathroom,utility,stairs,led,entrance,kitchen,cathedral,electrical,records,electricalView,{RoomEnvironment}]=await Promise.all([
-    import('./office-integration.js?v=6470d827342a'),import('./living-interior.js?v=204ae8cb9828'),import('./bathroom-finishes.js?v=c47c5a356d8f'),
+    import('./office-integration.js?v=6470d827342a'),import('./living-interior.js?v=d748f4f38498'),import('./bathroom-finishes.js?v=c47c5a356d8f'),
     import('./utility-equipment.js?v=784544ed6b5f'),import('./stair-finishes.js?v=d0b41ddd3d2f'),import('./interior-led.js?v=e3bb81bf1b5d'),
     import('./entrance-interior.js?v=950d15af1135'),import('./kitchen-window-worktop.js?v=a0228501ff54'),import('./cathedral-interior.js?v=fec7a14e6f2f'),
     import('./electrical-model.js?v=bd3cbdabcce7'),import('./electrical-points.js?v=49df79822d9c'),import('./electrical-view.js?v=c0cc914aa8c5'),

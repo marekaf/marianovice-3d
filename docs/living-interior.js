@@ -1,3 +1,4 @@
+import {buildLivingSeating} from '../living-seating.js?v=3a31dc56d0d1';
 import {buildHoxterH60} from '../hoxter-stove-model.js?v=c7846465db83';
 import {houseFlue} from '../house-chimney.js?v=b613b8177825';
 import {buildRavakFreedomWall} from '../ravak-freedom-model.js?v=68549cdd6b43';
@@ -83,8 +84,8 @@ export function prepareLivingData(data) {
 }
 
 export function attachLivingInterior(THREE,house,data,{buildModel,applyChampagneFloor,renderer}) {
-  const seatingShift=.90;
-  const parts=[], materials={
+  const seating=buildLivingSeating();
+  const parts=[...seating.parts], materials={...seating.materials,
     upholstery:{color:'#c6b9a7',roughness:.98},piping:{color:'#ab9c89',roughness:1},
     cushion:{color:'#8b9d91',roughness:.97},clay:{color:'#ab7c67',roughness:.94},
     dark:{color:'#202624',roughness:.5},metal:{color:'#777e7b',metalness:.9,roughness:.24},tapGraphite:{color:'#404746',metalness:.85,roughness:.27},
@@ -95,25 +96,10 @@ export function attachLivingInterior(THREE,house,data,{buildModel,applyChampagne
   };
   const box=(name,x,z,y,w,d,h,material,bevel=.003)=>parts.push({name,type:'box',position:[x+w/2,z+d/2,y+h/2],size:[w,d,h],material,bevel,category:'furniture'});
   const cylinder=(name,x,z,y,r,h,material,axis='z')=>parts.push({name,type:'cylinder',position:[x,z,y],radiusTop:r,radiusBottom:r,height:h,segments:32,axis,material,category:'furniture'});
-  box('living_rug',5.52,9.26,.004,3.22,2.35,.009,'rug',.035);
-  for(const [i,x]of[5.70,8.30].entries())for(const[j,z]of[9.51,10.38].entries())box(`sofa_foot_${i}_${j}`,x,z,.013,.07,.07,.105,'dark');
-  box('sofa_base',5.60,9.43,.10,3,1.10,.23,'upholstery',.065);
-  box('sofa_back',5.63,9.42,.30,2.94,.23,.53,'upholstery',.085);
-  for(const[i,x]of[5.60,8.40].entries())box(`sofa_arm_${i}`,x,9.47,.30,.20,1.02,.33,'upholstery',.07);
-  for(let i=0;i<3;i++){
-    const x=5.82+i*.855;
-    box(`sofa_seat_piping_${i}`,x,9.69,.328,.835,.80,.009,'piping',.045);
-    box(`sofa_seat_${i}`,x,9.69,.336,.835,.80,.145,'upholstery',.055);
-    box(`sofa_back_cushion_${i}`,x,9.61,.485,.835,.19,.36,'upholstery',.07);
-  }
-  box('cuddle_ottoman_base',7.10,10.55,.105,1.50,1.10,.22,'upholstery',.06);
-  box('cuddle_ottoman_cushion',7.10,10.55,.335,1.50,1.10,.146,'upholstery',.055);
-  for(const[i,x]of[7.21,8.41].entries())for(const[j,z]of[10.65,11.47].entries())box(`ottoman_foot_${i}_${j}`,x,z,.013,.07,.07,.095,'dark');
-  box('sofa_sage_pillow',5.90,9.78,.49,.44,.18,.36,'cushion',.10);
-  box('sofa_clay_pillow',8.00,9.80,.49,.35,.17,.33,'clay',.085);
-  box('coffee_table_top',5.65,10.92,.305,.88,.58,.055,'tableStone',.12);
-  box('coffee_table_base',5.82,11.04,.013,.54,.34,.292,'tableStone',.085);
-  for(const part of parts)part.position[0]+=seatingShift;
+  box('living_rug',6.42,9.26,.004,3.22,3.00,.009,'rug',.035);
+  box('coffee_table_top',6.55,10.92,.305,.88,.58,.055,'tableStone',.12);
+  box('coffee_table_base',6.72,11.04,.013,.54,.34,.292,'tableStone',.085);
+
 
   for(const[i,x]of[6.33,7.01,7.69].entries()){
     box(`bar_stool_${i}_seat`,x-.22,6.855,.595,.44,.43,.065,'cushion',.065);
@@ -182,7 +168,7 @@ export function attachLivingInterior(THREE,house,data,{buildModel,applyChampagne
   house.furniture.add(dressing);
   const showerModel=buildShowerFittings(data),showers=buildModel(THREE,{...showerModel,floorHeight:house.dims.floorY});
   house.furniture.add(showers);
-  group.userData.proposal='Sofa and ottoman are a layout study, not selected products; fireplace clearances need verification. Dining table size is provisional: 180 × 90 cm. Six chairs, three per long side, no end chairs. Joinery follows the selected U665/U702 palette; screen colours and surface textures are approximations. Vanity tops provisionally match their fronts. Cathedral ceiling is a section-based provisional volume, not an as-built survey.';
+  group.userData.proposal='Copenhagen corner sofa and two Cocoon poufs follow the order dimensions; copper fabric and upholstery shapes are approximations. Fireplace clearances need verification. Dining table size is provisional: 180 × 90 cm. Six chairs, three per long side, no end chairs. Joinery follows the selected U665/U702 palette; screen colours and surface textures are approximations. Vanity tops provisionally match their fronts. Cathedral ceiling is a section-based provisional volume, not an as-built survey.';
   const flooring=attachHouseFlooring(THREE,house,data,{buildModel,renderer,applyChampagneFloor});
   const hearthCenter=(data.fireplace.x0+data.fireplace.x1)/2,hearthBack=data.fireplace.z1;
   const hearthShape=new THREE.Shape();
@@ -223,9 +209,9 @@ export function attachLivingInterior(THREE,house,data,{buildModel,applyChampagne
   return {group,flooring,parts,bathtub,bathModel,hearth,nightstands,nightstandModel,showers,showerModel,coffeeNiche,coffeeNicheModel,proposal:group.userData.proposal,presets:{
     ...showerModel.presets,
     overview:{position:[5.05,2.3,8.9],target:[7.35,.75,10.9]},
-    living:{position:[7.55+seatingShift,1.12,9.94],target:[8.35,1.05,12.72]},
+    living:{position:[8.45,1.12,9.94],target:[8.35,1.05,12.72]},
     kitchen:{position:[7.9,1.62,8.85],target:[7.8,1.15,4.35]},
-    garden:{position:[7.55+seatingShift,1.12,9.94],target:[10.2,1.05,10.8]},
+    garden:{position:[8.45,1.12,9.94],target:[10.2,1.05,10.8]},
     bathroom:{position:[1.7,1.60,2.65],target:[2.75,.45,1.35]},
     mirror:{position:[1.65,1.60,2.65],target:[2.18,1.48,3.94]},
     bedroom:{position:[8.8,1.65,3.2],target:[8.1,.95,1.2]},

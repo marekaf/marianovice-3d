@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {buildLivingSeating} from '../living-seating.js';
+const model=buildLivingSeating(),parts=model.parts;
+const bounds=ps=>[0,1,2].map(a=>[Math.min(...ps.map(p=>p.position[a]-p.size[a]/2)),Math.max(...ps.map(p=>p.position[a]+p.size[a]/2))]);
+const size=ps=>bounds(ps).map(([a,b])=>b-a);
+const close=(a,b)=>a.forEach((v,i)=>assert(Math.abs(v-b[i])<1e-8));
+close(size(parts.filter(p=>p.name.startsWith('copenhagen_'))),[2.92,2.10,.85]);
+for(let i=0;i<2;i++)close(size(parts.filter(p=>p.name.startsWith('cocoon_'+i+'_'))),[.38,.38,.35]);
+assert(parts.every(p=>p.size.every(n=>n>0)));
+const sofa=bounds(parts.filter(p=>p.name.startsWith('copenhagen_')));
+assert(sofa[0][1]<9.65&&sofa[1][1]<12.80,'Seating clears the room walls');
+const poufs=parts.filter(p=>p.name.startsWith('cocoon_'));
+assert(poufs.every(p=>p.position[1]-p.size[1]/2>sofa[1][1]),'Poufs clear the corner module');
+console.log('Ordered sofa modules and two poufs match their external dimensions');
