@@ -90,13 +90,12 @@ export function attachLivingInterior(THREE,house,data,{buildModel,applyChampagne
     cushion:{color:'#8b9d91',roughness:.97},clay:{color:'#ab7c67',roughness:.94},
     dark:{color:'#202624',roughness:.5},metal:{color:'#777e7b',metalness:.9,roughness:.24},tapGraphite:{color:'#404746',metalness:.85,roughness:.27},
     glass:{color:'#101b20',roughness:.12,metalness:.22},whiteGlass:{color:'#f5f5f2',roughness:.08,metalness:.04},ceramic:{color:'#ece6d9',roughness:.3},
-    rug:{color:'#b9ad97',roughness:1},oak:{color:'#bba181',roughness:.8},tableStone:{color:'#c5bca9',roughness:.84},
+    oak:{color:'#bba181',roughness:.8},tableStone:{color:'#c5bca9',roughness:.84},
     diffuser:{color:'#fff0d9',emissive:'#ffe2b1',emissiveIntensity:1.5,roughness:.5},
     sink:{color:'#827565',roughness:.74},water:{color:'#19201e',roughness:.2},
   };
   const box=(name,x,z,y,w,d,h,material,bevel=.003)=>parts.push({name,type:'box',position:[x+w/2,z+d/2,y+h/2],size:[w,d,h],material,bevel,category:'furniture'});
   const cylinder=(name,x,z,y,r,h,material,axis='z')=>parts.push({name,type:'cylinder',position:[x,z,y],radiusTop:r,radiusBottom:r,height:h,segments:32,axis,material,category:'furniture'});
-  box('living_rug',6.42,9.26,.004,3.22,3.00,.009,'rug',.035);
   box('coffee_table_top',6.55,10.92,.305,.88,.58,.055,'tableStone',.12);
   box('coffee_table_base',6.72,11.04,.013,.54,.34,.292,'tableStone',.085);
 
