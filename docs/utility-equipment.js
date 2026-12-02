@@ -49,8 +49,8 @@ export function buildUtilityEquipment(data) {
   }
   cylinder('ventilation_condensate_stub',vx+.52,vz+.70,vy-.08,.012,.16,'white');
 
-  const rw=.600, rd=.598, rh=.639, fanGuardHeight=.006;
-  const rx = room.x1-.62, rz = room.z0+.05, ry = data.clearH-.30-rh-fanGuardHeight;
+  const rw=.600, rd=.598, rh=.639;
+  const rx = room.x1-.62, rz = room.z0+.05, ry = 1.62;
   start('UniFi 12U wall rack', {x0:rx,z0:rz,x1:rx+rw,z1:rz+rd,y0:ry,y1:ry+rh},
     {product:'UACC-Rack-12U-Wall-600-G',service:{x0:rx-.8,z0:rz,x1:rx,z1:rz+rd}});
   box('rack_back',rx+rw-.012,rz,ry,.012,rd,rh);
@@ -67,27 +67,29 @@ export function buildUtilityEquipment(data) {
   const unit = .04445, bottom = ry+.053;
   const rackUnit = (name,u,count=1,material='metal') => box(name,rx+.062,rz+.077,bottom+(u-1)*unit,.41,.444,count*unit-.002,material,.002);
   rackUnit('rack_ups_2u',1,2);
-  rackUnit('rack_pdu',3,1,'dark');
+  rackUnit('rack_unas_pro_4',3);
+  rackUnit('rack_pdu',10,1,'dark');
   rackUnit('rack_patch_panel',5,1,'dark');
-  rackUnit('rack_cable_manager',6,1,'dark');
-  rackUnit('rack_switch_pro_max',7);
-  rackUnit('rack_dream_machine_pro',8);
-  for(const[u,label]of[[10,'nuc'],[12,'modem']]) {
-    box(`rack_shelf_${u}`,rx+.065,rz+.077,bottom+(u-1)*unit,.40,.444,.004,'dark');
-    box(`rack_${label}`,rx+.12,rz+.20,bottom+(u-1)*unit+.004,.12,.12,u===10?.05:.035,'dark',.008);
-  }
+  rackUnit('rack_switch_pro_max',6);
+  rackUnit('rack_dream_machine_pro',7);
+  box('rack_shelf_8',rx+.065,rz+.077,bottom+7*unit,.40,.444,.004,'dark');
+  box('rack_nuc',rx+.12,rz+.09,bottom+7*unit+.004,.12,.12,.05,'dark',.008);
+  box('rack_ms_a2',rx+.12,rz+.24,bottom+7*unit+.004,.196,.189,.048,'dark',.008);
+  for(const [i,z] of [rz+.12,rz+.30].entries())
+    box('rack_power_brick_'+i,rx+.33,z,bottom+7*unit+.004,.10,.055,.035,'dark',.004);
+  for(let i=0;i<4;i++)box('rack_nas_bay_'+i,rx+.059,rz+.085+i*.108,bottom+2*unit+.006,.004,.100,.032,'dark',.002);
   for(let i=0;i<24;i++) {
     const z=rz+.103+i*.0168;
-    for(const u of [5,7])box(`rack_port_${u}_${i}`,rx+.058,z,bottom+(u-1)*unit+.013,.006,.013,.012,'dark',0);
-    box(`rack_patch_lead_${i}`,rx+.050,z+.004,bottom+4*unit+.028,.006,.005,2*unit-.006,'blue',.002);
+    for(const u of [5,6])box(`rack_port_${u}_${i}`,rx+.058,z,bottom+(u-1)*unit+.013,.006,.013,.012,'dark',0);
+    box(`rack_patch_lead_${i}`,rx+.050,z+.004,bottom+4*unit+.028,.006,.005,unit-.006,'blue',.002);
   }
-  cylinder('rack_router_screen',rx+.057,rz+.13,bottom+7*unit+.022,.013,.004,'screen','x');
+  cylinder('rack_router_screen',rx+.057,rz+.13,bottom+6*unit+.022,.013,.004,'screen','x');
   for(const[i,z]of[rz+.20,rz+.40].entries()){
     cylinder(`rack_top_fan_${i}`,rx+.31,z,ry+rh+.001,.058,.003,'dark');
     for(let j=0;j<5;j++)box(`rack_fan_guard_${i}_${j}`,rx+.255+j*.027,z-.052,ry+rh+.003,.004,.104,.003,'metal',0);
   }
 
-  const bx=room.x1-.145,bz=room.z0+.244;
+  const bx=room.x1-.145,bz=rz+.004;
   start('Electrical distribution board', {x0:bx,z0:bz,x1:room.x1-.02,z1:bz+.59,y0:.60,y1:1.52},
     {product:'120-module enclosure; exact cabinet not selected',service:{x0:bx-.8,z0:bz,x1:bx,z1:bz+.59}});
   box('electrical_board_case',bx,bz,.60,.125,.59,.92);
@@ -97,7 +99,7 @@ export function buildUtilityEquipment(data) {
 
   const entranceWall=data.intWalls.find(wall=>wall.id==='W27');
   const entrance=entranceWall.openings.find(opening=>entranceWall.a[0]+opening.at>=room.x0&&entranceWall.a[0]+opening.at+opening.w<=room.x1);
-  const ax=entranceWall.a[0]+entrance.at+entrance.w+.15,az=room.z0+.008;
+  const ax=entranceWall.a[0]+entrance.at+entrance.w+.80,az=room.z0+.008;
   start('Jablotron control enclosure', {x0:ax,z0:az,x1:ax+.25,z1:az+.075,y0:1.47,y1:1.67},
     {product:'Jablotron panel envelope; JA-103K/106K/107K unresolved in quote'});
   box('jablotron_case',ax,az,1.47,.25,.07,.20,'white',.010);
@@ -111,8 +113,21 @@ export function buildUtilityEquipment(data) {
     cylinder(`rack_socket_insert_${i}`,room.x1-.020,rz+.1175+i*.084,2.3975,.020,.003,'dark','x');
   }
   const rackAssembly=new Set(['UniFi 12U wall rack','Electrical distribution board','Utility service accessories']);
+  const northX=9.0,northZ=room.z0+.02;
+  const rotate=([x,z,y])=>[northX+z-rz,northZ+rx+rw-x,y];
+  const rotateBounds=b=>{
+    const a=rotate([b.x0,b.z0,b.y0??0]),c=rotate([b.x1,b.z1,b.y1??0]);
+    return {...b,x0:Math.min(a[0],c[0]),x1:Math.max(a[0],c[0]),z0:Math.min(a[1],c[1]),z1:Math.max(a[1],c[1])};
+  };
+  for(const model of models.filter(m=>rackAssembly.has(m.name)))for(const part of model.parts){
+    part.position=rotate(part.position);
+    if(part.size)[part.size[0],part.size[1]]=[part.size[1],part.size[0]];
+    if(part.axis==='x')part.axis='y';else if(part.axis==='y')part.axis='x';
+  }
   for(const item of equipment.filter(e=>rackAssembly.has(e.name))){
-    item.wallId='W10';
+    item.bounds=rotateBounds(item.bounds);
+    if(item.service)item.service=rotateBounds(item.service);
+    item.wallId='W27';
     item.horizontalPlacement='proposed';
   }
   const joinery = buildUtilityJoinery(data);
@@ -124,13 +139,13 @@ export function buildUtilityEquipment(data) {
     'The ventilation brief describes a small ceiling unit; the Vent 5000 C envelope modeled here is upright 785×595×840mm. Confirm exact variant and mounting against the revised HVAC drawings.',
     'The four ventilation risers only show connection space. Distribution ducts, condensate and hydraulic routes are not an installation design.',
     'Existing electrical notes place heat-pump/ventilation supplies at the bathroom wall, where the current joinery already sits. Proposed east-wall equipment therefore needs installer coordination.',
-    'Rack and the 120-module board below it are on the east heat-pump wall. Rack side is 50mm from the north wall; its back is 20mm from the east wall. The highest fan guard is 300mm below the ceiling. These are model clearances, not installation approval. Sockets above it at approximately 2400mm are illustrative accessories, not resolved electrical coordinates.',
-    'Jablotron is on the north wall, 150mm east of the utility entrance opening, with its bottom at 1470mm. Equipment bodies clear the door, laundry and HVAC, but the rack service zone overlaps the conservative door-swing envelope by 20mm. Service access and final enclosures require installer coordination.',
+    'Rack and distribution board are on the north entrance wall, 50mm east of the door opening. Rack bottom is 1620mm and board top 1520mm above the model floor. Exact horizontal mounting and socket positions need installer confirmation.',
+    'Jablotron sits on the same north wall, beside the rack, with its bottom at 1470mm. Rack service access clears the modeled door and ventilation body.',
   ];
   return {models,equipment,notes,presets:{
     utility:{position:[room.x0+1.05,1.60,room.z0+.50],target:[room.x1-.20,1.32,room.z0+1.48]},
     utilityLaundry:{position:[room.x1-.75,1.60,room.z0+1.15],target:[room.x0+.35,1.05,room.z1-.80]},
-    utilityRack:{position:[rx-1.1,1.75,rz+.90],target:[rx,1.70,rz+rd/2]},
+    utilityRack:{position:[9.5,1.85,17.8],target:[9.3,1.80,16.05]},
   }};
 }
 
