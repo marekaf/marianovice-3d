@@ -31,6 +31,13 @@ const OfficeFurniture = (() => {
     const footprint = (name, x, z, w, d) => footprints.push({ name, x0: x, z0: z, x1: x + w, z1: z + d });
     if (main) {
       if (!['rig', 'desk'].includes(g8Position)) throw new Error(`Unknown G8 position ${g8Position}`);
+      Object.assign(materials, {
+        rigFrame: { color:'#485760', roughness:.5, metalness:.55 },
+        rigDeck: { color:'#819198', roughness:.42, metalness:.65 },
+        rigSeat: { color:'#42627d', roughness:.93 },
+        rigAccent: { color:'#bd5140', roughness:.7 },
+        rigMat: { color:'#626b6d', roughness:1 },
+      });
       // Layout coordinates are centimetres from the north-west inside corner; model axes are x, south, height.
       const point = ([x, y, z]) => [0.45 + x / 100, 12.45 + y / 100, z / 100];
       const block = (name, x, y, z, w, d, h, material = 'black', bevel = .002) =>
@@ -75,7 +82,7 @@ const OfficeFurniture = (() => {
       for (const part of parts.slice(chairStart)) part.category = 'chair';
 
       area('eton_mat', 227, 0, 170, 103);
-      block('eton_mat', 227, 0, 0, 170, 103, .5, 'charcoal', 0);
+      block('eton_mat', 227, 0, 0, 170, 103, .5, 'rigMat', 0);
       area('recart', 266.4, 6, 130.6, 71);
       for (const [i, y] of [12.5, 62.7].entries()) block(`recart_rail_${i}`, 266.4, y, 2.6, 130.6, 7.8, 7.8);
       for (const [i, x] of [268, 389.2].entries()) {
@@ -170,6 +177,12 @@ const OfficeFurniture = (() => {
       round('floor_lamp_base', [15, 215, 2], 13, 4, 'metal');
       round('floor_lamp_stem', [15, 215, 75], 1, 146, 'metal');
       round('floor_lamp_shade', [15, 215, 148], 14, 20, 'linen');
+      for (const part of parts) {
+        if (/^recart_(rail|crossrail|upright|wheel_brace)/.test(part.name)) part.material = 'rigFrame';
+        if (/^recart_(wheel_deck|pedal_deck)$/.test(part.name) || part.name === 'alpha_mini') part.material = 'rigDeck';
+        if (/^recart_seat_(cushion|back|headrest)$/.test(part.name)) part.material = 'rigSeat';
+        if (part.name.startsWith('recart_seat_bolster_') || part.name === 'gt_neo_hub') part.material = 'rigAccent';
+      }
       return { name:'1.05 office layout', parts, materials, lights, floorHeight:0, footprints, g8Position,
         desk:{x:1.25,z:13.6,top:top/100,seatedTop:.74,standingTop:1.12,eyeSeated:1.2,eyeStanding:1.68,facing:[0,-1]},
         notes:[
@@ -178,6 +191,7 @@ const OfficeFurniture = (() => {
           'Autonomous SmartDesk 2 Premium 135 × 74 cm, walnut top and black frame, 5 cm off the atrium wall for the monitor clamp. Minimum frame width 106.7 cm is unverified. Foot length about 66 cm, frame sections and heights are estimates.',
           'RECART GTR S Evo Black pedal end sits under the Autonomous top, east of its east leg. Estimated 6 cm columns and 2 cm foot height leave only 2 mm horizontal and 6 mm vertical clearance; this is not a measured fit approval.',
           'Simagic P1000, Alpha Mini and GT Neo positions and shapes are estimates. RECART seat shape and cushion/back heights are estimates; Eton mat thickness about 0.5 cm is an estimate.',
+          'Rig colours separate the frame, decks, seat and controls for visibility; they are illustrative, not product finishes.',
           'Samsung Odyssey OLED G8 34-inch G85SD panel 81.36 × 36.35 × 12.81 cm, 5.5 kg, VESA 100. Ergotron LX 45-241-224 matte-black desk arm, 20 cm pole, up to 64 cm extension and 33 cm lift, 360-degree pan and rotation; joint and clamp shapes are estimates.',
           'G8 rig position faces east; desk position faces south. Nominal VESA-centre reach is about 43 cm for the rig and 54 cm for the desk. The rig position requires the Autonomous top at its seated height of about 74 cm; Raise work desk moves only the Liftor.',
           'Gaming PC on the Autonomous top: mid tower about 23 × 46 × 47 cm, estimate. Case model and internal components are unknown.',

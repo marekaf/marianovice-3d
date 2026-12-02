@@ -75,12 +75,12 @@
   <main id="viewport"><div id="caption"></div><div id="hint"></div><div id="error" role="alert"></div></main>
   <script src="../house-interior.js?v=76e1603ce670"></script>
   <script src="office-rooms.js?v=4160387de045"></script>
-  <script src="office-furniture.js?v=1247eb7dca78"></script>
+  <script src="office-furniture.js?v=7633889fc76e"></script>
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { buildModel } from '../model3d.js?v=fcc58a756a0b';
-    import { loadOfficeIntegration } from './office-integration.js?v=7893cf58437e';
+    import { loadOfficeIntegration } from './office-integration.js?v=da890774f519';
     const officeIntegration = await loadOfficeIntegration();
     const viewport=document.querySelector('#viewport'), roomSelect=document.querySelector('#room');
     const raised=document.querySelector('#raised'), ceiling=document.querySelector('#ceiling');
