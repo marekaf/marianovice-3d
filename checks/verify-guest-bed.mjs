@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url),{HOUSE_INTERIOR:data}=require('../house-interior.js'),{FurnitureModel}=require('../furniture-model.js');
+const bed=data.furniture.find(f=>f.room==='1.04'&&f.kind==='bed'),model=FurnitureModel.build([bed]),parts=model.parts;
+const vertices=p=>p.vertices??Array.from({length:8},(_,i)=>p.position.map((v,a)=>v+((i>>a)&1?1:-1)*p.size[a]/2));
+const points=parts.flatMap(vertices),extent=a=>Math.max(...points.map(p=>p[a]))-Math.min(...points.map(p=>p[a]));
+for(const [a,n] of [1.70,2.24,1.20].entries())assert(Math.abs(extent(a)-n)<1e-8);
+const mattress=parts.find(p=>p.name.endsWith('_mattress'));
+assert.deepEqual(mattress.size,[1.6,2,.16]);
+assert(parts.some(p=>p.name.endsWith('_storage_bottom')));
+assert(Math.abs(bed.x0-1.30-.05)<1e-8&&Math.abs(3.10-bed.x1-.05)<1e-8);
+assert(bed.z0-15.80>.70,'The foot of the bed retains access clearance');
+console.log('Guest bed: selected frame, headboard, mattress and bedside clearances pass');

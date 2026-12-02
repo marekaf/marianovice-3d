@@ -38,7 +38,7 @@ for(const [i,f]of fixtures.entries()){
 }
 assert.deepEqual(fixtures.filter(f=>f.room==='1.04').map(f=>[f.x0,f.x1,f.z0,f.z1]),[[.9,1.3,18.45,18.75],[3.1,3.5,18.45,18.75]]);
 const bed=data.furniture.find(f=>f.kind==='bed'&&f.room==='1.04');
-assert.deepEqual([bed.x0,bed.x1,bed.z0,bed.z1],[1.3,3.1,16.75,18.75]);
+assert.deepEqual([bed.x0,bed.x1,bed.z0,bed.z1],[1.35,3.05,16.51,18.75]);
 const guestSockets=['1.04-Z02','1.04-Z01'].map(id=>ELECTRICAL_POINTS.find(p=>p.id===id));
 assert.deepEqual(guestSockets.map(p=>p.position),[[1.1,.7,18.8],[3.3,.7,18.8]]);
 close((bed.x0+bed.x1)/2,(guestSockets[0].position[0]+guestSockets[1].position[0])/2);

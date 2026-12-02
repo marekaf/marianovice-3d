@@ -21,6 +21,7 @@ const FurnitureModel = (() => {
       grip: { color: '#17191a', metalness: 0.65, roughness: 0.32 },
       ovenGlass: { color: '#11171b', metalness: 0.25, roughness: 0.14 },
     };
+    materials.guestUpholstery = {color:'#505253',roughness:.95};
     const parts = [];
     const box = (name, x0, y0, z0, width, depth, height, material, bevel = 0.003) => {
       parts.push({ name, type: 'box', position: [x0 + width / 2, y0 + depth / 2, z0 + height / 2],
@@ -338,6 +339,23 @@ const FurnitureModel = (() => {
           else { px = x + w - v - dd; py = y + u; pw = dd; pd = ww; }
           box(`${prefix}_${name}`, px, py, z + zz, pw, pd, hh, material, bevel);
         };
+        if(f.model==='idanaes'){
+          const fabricMat='guestUpholstery';
+          for(const [i,u] of [.025,width-.075].entries())for(const [j,v] of [.08,length-.10].entries())
+            place(`foot_${i}_${j}`,u,v,0,.05,.05,.08,'wood',.005);
+          place('storage_bottom',.05,.20,.08,width-.10,length-.24,.018,'wood',.002);
+          for(const [i,u] of [0,width-.05].entries())place(`frame_side_${i}`,u,.20,.08,.05,length-.20,.31,fabricMat,.012);
+          place('footboard',.05,length-.04,.08,width-.10,.04,.31,fabricMat,.01);
+          place('headboard',0,0,.08,width,.20,1.12,fabricMat,.035);
+          for(let i=1;i<4;i++)place(`headboard_seam_${i}`,width*i/4-.002,.201,.58,.004,.002,.57,'hardware',0);
+          place('centre_beam',width/2-.025,.20,.12,.05,2,.22,'hardware',.002);
+          for(let i=0;i<15;i++)place(`slat_${i}`,.05,.20+i*2/15,.34,width-.10,.09,.01,'wood',.002);
+          place('mattress',.05,.20,.35,1.60,2,.16,'mattress',.035);
+          for(let i=0;i<2;i++)fabric(`pillow_${i}`,.075+i*.80,.23,.51,.75,.43,.12,'mattress',true);
+          fabric('duvet',.05,.75,.51,1.60,1.45,.065,'green');
+          fabric('duvet_fold',.05,.75,.535,1.60,.22,.025,'green');
+          continue;
+        }
         const rail = Math.min(0.04, width * 0.06, length * 0.04), inset = Math.min(0.05,width * 0.08,length * 0.08);
         for (const [i, u] of [0,width-rail].entries()) place(`frame_side_${i}`,u,0,h*0.12,rail,length,h*0.4,'wood',0.006);
         for (const [i, v] of [0,length-rail].entries()) place(`frame_end_${i}`,rail,v,h*0.12,width-2*rail,rail,h*0.4,'wood',0.006);
