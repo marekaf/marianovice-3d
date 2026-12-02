@@ -141,7 +141,6 @@ const HOUSE_INTERIOR = {
     { kind: 'bed', room: '1.04', label: 'postel hosté IDANÄS 1600', model: 'idanaes', x0: 1.35, z0: 16.51, x1: 3.05, z1: 18.75, h: 1.20, head: 'S' },
     { kind: 'slab', room: '1.04', label: 'noční stolek hosté W', mat: 'wood', x0: 0.90, z0: 18.45, x1: 1.30, z1: 18.75, y0: 0.15, h: 0.35, front: 'N' },
     { kind: 'slab', room: '1.04', label: 'noční stolek hosté E', mat: 'wood', x0: 3.10, z0: 18.45, x1: 3.50, z1: 18.75, y0: 0.15, h: 0.35, front: 'N' },
-    { kind: 'slab', room: '1.04', label: 'TV sideboard hosté', mat: 'appliance', x0: 1.20, z0: 15.80, x1: 2.40, z1: 16.25, h: 0.45 },
     { kind: 'slab', room: '1.04', label: 'TV hosté', mat: 'appliance', x0: 1.40, z0: 15.805, x1: 2.20, z1: 15.855, y0: 0.75, h: 0.50 },
     { kind: 'cab', room: '1.07', label: 'spíž regál W', x0: 3.40, z0: 3.55, x1: 3.70, z1: 5.35, h: 2.10, front: 'E', modules: [1.80], tags: ['o'] },
     { kind: 'cab', room: '1.07', label: 'spíž regál N', x0: 3.70, z0: 3.55, x1: 4.45, z1: 3.85, h: 2.10, front: 'S', modules: [0.75], tags: ['o'] },
