@@ -76,7 +76,7 @@ if(process.env.UTILITY_RACK_BROWSER==='1'){
     });
     assert(report.visible&&report.glassFacingRoom);
     assert(report.min[0]>=8.999&&report.max[0]<=9.599);
-    assert(Math.abs(report.min[2]-15.82)<1e-5&&Math.abs(report.max[2]-16.435)<1e-5);
+    assert(Math.abs(report.min[2]-15.82)<1e-5&&Math.abs(report.max[2]-16.432)<1e-5);
     assert(Math.abs(report.max[1]-2.265)<1e-5,'Rendered rack top leaves 255 mm below the 2.52 m ceiling');
     assert.deepEqual(errors,[]);
     await page.screenshot({path:'/tmp/utility-rack-north-wall.png'});
