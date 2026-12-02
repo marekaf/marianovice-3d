@@ -59,6 +59,15 @@ try{
           const canvas=document.querySelector('canvas'),gl=canvas?.getContext('webgl2')||canvas?.getContext('webgl');
           return Boolean(gl)&&!gl.isContextLost();
         }),true,`${label} holds a WebGL canvas`);
+        if(path==='docs/offices.html'){
+          for(const view of ['cutaway','reverse']){
+            await page.click(`[data-view="${view}"]`);
+            await page.check('#doorOpen');
+            assert(await page.evaluate(()=>window.OFFICE_PREVIEW.roomModel.door.doorOpen&&window.OFFICE_PREVIEW.shell.userData.categories.doors.visible),`${label}: open door is visible in ${view}`);
+            await page.uncheck('#doorOpen');
+            assert(await page.evaluate(()=>!window.OFFICE_PREVIEW.roomModel.door.doorOpen&&!window.OFFICE_PREVIEW.shell.userData.categories.doors.visible),`${label}: closed door follows the cutaway wall in ${view}`);
+          }
+        }
         await page.close();
       }
     }finally{await new Promise(done=>server.close(done));}
