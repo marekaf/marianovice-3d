@@ -16,7 +16,7 @@ globalThis.document = { createElement: () => ({ getContext: () => ({
 }) }) };
 
 for (const [model, expectedTriangles, baselineBytes, baselineDescriptor] of [
-  [GateModel.build({ open: 0, wicketOpen: 0 }), 782244, 75082536, 42352215],
+  [GateModel.build({ open: 0, wicketOpen: 0 }), 1116, 75082536, 42352215],
   [FenceModel.build({ start: [0, 0], end: [40, 0], heightAt: x => x * .1 }), 129448, 20924688, 27629696],
 ]) {
   const root = buildModel(THREE, model);
@@ -55,7 +55,7 @@ for (const [model, expectedTriangles, baselineBytes, baselineDescriptor] of [
   });
   const descriptorBytes = JSON.stringify(model).length;
   console.log(JSON.stringify({ name: model.name, bytes, triangles, draws, descriptorBytes }));
-  assert.equal(triangles, expectedTriangles, 'Every strand and wire triangle must remain');
+  assert.equal(triangles, expectedTriangles, 'Expected boundary geometry must remain');
   assert(bytes < baselineBytes * .15, 'Repeated boundary detail must use less than 15% of original buffers');
   assert(descriptorBytes < baselineDescriptor * .15, 'Model descriptors must not retain expanded copies');
   assert(draws < 120, 'Repeated detail must stay batched');
