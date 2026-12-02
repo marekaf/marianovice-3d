@@ -127,7 +127,7 @@
         for(const side of ['east',view==='cutaway'?forward:back])if(shell.userData.categories[side])shell.userData.categories[side].visible=false;
       }
       shell.userData.categories.roof.visible=ceiling.checked&&view!=='plan';
-      if(shell.userData.categories.doors)shell.userData.categories.doors.visible=view!=='cutaway'&&view!=='reverse';
+      if(shell.userData.categories.doors)shell.userData.categories.doors.visible=document.querySelector('#doorOpen').checked||(view!=='cutaway'&&view!=='reverse');
       renderer.clippingPlanes=view==='plan'?[new THREE.Plane(new THREE.Vector3(0,-1,0),1.35)]:[];
       if(reposition){
         if(view==='cutaway'||view==='reverse'){const sign=(roomSelect.value==='1.05'?1:-1)*(view==='reverse'?-1:1);orbitCamera.fov=42;orbitCamera.position.set(cx+6.5,6.5,cz+sign*3.4);controls.target.set(cx,.85,cz);controls.update();}
