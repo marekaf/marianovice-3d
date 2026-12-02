@@ -1968,8 +1968,7 @@ export const ELECTRICAL_POINTS = [
     "wallId": "W28",
     "position": [9.65, 1.40, 15.50],
     "normal": [-1, 0, 0],
-    "resolutionBasis": "Aligned with the existing entrance Intercom Viewer layout: documented 1400mm height and 150mm from the south door jamb.",
-    "occupiedBy": "entrance_intercom_body"
+    "resolutionBasis": "Spare entrance data outlet at documented 1400mm height and 150mm from the south door jamb."
   },
   {
     "id": "1.06-KOAX01",

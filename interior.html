@@ -117,12 +117,12 @@
 <script src="docs/house-roof-windows.js?v=95cb79299b4c"></script>
 <script type="module">
 import * as THREE from 'three';
-import {downloadEntranceDrawing} from './docs/entrance-drawing.js?v=d041161a9eb2';
+import {downloadEntranceDrawing} from './docs/entrance-drawing.js?v=949af24c2788';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mountInteriorUI } from './interior-ui.js?v=04a6d3b1a3dd';
 import { prepareLoftRoofData, attachLoftRoofWindows } from './docs/loft-roof-windows.js?v=871d15d30896';
 import { attachEyeLevelWalkthrough } from './docs/eye-level-walkthrough.js?v=9da3a6375c40';
-import { ELECTRICAL_POINTS } from './docs/electrical-points.js?v=8264a37fbe1f';
+import { ELECTRICAL_POINTS } from './docs/electrical-points.js?v=49df79822d9c';
 import { attachElectricalView } from './docs/electrical-view.js?v=c0cc914aa8c5';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -190,7 +190,7 @@ if (hasHouse) {
     loftIntegration=await import('./docs/loft-interior.js?v=e56e826e47a7');
     stairIntegration=await import('./docs/stair-finishes.js?v=d0b41ddd3d2f');
     ledIntegration=await import('./docs/interior-led.js?v=e3bb81bf1b5d');
-    entranceIntegration=await import('./docs/entrance-interior.js?v=fc7955a7bfac');
+    entranceIntegration=await import('./docs/entrance-interior.js?v=950d15af1135');
     kitchenWindowIntegration=await import('./docs/kitchen-window-worktop.js?v=a0228501ff54');
     cathedralIntegration=await import('./docs/cathedral-interior.js?v=fec7a14e6f2f');
   } catch (error) {
