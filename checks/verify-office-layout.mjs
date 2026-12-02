@@ -42,11 +42,16 @@ for(const standing of [false,true])for(const g8Position of ['rig','desk']){
   extent('eket_9_top',[[338.5,373.5],[0,35],[213.2,215]]);
   close(local(get('dell_panel'))[0][1]-local(get('dell_panel'))[0][0],121.6);
   close(local(get('dell_panel'))[2][0],standing?122:84);
-  for(let i=0;i<3;i++){
-    const footprint=model.footprints.find(f=>f.name===`rudsta_${i}`);
-    close(footprint.x0,.45+1.3+i*.8);close(footprint.z0,12.45+2.73);
-    close(footprint.x1-footprint.x0,.8);close(footprint.z1-footprint.z0,.37);
-    close(local(get(`rudsta_${i}_frame_1`))[2][1],120);
+  assert(!model.parts.some(p=>/^(rudsta_|lounge_)/.test(p.name)));
+  assert(!model.footprints.some(p=>p.name.startsWith('rudsta_')));
+  extent('clement_chair_seat',[[21.5,71.5],[222,275],[38,47]]);
+  extent('clement_chair_back_shell',[[15,78],[278,305],[38,112]]);
+  extent('clement_footstool_cushion',[[20,73],[168,212],[31,39]]);
+  const lounge=model.footprints.filter(p=>p.name.startsWith('clement_'));
+  const chair=model.footprints.find(p=>p.name==='glider');
+  for(const a of lounge){
+    assert(!overlap([[a.x0,a.x1],[a.z0,a.z1]],[[chair.x0,chair.x1],[chair.z0,chair.z1]]),'Lounge leaves the desk chair clear');
+    assert(a.x0>=.45&&a.x1<=4.45&&a.z0>=12.45&&a.z1<=15.55);
   }
   const rig=model.parts.filter(p=>/^(recart_|p1000_|alpha_|gt_neo_)/.test(p.name)&&p.type!=='cylinder');
   const desk=model.parts.filter(p=>p.name.startsWith('autonomous_'));

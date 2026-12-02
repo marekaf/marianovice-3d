@@ -151,32 +151,56 @@ const OfficeFurniture = (() => {
         for (const [j, sx] of [x, x + 33.2].entries()) block(`eket_${i}_side_${j}`, sx, 1.8, 181.8, 1.8, 33.2, 31.4, 'cashmere');
       }
       block('led_outlet_1_05_L01', 26, 0, 216, 8, 1.2, 8, 'tray');
-      for (let i = 0; i < 3; i++) {
-        const x = 130 + i * 80;
-        area(`rudsta_${i}`, x, 273, 80, 37);
-        for (const [j, px] of [x, x + 78].entries()) for (const [k, y] of [273, 308].entries())
-          block(`rudsta_${i}_post_${j}_${k}`, px, y, 0, 2, 2, 120);
-        for (const [j, z] of [10, 118].entries()) block(`rudsta_${i}_frame_${j}`, x, 273, z, 80, 37, 2);
-        for (const [j, z] of [39, 68, 97].entries()) block(`rudsta_${i}_shelf_${j}`, x + 2, 275, z, 76, 33, .6, 'glass');
-        for (const [j, px] of [x + 1, x + 78.4].entries()) block(`rudsta_${i}_side_${j}`, px, 275, 12, .6, 33, 106, 'glass');
-        block(`rudsta_${i}_back`, x + 2, 309, 12, 76, .6, 106, 'glass');
-        for (let j = 0; j < 2; j++) {
-          block(`rudsta_${i}_door_${j}`, x + 2 + j * 38, 273, 12, 37.5, .6, 106, 'glass');
-          block(`rudsta_${i}_handle_${j}`, x + 37 + j * 5, 271.8, 60, 1, 1.2, 10, 'metal');
+      materials.oliveLeather = { color:'#626b46', roughness:.64 };
+      materials.clementOak = { color:'#bc9b71', roughness:.65, grain:'z' };
+      // Upright Medium envelope, not the 125 cm reclined depth: https://cdn.eleganthome.lt/2025/12/Flexlux-retail-Relax-chair-3.pdf#page=2
+      area('clement_chair', 5, 222, 83, 83);
+      area('clement_footstool', 20, 168, 53, 44);
+      function starBase(name, x, y, reach, height) {
+        round(`${name}_column`, [x, y, height / 2 + 5], 2.5, height + 10);
+        for (let i = 0; i < 5; i++) {
+          const angle = -Math.PI / 2 + i * Math.PI * 2 / 5;
+          const tip = [x + Math.cos(angle) * reach, y + Math.sin(angle) * reach, 2];
+          rod(`${name}_spoke_${i}`, [x, y, 10], tip, 3.5, 2);
+          round(`${name}_glide_${i}`, [tip[0], tip[1], 1], 2, 2);
         }
       }
-      area('lounge_armchair', 0, 230, 80, 80);
-      round('lounge_base', [40, 270, 3], 32, 6, 'metal');
-      round('lounge_pedestal', [40, 270, 20], 4, 28, 'metal');
-      block('lounge_seat', 8, 236, 32, 64, 65, 12, 'leather', .045);
-      block('lounge_back', 8, 297, 40, 64, 13, 55, 'leather', .04);
-      for (const [i, x] of [0, 70].entries()) block(`lounge_arm_${i}`, x, 242, 42, 10, 60, 15, 'leather', .03);
-      round('side_table_base', [102, 277, 2], 18, 4, 'metal');
-      round('side_table_stem', [102, 277, 24], 2, 44, 'metal');
-      round('side_table_top', [102, 277, 47], 20, 2, 'walnut');
-      round('floor_lamp_base', [15, 215, 2], 13, 4, 'metal');
-      round('floor_lamp_stem', [15, 215, 75], 1, 146, 'metal');
-      round('floor_lamp_shade', [15, 215, 148], 14, 20, 'linen');
+      starBase('clement_chair', 46.5, 263.5, 36, 18.4);
+      starBase('clement_footstool', 46.5, 190, 20, 12.1);
+      round('clement_chair_mount', [46.5, 263.5, 29], 4, 10);
+      round('clement_footstool_mount', [46.5, 190, 25], 3, 10);
+      block('clement_chair_seat_shell', 16, 222, 34, 61, 58, 4, 'clementOak', .018);
+      block('clement_chair_seat', 21.5, 222, 38, 50, 53, 9, 'oliveLeather', .04);
+      const chairBackStart = parts.length;
+      block('clement_chair_back_shell', 15, 278, 38, 63, 3, 70, 'clementOak', .018);
+      block('clement_chair_lumbar', 17, 269, 45, 59, 9, 20, 'oliveLeather', .035);
+      block('clement_chair_back', 17, 271, 65.5, 59, 7, 24.5, 'oliveLeather', .035);
+      block('clement_chair_headrest', 21, 269, 90.5, 51, 10, 17.5, 'oliveLeather', .04);
+      for (const part of parts.slice(chairBackStart)) {
+        const [cx, cy, cz] = part.position, [w, d, h] = part.size;
+        const r = Math.min(part.bevel, w / 2, h / 2), outline = [];
+        for (const [x,z,a] of [[cx+w/2-r,cz+h/2-r,0],[cx-w/2+r,cz+h/2-r,Math.PI/2],
+          [cx-w/2+r,cz-h/2+r,Math.PI],[cx+w/2-r,cz-h/2+r,Math.PI*1.5]])
+          for (let i=0;i<=4;i++) outline.push([x+r*Math.cos(a+i*Math.PI/8),z+r*Math.sin(a+i*Math.PI/8)]);
+        const vertices = [-1,1].flatMap(side=>outline.map(([x,z])=>
+          [x,cy+side*d/2+(z-.38)*24/70,z*74/70-.38*4/70]));
+        const ring = outline.map((_,i)=>i), n = ring.length;
+        const faces = [ring,[...ring].reverse().map(i=>i+n),...ring.map(i=>[i,i+n,(i+1)%n+n,(i+1)%n])];
+        Object.assign(part,{type:'mesh',vertices,faces});
+        delete part.position;delete part.size;
+      }
+      for (const [i, x] of [5, 74].entries()) {
+        block(`clement_chair_arm_shell_${i}`, x, 232, 44, 14, 51, 13, 'clementOak', .035);
+        block(`clement_chair_arm_pad_${i}`, x, 231, 55, 14, 52, 7, 'oliveLeather', .03);
+      }
+      block('clement_footstool_shell', 20, 168, 27, 53, 44, 4, 'clementOak', .025);
+      block('clement_footstool_cushion', 20, 168, 31, 53, 44, 8, 'oliveLeather', .04);
+      round('side_table_base', [114, 277, 2], 18, 4, 'metal');
+      round('side_table_stem', [114, 277, 24], 2, 44, 'metal');
+      round('side_table_top', [114, 277, 47], 20, 2, 'walnut');
+      round('floor_lamp_base', [107, 220, 2], 13, 4, 'metal');
+      round('floor_lamp_stem', [107, 220, 75], 1, 146, 'metal');
+      round('floor_lamp_shade', [107, 220, 148], 14, 20, 'linen');
       for (const part of parts) {
         if (/^recart_(rail|crossrail|upright|wheel_brace)/.test(part.name)) part.material = 'rigFrame';
         if (/^recart_(wheel_deck|pedal_deck)$/.test(part.name) || part.name === 'alpha_mini') part.material = 'rigDeck';
@@ -196,7 +220,8 @@ const OfficeFurniture = (() => {
           'G8 rig position faces east; desk position faces south. Nominal VESA-centre reach is about 43 cm for the rig and 54 cm for the desk. The rig position requires the Autonomous top at its seated height of about 74 cm; Raise work desk moves only the Liftor.',
           'Gaming PC on the Autonomous top: mid tower about 23 × 46 × 47 cm, estimate. Case model and internal components are unknown.',
           'Ten IKEA EKET 35 cm cubes, bottom 180 cm and top 215 cm assumed. LED outlet 1.05-L01 at x 30 cm, height 220 cm; lighting hardware not chosen.',
-          'Three IKEA RUDSTA 80 × 37 × 120 cm cabinets face north. 3DE ING Glider footprint about 65 cm and lounge armchair about 80 cm are estimates. Side table and floor lamp are placeholders, not chosen.',
+          'Flexlux Clement Medium IV chair and matching footstool: olive-green Nature leather, oak veneer shells and black five-star bases. Upright chair envelope 83 × 83 × 112 cm and seat height 47 cm follow the Flexlux dimension drawing; the Momenti listing gives different height/depth values. Footstool 53 × 44 × 39 cm follows the selected listing. Upholstery and shell contours are approximations, not a reclined-clearance model.',
+          '3DE ING Glider footprint about 65 cm is an estimate. Side table and floor lamp are placeholders, not chosen.',
           'O3a opening sash is on the atrium half per the architect drawing, not confirmed by SEDMA; fixed glazing faces the guest-room corner.',
         ] };
     }

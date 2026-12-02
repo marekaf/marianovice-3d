@@ -75,12 +75,12 @@
   <main id="viewport"><div id="caption"></div><div id="hint"></div><div id="error" role="alert"></div></main>
   <script src="../house-interior.js?v=76e1603ce670"></script>
   <script src="office-rooms.js?v=4160387de045"></script>
-  <script src="office-furniture.js?v=7633889fc76e"></script>
+  <script src="office-furniture.js?v=4db6b81cf513"></script>
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { buildModel } from '../model3d.js?v=fcc58a756a0b';
-    import { loadOfficeIntegration } from './office-integration.js?v=da890774f519';
+    import { loadOfficeIntegration } from './office-integration.js?v=6470d827342a';
     const officeIntegration = await loadOfficeIntegration();
     const viewport=document.querySelector('#viewport'), roomSelect=document.querySelector('#room');
     const raised=document.querySelector('#raised'), ceiling=document.querySelector('#ceiling');
@@ -153,7 +153,7 @@
         document.querySelector('#g8PositionControl').hidden=roomSelect.value!=='1.05';
         const b=roomModel.bounds,cx=(b.x0+b.x1)/2,cz=(b.z0+b.z1)/2;
         sunlight.position.set(cx-5,6,cz-1);sunlight.target.position.set(cx,.5,cz);fill.position.set(cx+3,4,cz+2);
-        document.querySelector('#description').textContent=roomSelect.value==='1.05'?'Liftor and Autonomous desks on the atrium wall, with the RECART cockpit at the east end. RUDSTA display cabinets and a lounge corner face them.':'An adjustable atrium-wall desk, sofa against the bathroom wall, and storage beside the niche.';
+        document.querySelector('#description').textContent=roomSelect.value==='1.05'?'Liftor and Autonomous desks on the atrium wall, with the RECART cockpit at the east end. An olive-green Clement chair and footstool form the lounge corner.':'An adjustable atrium-wall desk, sofa against the bathroom wall, and storage beside the niche.';
         document.querySelector('#dimensions').textContent=`Room ${roomSelect.value==='1.05'?'4.00 × 3.10':'4.00 × 4.00, with recesses'} m · Worktop ${Math.round(furnitureModel.desk.top*100)} cm`;
         const notes=[...(furnitureModel.notes||[]),'Desk heights and eye positions are concept settings, not individual ergonomic measurements.','Window profile details are approximate; opening-side assumptions are listed with each room.'];
         document.querySelector('#notes').replaceChildren(...notes.map(text=>{const li=document.createElement('li');li.textContent=text;return li;}));
