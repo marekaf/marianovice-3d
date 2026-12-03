@@ -13,8 +13,9 @@ assert.equal(model.dims.wicketOpening,1);
 const sharedPost=model.parts.find(p=>p.name==='gate_post_1');
 const outerPost=model.parts.find(p=>p.name==='gate_post_2');
 assert(Math.abs(Math.min(...outerPost.vertices.map(p=>p[0]))-Math.max(...sharedPost.vertices.map(p=>p[0]))-1)<1e-9);
-assert.deepEqual(model.dims.mesh.pitch,[.042,.012]);
-assert.equal(model.parts.filter(p=>p.name.endsWith('_expanded_metal')).length,3);
+assert.deepEqual([model.dims.infill.boardWidth,model.dims.infill.thickness],[.14,.02]);
+assert.equal(model.dims.infill.orientation,'horizontal');
+assert(['sliding_gate','wicket','fixed_panel'].every(name=>model.parts.some(p=>p.name.startsWith(name+'_wpc_board_'))));
 assert.ok(!model.parts.some(p=>p.name.startsWith('wicket_connector')));
 const bounds=vertices=>vertices.reduce((b,p)=>({min:p.map((v,i)=>Math.min(v,b.min[i])),max:p.map((v,i)=>Math.max(v,b.max[i]))}),{min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]});
 const verticesOf=part=>part.groups
@@ -24,22 +25,21 @@ for(const part of model.parts){
   assert(model.materials[part.material],part.name);
   assert(verticesOf(part).flat().every(Number.isFinite),part.name);
   for(const group of part.groups??[part])if(group.faces)for(const face of group.faces)assert(face.every(i=>Number.isInteger(i)&&i>=0&&i<group.vertices.length),part.name);
-  if(part.name.endsWith('_expanded_metal')){
+  if(part.material==='gateWpc'){
     const b=bounds(verticesOf(part));
-    assert(b.max[1]-b.min[1]>.004,'Expanded metal needs raised physical depth');
-    assert(b.min[2]>=.095-1e-8&&b.max[2]<=1.44+1e-8,'Infill must stay behind the frame');
-    const p=verticesOf(part).slice(0,8),a=p[0],c=p[1],d=p[2],e=p[4];
-    const cross=[(c[1]-a[1])*(d[2]-a[2])-(c[2]-a[2])*(d[1]-a[1]),(c[2]-a[2])*(d[0]-a[0])-(c[0]-a[0])*(d[2]-a[2]),(c[0]-a[0])*(d[1]-a[1])-(c[1]-a[1])*(d[0]-a[0])];
-    assert(cross.reduce((s,v,i)=>s+v*(e[i]-a[i]),0)<0,'Strand winding must account for its x/height plane');
+    assert(Math.abs(b.max[1]-b.min[1]-.02)<1e-8,'Solid boards have 20 mm depth');
+    assert(b.max[2]-b.min[2]<=.14+1e-8);
+    assert(b.max[0]-b.min[0]>.8,'Horizontal boards span the leaf width');
+    assert(b.min[2]>=.095-1e-8&&b.max[2]<=1.44+1e-8,'Boards fit inside the frame');
   }
 }
 const runner=bounds(model.parts.find(p=>p.name==='cantilever_runner').vertices);
 assert(Math.abs(runner.max[0]-runner.min[0]-5.5)<1e-9);
 assert.equal(runner.min[2],.035);
 const opened=GateModel.build({open:1,wicketOpen:1});
-const openLeaf=bounds(verticesOf(opened.parts.find(p=>p.name==='sliding_gate_expanded_metal')));
+const openLeaf=bounds(opened.parts.filter(p=>p.name.startsWith('sliding_gate_wpc')).flatMap(verticesOf));
 assert(openLeaf.max[0]<0,'Fully open leaf must leave vehicle opening clear');
-const openWicket=bounds(verticesOf(opened.parts.find(p=>p.name==='wicket_expanded_metal')));
+const openWicket=bounds(opened.parts.filter(p=>p.name.startsWith('wicket_wpc')).flatMap(verticesOf));
 assert(openWicket.min[0]>5.06,'Open wicket must clear its independent hinge post');
 assert(openWicket.max[0]<5.14);
 for(let step=0;step<=12;step++){
@@ -49,7 +49,7 @@ for(let step=0;step<=12;step++){
     assert(vertices.every(p=>p[0]>4.02),'Entire wicket swing must stay south of the vehicle area');
   }
 }
-assert.equal(GateModel.build({fixedPanel:false}).parts.filter(p=>p.name.endsWith('_expanded_metal')).length,2);
+assert(!GateModel.build({fixedPanel:false}).parts.some(p=>p.name.startsWith('fixed_panel_wpc')));
 assert.throws(()=>GateModel.build({direction:[0,0]}));
 assert.throws(()=>GateModel.build({open:2}));
 assert.throws(()=>GateModel.build({railOffset:NaN}));
@@ -64,7 +64,7 @@ for(const name of ['motor_base','motor_housing','motor_cover','carriage_support_
 const transformed=GateModel.build({openingStart:[10,20],direction:[0,2],open:0,wicketOpen:0});
 const original=model.parts.find(p=>p.name==='cantilever_runner').vertices[0],rotated=transformed.parts.find(p=>p.name==='cantilever_runner').vertices[0];
 assert.deepEqual(rotated,[10-original[1],20+original[0],original[2]]);
-console.log('Entrance gate: 4m opening, 5.5m leaf, raised TR42×12 mesh, frame clipping, opening states and placement transforms pass.');
+console.log('Entrance gate: 4m opening, 5.5m leaf, solid WPC boards, frame clipping, opening states and placement transforms pass.');
 if(process.env.GATE_BROWSER==='1'){
   const browser=await launchChrome();
   try{
@@ -83,7 +83,7 @@ if(process.env.GATE_BROWSER==='1'){
       let finite=true;group.traverse(o=>{if(o.isMesh)finite&&=[...o.geometry.attributes.position.array].every(Number.isFinite);});
       return {finite,triangles:renderer.info.render.triangles,drawCalls:renderer.info.render.calls};
     });
-    assert(result.finite);assert(result.triangles>500000);assert(result.drawCalls<120);
+    assert(result.finite);assert.equal(result.triangles,960);assert(result.drawCalls<200);
     if(process.env.GATE_SCREENSHOT)await page.screenshot({path:process.env.GATE_SCREENSHOT});
     assert.deepEqual(errors,[]);
     console.log(`Browser: ${result.triangles} triangles in ${result.drawCalls} draw calls, finite rendered geometry.`);
