@@ -67,21 +67,23 @@ export function buildUtilityEquipment(data) {
   const unit = .04445, bottom = ry+.053;
   const rackUnit = (name,u,count=1,material='metal') => box(name,rx+.062,rz+.077,bottom+(u-1)*unit,.41,.444,count*unit-.002,material,.002);
   rackUnit('rack_ups_2u',1,2);
-  rackUnit('rack_pdu',3,1,'dark');
+  rackUnit('rack_unas_pro_4',3);
+  rackUnit('rack_pdu',10,1,'dark');
   rackUnit('rack_patch_panel',5,1,'dark');
-  rackUnit('rack_cable_manager',6,1,'dark');
-  rackUnit('rack_switch_pro_max',7);
-  rackUnit('rack_dream_machine_pro',8);
-  for(const[u,label]of[[10,'nuc'],[12,'modem']]) {
-    box(`rack_shelf_${u}`,rx+.065,rz+.077,bottom+(u-1)*unit,.40,.444,.004,'dark');
-    box(`rack_${label}`,rx+.12,rz+.20,bottom+(u-1)*unit+.004,.12,.12,u===10?.05:.035,'dark',.008);
-  }
+  rackUnit('rack_switch_pro_max',6);
+  rackUnit('rack_dream_machine_pro',7);
+  box('rack_shelf_8',rx+.065,rz+.077,bottom+7*unit,.40,.444,.004,'dark');
+  box('rack_nuc',rx+.12,rz+.09,bottom+7*unit+.004,.12,.12,.05,'dark',.008);
+  box('rack_ms_a2',rx+.12,rz+.24,bottom+7*unit+.004,.196,.189,.048,'dark',.008);
+  for(const [i,z] of [rz+.12,rz+.30].entries())
+    box('rack_power_brick_'+i,rx+.33,z,bottom+7*unit+.004,.10,.055,.035,'dark',.004);
+  for(let i=0;i<4;i++)box('rack_nas_bay_'+i,rx+.059,rz+.085+i*.108,bottom+2*unit+.006,.004,.100,.032,'dark',.002);
   for(let i=0;i<24;i++) {
     const z=rz+.103+i*.0168;
-    for(const u of [5,7])box(`rack_port_${u}_${i}`,rx+.058,z,bottom+(u-1)*unit+.013,.006,.013,.012,'dark',0);
-    box(`rack_patch_lead_${i}`,rx+.050,z+.004,bottom+4*unit+.028,.006,.005,2*unit-.006,'blue',.002);
+    for(const u of [5,6])box(`rack_port_${u}_${i}`,rx+.058,z,bottom+(u-1)*unit+.013,.006,.013,.012,'dark',0);
+    box(`rack_patch_lead_${i}`,rx+.050,z+.004,bottom+4*unit+.028,.006,.005,unit-.006,'blue',.002);
   }
-  cylinder('rack_router_screen',rx+.057,rz+.13,bottom+7*unit+.022,.013,.004,'screen','x');
+  cylinder('rack_router_screen',rx+.057,rz+.13,bottom+6*unit+.022,.013,.004,'screen','x');
   for(const[i,z]of[rz+.20,rz+.40].entries()){
     cylinder(`rack_top_fan_${i}`,rx+.31,z,ry+rh+.001,.058,.003,'dark');
     for(let j=0;j<5;j++)box(`rack_fan_guard_${i}_${j}`,rx+.255+j*.027,z-.052,ry+rh+.003,.004,.104,.003,'metal',0);

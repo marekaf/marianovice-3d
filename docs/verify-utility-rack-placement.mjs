@@ -43,6 +43,12 @@ const rackModel=result.models.find(m=>m.name===rack.name),glass=rackModel.parts.
 assert(Math.abs(data.clearH-Math.max(...rackModel.parts.map(p=>bounds(p).y1))-.30)<1e-8,'Highest rack component leaves 300 mm to the ceiling');
 for(const[i,size]of[.004,.51,.563].entries())assert(Math.abs(glass.size[i]-size)<1e-8);
 assert.equal(rackModel.parts.find(p=>p.name==='rack_router_screen').axis,'x');
+for(const [name,u] of [['rack_ups_2u',1],['rack_unas_pro_4',3],['rack_patch_panel',5],['rack_switch_pro_max',6],['rack_dream_machine_pro',7],['rack_pdu',10]]){
+  const part=rackModel.parts.find(p=>p.name===name);
+  assert(Math.abs(part.position[2]-part.size[2]/2-(rack.bounds.y0+.053+(u-1)*.04445))<1e-8,name);
+}
+assert(!rackModel.parts.some(p=>/modem|cable_manager|shelf_12/.test(p.name)));
+assert(rackModel.parts.some(p=>p.name==='rack_ms_a2'));
 const ports=rackModel.parts.filter(p=>/^rack_port_5_/.test(p.name));
 assert.equal(ports.length,24);
 for(let i=1;i<ports.length;i++)assert(Math.abs(ports[i].position[1]-ports[i-1].position[1]-.0168)<1e-8);
