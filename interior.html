@@ -182,7 +182,7 @@ if (hasHouse) {
     document.getElementById('fitoutStatus').textContent = `Office fit-out unavailable: ${error.message}`;
   }
   try {
-    livingIntegration = await import('./docs/living-interior.js?v=204ae8cb9828');
+    livingIntegration = await import('./docs/living-interior.js?v=f94564ba25b4');
     const {createBathroomFinishes}=await import('./docs/bathroom-finishes.js?v=c47c5a356d8f');
     bathroomFinishes=createBathroomFinishes(THREE,HOUSE_INTERIOR);
     utilityIntegration=await import('./docs/utility-equipment.js?v=784544ed6b5f');
