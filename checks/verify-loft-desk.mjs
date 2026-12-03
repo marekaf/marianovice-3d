@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {loftInteriorModel} from '../docs/loft-interior.js';
+const {HOUSE_LOFT:data}=createRequire(import.meta.url)('../house-interior.js'),model=loftInteriorModel(data);
+assert(!model.parts.some(p=>p.name.startsWith('sim_')));
+assert(!model.footprints.some(p=>p.name==='Sim rig'));
+assert(!model.parts.some(p=>p.name.startsWith('desk_')));
+assert(!model.footprints.some(p=>p.name==='PC desk'));
+assert(model.parts.some(p=>p.name==='rack_pullup_bar')&&model.parts.some(p=>p.name==='trainer_motor'));
+console.log('Loft has no PC desk or duplicate racing cockpit; gym remains');

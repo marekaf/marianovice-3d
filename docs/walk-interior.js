@@ -90,7 +90,7 @@ export async function buildWalkInterior(THREE,data,{buildModel,renderer,floorY,e
       .filter(point=>point.building==='house'&&point.resolved&&!point.occupiedBy)
       .map(point=>electricalView.outletOnFinishedSurface(point,panels)));
     if(loftData){
-      const {attachWalkLoft}=await import('./walk-loft.js?v=29bb54650815');
+      const {attachWalkLoft}=await import('./walk-loft.js?v=6dd1e198592b');
       const groundDoorCount=doors.length;
       house.loftFitout=await attachWalkLoft(THREE,house,loftData,{buildModel:trackedBuild,renderer,applyChampagneFloor:officeModule.applyChampagneFloor,roof:loftRoof,windowModel:loftWindows});
       house.loft=house.loftFitout.loft;

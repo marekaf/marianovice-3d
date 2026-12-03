@@ -86,7 +86,6 @@
   <button data-view="stairs" data-house-focus hidden>Stair underside</button>
   <button data-view="utility" data-house-focus hidden>Utility equipment</button>
   <button data-view="room" data-loft-focus hidden>Loft room</button>
-  <button data-view="sim" data-loft-focus hidden>Sim rig proposal</button>
   <button data-view="trainer" data-loft-focus hidden>Bike trainer proposal</button>
   <button data-view="landing" data-loft-focus hidden>Loft landing</button>
   <button data-view="roofWindow" data-loft-focus hidden>Stair roof window</button>
@@ -119,7 +118,7 @@
 import * as THREE from 'three';
 import {downloadEntranceDrawing} from './docs/entrance-drawing.js?v=949af24c2788';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { mountInteriorUI } from './interior-ui.js?v=04a6d3b1a3dd';
+import { mountInteriorUI } from './interior-ui.js?v=0a3f63bd7ace';
 import { prepareLoftRoofData, attachLoftRoofWindows } from './docs/loft-roof-windows.js?v=871d15d30896';
 import { attachEyeLevelWalkthrough } from './docs/eye-level-walkthrough.js?v=9da3a6375c40';
 import { ELECTRICAL_POINTS } from './docs/electrical-points.js?v=49df79822d9c';
@@ -187,7 +186,7 @@ if (hasHouse) {
     const {createBathroomFinishes}=await import('./docs/bathroom-finishes.js?v=c47c5a356d8f');
     bathroomFinishes=createBathroomFinishes(THREE,HOUSE_INTERIOR);
     utilityIntegration=await import('./docs/utility-equipment.js?v=784544ed6b5f');
-    loftIntegration=await import('./docs/loft-interior.js?v=e56e826e47a7');
+    loftIntegration=await import('./docs/loft-interior.js?v=e2f2f2e595e4');
     stairIntegration=await import('./docs/stair-finishes.js?v=d0b41ddd3d2f');
     ledIntegration=await import('./docs/interior-led.js?v=e3bb81bf1b5d');
     entranceIntegration=await import('./docs/entrance-interior.js?v=950d15af1135');
