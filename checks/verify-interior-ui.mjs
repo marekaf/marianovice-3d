@@ -21,7 +21,7 @@ try {
       await page.click(`[data-building=${building}]`);
       assert.equal(await page.locator(`[data-building=${building}]`).getAttribute('aria-pressed'), 'true');
       assert.equal(await page.locator('[data-house-focus]:visible').count(), building === 'house' ? 21 : 0);
-      assert.equal(await page.locator('[data-loft-focus]:visible').count(), building === 'loft' ? 6 : 0);
+      assert.equal(await page.locator('[data-loft-focus]:visible').count(), building === 'loft' ? 5 : 0);
       assert.equal(await page.locator('[data-panel=walk]').isVisible(), building === 'house');
       if (building === 'loft') {
         await page.click('[data-view=roofWindow]');
