@@ -1008,7 +1008,7 @@ box_p("heat_pump_body", hp_x - 0.5, hp_y - 0.225, hp_x + 0.5, hp_y + 0.225,
       hp_base + 0.08, hp_base + 0.83, MAT["frame"])
 hp_fan = add_cyl("heat_pump_fan", hp_x, hp_y + 0.24, hp_base + 0.5, 0.24, 0.04, MAT["roof"], verts=16)
 hp_fan.rotation_euler.x = math.pi / 2
-# marmolit sokl band: level top above floor, bottom under the gravel grade
+# marmolit sokl band: level top at the finished floor, bottom under the gravel grade
 MAT["sokl"] = mat_pbr("sokl", "plastered_wall_02", scale=2.0,
                       tint=hexc("#453f38"), tint_fac=0.85, tint_mode="MIX")  # marmolit MAR2 M092, dark
 entrance_collection = build_model(GARDEN["houseEntranceStairs"])

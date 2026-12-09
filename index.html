@@ -164,7 +164,7 @@ body.viewer-loading > :not(#viewerLoading):not(script):not(style):not(link) { vi
 <script src="portal-drain-model.js?v=ee065151398f"></script>
 <script src="atrium-stones-model.js?v=ac43b6767fdf"></script>
 <script src="terrace-deck-model.js?v=a054542da1dc"></script>
-<script src="house-plinth.js?v=040c4551c729"></script>
+<script src="house-plinth.js?v=852774612178"></script>
 <script src="planting-preview.js?v=4862f138ae1d"></script>
 <script src="tree-model.js?v=f6d3de2d16df"></script>
 <script src="planting-profiles.js?v=8cb64402df59"></script>
@@ -1389,7 +1389,7 @@ scene.add(driveway);
     fan.rotation.x = Math.PI / 2;
     fan.position.set(hx, by + 0.08 + 0.42, hz + 0.24); scene.add(fan);
   }
-  // Marmolit sokl band — level top above floor, bottom follows the dug grade under the gravel
+  // Marmolit sokl band — level top at the finished floor, bottom follows the dug grade under the gravel
   const soklMat = createMarmolitMaterial(THREE);
   const model=HousePlinth.build(localHouseData,houseBaseY,terrainHeight);
   const plinth=new THREE.Group();plinth.name='house_plinth';
