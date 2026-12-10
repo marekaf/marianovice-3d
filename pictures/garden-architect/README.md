@@ -6,7 +6,7 @@ The two eye-level pictures use the same camera at the northeast corner. The revi
 | --- | --- |
 | [North side before](north-eye-before.png) | C.4 and D.1.1b_202. The original pergola partly obscures the north wall. The exposed northeast plinth is visible. |
 | [North side after](north-eye-after-v8.png) | D.1.1b_202. A narrow strip of Marmolit is visible below the white plaster. Its top follows the finished floor at the far opening. |
-| [North side from above](north-side-v11.png) | D.1.1b_101 and D.1.1b_202. The Marmolit meets the threshold at the base of the gable. The lower side window, upper gable window and sauna follow the capture. |
+| [North side from above](north-side-v12.png) | D.1.1b_101 and D.1.1b_202. The shallow west-wing roof beside the greenhouse has grey standing seams. The Marmolit meets the threshold. The gable openings, side window and sauna match the capture. |
 | [Sauna walk](sauna-walk-v7.png) | C.4. The 80 × 20 cm light grey concrete planks are set across the walk, with 15 mm gravel joints. The planks fan around a 1.30 m radius bend and meet the timber landing. Dimensions are estimated from the reference photograph. |
 | [West atrium](atrium-steps-v7.png) | D.1.1b_101. Two single-piece oak timbers cross the atrium opening between stone cheeks. The terrace boards at both lower corners sit at ground level. |
 | [North retaining wall at the atrium](atrium-north-wall-v2.png) | C.4 and D.1.1b_101. The upper garden meets the cap at 397.50 m along the 7.9 m run. The lower gravel reveals the masonry face on the house side. |
