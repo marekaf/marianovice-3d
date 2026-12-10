@@ -7,7 +7,7 @@ const FirepitModel = (() => {
     const floorHeight=plane(cx,cy),ground=(x,y)=>plane(x,y)-floorHeight;
     const parts=[],benches=[];
     const materials={
-      gravel:{color:'#a6a39a',roughness:0.99},gravelLight:{color:'#bbb8af',roughness:0.98},
+      gravel:{color:'#b29b78',roughness:1},gravelLight:{color:'#c0ac8d',roughness:1},
       corten:{color:'#a75e36',roughness:0.88,metalness:0.12,finish:'corten'},
       ash:{color:'#514d45',roughness:1},charcoal:{color:'#252622',roughness:0.99},charEnd:{color:'#514233',roughness:0.96},
       oak:{color:'#a48b68',roughness:.91,grain:'x'},oakEnd:{color:'#b49b76',roughness:.94},oakCheck:{color:'#67543e',roughness:.98},
@@ -37,7 +37,7 @@ const FirepitModel = (() => {
     for(let i=0;i<100;i++) {
       const a=random(i*3)*Math.PI*2,rr=Math.sqrt(0.55**2+random(i*3+1)*((r-0.035)**2-0.55**2));
       const x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr;
-      chip(`gravel_${i}`,x,y,0.015+random(i*3+2)*0.012,ground(x,y)+0.008,0.006,'gravelLight');
+      chip(`gravel_${i}`,x,y,0.003+random(i*3+2)*0.003,ground(x,y)+0.008,0.001,'gravelLight');
     }
     const outerRadius=.5,wallThickness=.004,innerRadius=outerRadius-wallThickness,wallHeight=.27;
     const ringBottom=Math.min(...Array.from({length:128},(_,i)=>{

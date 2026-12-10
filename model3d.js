@@ -2,7 +2,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createMarmolitMaterial, marmolitUVs } from './marmolit-material.js?v=3854011ec235';
 
-function timberTexture(THREE) {
+function timberTexture(THREE, solidOak = false) {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
   canvas.height = 512;
@@ -10,10 +10,17 @@ function timberTexture(THREE) {
   const pixels = ctx.createImageData(canvas.width, canvas.height);
   for (let y = 0; y < canvas.height; y++) {
     for (let x = 0; x < canvas.width; x++) {
-      const wave = x + 2.2 * Math.sin(y * Math.PI / 256) + 0.7 * Math.sin(y * Math.PI / 64);
-      const fine = Math.sin(wave * 1.73) * Math.sin(wave * 0.31);
-      const rings = Math.sin(wave * 0.14 + 0.8 * Math.sin(wave * 0.033));
-      const value = Math.round(220 + fine * 8 + rings * 12);
+      let value;
+      if (solidOak) {
+        const drift = Math.sin(y / 110 + x / 43) + .4 * Math.sin(y / 62 - x / 31);
+        const grain = Math.sin(.16 * x + 3 * drift) + .5 * Math.sin(.81 * x + 7 * drift);
+        value = Math.round(241 + 3 * grain);
+      } else {
+        const wave = x + 2.2 * Math.sin(y * Math.PI / 256) + 0.7 * Math.sin(y * Math.PI / 64);
+        const fine = Math.sin(wave * 1.73) * Math.sin(wave * 0.31);
+        const rings = Math.sin(wave * 0.14 + 0.8 * Math.sin(wave * 0.033));
+        value = Math.round(220 + fine * 8 + rings * 12);
+      }
       const i = (y * canvas.width + x) * 4;
       pixels.data[i] = value;
       pixels.data[i + 1] = value;
@@ -77,7 +84,12 @@ function sharedAssets(THREE) {
 
 function createMaterial(THREE, shared, name, spec) {
   if (spec.finish === 'marmolit') return createMarmolitMaterial(THREE);
-  const wood = spec.grain ? (shared.wood ??= timberTexture(THREE)) : null;
+  let wood = null;
+  if (spec.grain) {
+    wood = spec.finish === 'solid-oak'
+      ? (shared.solidOak ??= timberTexture(THREE, true))
+      : (shared.wood ??= timberTexture(THREE));
+  }
   const finishMap = spec.finish === 'corten' ? (shared.corten ??= cortenTexture(THREE)) : null;
   const material = new THREE.MeshPhysicalMaterial({
     color: spec.color,

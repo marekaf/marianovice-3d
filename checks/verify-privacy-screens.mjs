@@ -7,7 +7,7 @@ const { SaunaModel } = require('../sauna-model.js');
 const { PergolaModel } = require('../pergola-model.js');
 const sauna = SaunaModel.build(GARDEN, 2.51);
 const pergola = PergolaModel.build(GARDEN);
-for (const [model, count] of [[sauna, 2], [pergola, 1]]) {
+for (const [model, count] of [[sauna, 2], [pergola, 0]]) {
   assert.equal(model.privacyScreens?.length, count, `${model.name}: neighbour-facing screens required`);
   for (const screen of model.privacyScreens) {
     assert.ok(screen.top >= 2 && screen.bottom <= 0.1);
@@ -31,5 +31,6 @@ for (const screen of sauna.privacyScreens) for (const face of ['inner', 'outer']
   assert.equal(boards.length, 24, 'Both bay wall faces have horizontal boards');
   assert.ok(boards.every(p => !sauna.materials[p.material].grain), 'Large bay wall faces avoid heavy procedural grain');
 }
-assert.deepEqual(pergola.privacyScreens.map(s => s.side), ['north']);
-console.log('Privacy: three screens; continuous coverage at seated/bathing heights; garden-facing access open');
+assert.deepEqual(pergola.privacyScreens, []);
+assert.ok(!pergola.parts.some(p => p.name.startsWith('pergola_privacy')));
+console.log('Sauna privacy coverage and open pergola');

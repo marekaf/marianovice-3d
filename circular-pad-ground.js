@@ -44,7 +44,7 @@ export function* levelCircularGroundSteps(THREE,ground,pads) {
         if(outside.length>=3)append(outside);
         remaining=clip(remaining,a,b,true);
       }
-      if(remaining.length>=3)append(remaining,!pad.boundary);
+      if(remaining.length>=3)append(remaining,!pad.boundary && !pad.fallX);
     }
     const aligned=new THREE.BufferGeometry();
     aligned.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
@@ -83,6 +83,9 @@ export function gradingGroundBoundaries(garden,spec) {
   const boundaries=[],pond=spec.pond;
   const lawn=spec.drawingGrades?.find(p=>p.id==='main-lawn')??spec.regionalGrades?.find(p=>p.id==='north-lawn');
   if(lawn)boundaries.push({id:'north-lawn',boundary:[[lawn.x0,lawn.z0],[lawn.x1,lawn.z0],[lawn.x1,lawn.z1],[lawn.x0,lawn.z1]]});
+  for (const [i,bank] of (spec.atriumBanks ?? []).entries()) {
+    boundaries.push({id:'atrium-bank-'+i,boundary:[[bank.x0,bank.z0],[bank.x1,bank.z0],[bank.x1,bank.z1],[bank.x0,bank.z1]]});
+  }
   if(pond)boundaries.push({id:'pond-rim',boundary:Array.from({length:1024},(_,i)=>{
     const angle=i*Math.PI/512,scale=1/Math.cos(Math.PI/1024);
     return [pond.cx+(pond.rx*scale+.000004)*Math.cos(angle),pond.cz+(pond.rz*scale+.000004)*Math.sin(angle)];

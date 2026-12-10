@@ -3,10 +3,37 @@
 // the surveyed parcel boundary registered to the buildings. x → east, y → south (= z in the 3D viewer).
 // 2D pages render at m2px pixels per meter. Regenerate zahrada-plan.svg with: node generate-svg.js
 const SAUNA_BUILDING_NAME = "Sauna + Softub · 5 × 2,5 m";
+const saunaBend = {x:8.82,z:6.40,radius:1.30};
+function saunaPlanks() {
+  const {x,z,radius} = saunaBend, halfWidth = .4, joint = .015;
+  const slabs = [];
+  const add = points => slabs.push({kind:'polygon',role:'steppingSlab',points,fill:'#bbb9b3'});
+  function straight(start,end,count,direction) {
+    const pitch=(end-start)/count;
+    for(let i=0;i<count;i++){
+      const a=start+i*pitch+joint/2,b=start+(i+1)*pitch-joint/2;
+      if(direction==='east')add([[a,z-radius-halfWidth],[b,z-radius-halfWidth],[b,z-radius+halfWidth],[a,z-radius+halfWidth]]);
+      else add([[x+radius-halfWidth,a],[x+radius+halfWidth,a],[x+radius+halfWidth,b],[x+radius-halfWidth,b]]);
+    }
+  }
+  straight(7.30,x,7,'east');
+  const count=14, angleStep=Math.PI/(2*count);
+  function point(r,angle,gap) {
+    const a=angle+Math.asin(gap/r);
+    return [x+r*Math.sin(a),z-r*Math.cos(a)];
+  }
+  for(let i=0;i<count;i++){
+    const a=i*angleStep,b=(i+1)*angleStep;
+    add([point(radius+halfWidth,a,joint/2),point(radius+halfWidth,b,-joint/2),
+      point(radius-halfWidth,b,-joint/2),point(radius-halfWidth,a,joint/2)]);
+  }
+  straight(z,7.18,4,'south');
+  return slabs;
+}
 const GARDEN = {
   m2px: 18,
   gridCellM: 2,
-  gradingPlan: {source:'C.4 09/2026',westPlatform:{x:.98,y:1.93,w:7,d:15,bpv:397.5},westBank:{width:.5,northFootBpv:396.9,southFootBpv:396.95},westCounterfall:{transitionDepth:.5,stripDepth:.5,westBpv:397.48,eastBpv:397.45,geometryApproximate:true},southApronStrip:{depth:.5,westBpv:396.4,eastBpv:396.35,geometryApproximate:true},eastTerraceApron:{width:1,bankSlope:.4,levelOffset:0},mainLawnBpv:396.4,eastStripBpv:395.4,northBankWidth:2,eastBankWidth:2},
+  gradingPlan: {source:'C.4 09/2026',westPlatform:{x:.98,y:1.93,w:7,d:15,bpv:397.5},westBank:{width:.5,northFootBpv:396.9,southFootBpv:396.95},westCounterfall:{transitionDepth:.5,stripDepth:.5,westBpv:397.48,eastBpv:397.45,geometryApproximate:true},southApronStrip:{depth:.5,westBpv:396.4,eastBpv:396.35,geometryApproximate:true},eastTerraceApron:{width:1,bankSlope:.4,levelOffset:0},mainLawnBpv:396.4,northLink:{bpv:396.85,fallNorth:.02,fallEast:.02,outletX:9.4,outletEastX:10.22,outletDiagonal:saunaBend.x+saunaBend.z,outletDepth:.035,rects:[{x:9.48,y:4.5,w:14.1,d:2.68},{x:21.28,y:7.18,w:2.3,d:4.4}]},southwestCut:{x:2.5,y:17.93,w:11.5,d:12.57,bpv:397.5,bankSlope:.35},eastStripBpv:395.4,northBankWidth:2,eastBankWidth:2},
   gradingBanks: [{"id":"north","spotFoot":[35.701,-0.6585],"spotCrest":[35.735820592065494,1.3411968586183787],"width":2,"points":[[34.13,-0.6311442786069628],[41.529999999999994,-0.759999999999998],[41.61705148016373,1.240000000000002],[34.13,1.3688557213930372]]},{"id":"east","spotFoot":[42.059,5.799],"spotCrest":[40.065572609817565,5.961009999908822],"width":2,"points":[[41.529999999999994,-0.759999999999998],[41.989999999999995,4.950000000000003],[42.68,13.439999999999998],[43.182254791431795,19.38],[41.17511803108013,19.38],[40.686836700812435,13.605259467367432],[39.99651533642947,5.111305288220545],[39.53645856131181,-0.5993994637834366]]}],
   title: "Zahrada · situace a terénní úpravy",
   docMeta: { project: "Zahrada Mariánovice", place: "Mariánovice, Benešov", drawing: "Situace — osazovací koncept", revision: "R1" },
@@ -37,24 +64,20 @@ const GARDEN = {
     { name: "BMW M4 F82",        l: 4.67, w: 1.87, turn: 11.9, bay: "garage",  col: "#0f5aa8", cx: 30.7,  noseZ: 20.95, reversed: true, hinge: 2.00, doorLen: 1.35 }, // reverse-parked (low coupe) squarely in the 5 m door
     { name: "Yamaha Ténéré 700", l: 2.37, w: 0.91, turn: 5.0,  bay: "garage",  col: "#462482", cx: 33.1,  noseZ: 20.95, moto: true }
   ],
-  gardenRoutes: [
-    {"id":"Wellness access","points":[[9.98,7.2],[9.98,5.188663694038809],[6.6,5.188663694038809]],"width":1},
-    {"id":"Productive access","points":[[6.6,5.188663694038809],[6.6,6.3208596399847545],[6.6,13.2],[5.6,13.2],[3.5,13.2]],"width":1,"levelAxis":{"axis":"z","start":6.3208596399847545,"end":9.8},"levelFractions":[0,0,1,1,1]},
-    {id:"Bed access",points:[[3.5,10.6],[3.5,13.2],[1.8,13.2]],width:1,bankSlope:.48},
-    {"id":"Greenhouse access","points":[[2.5,5.188663694038809],[2.5,6.95]],"width":0.8,"bankSlope":0.35,"startRelativeLevel":0.5,"levelAxis":{"axis":"z","start":6.3208596399847545,"end":6.95}},
-    {"id":"Daily dining","levelAxis":{"axis":"z","start":11.4,"end":6.2},"points":[[23,12],[24.4,12],[24.4,8],[25.42785414913,5.38127450503]],"width":1.2},
-    {id:"Quiet garden approach",surfaceStep:.03,points:[[9.98,18.6],[8,18.6],[6.8,19]],width:1},
-    {"id":"Gathering connection","points":[[27.9,4.6],[28.8,4.6],[30.15,5.75]],"width":1.2,"startLanding":1.2,"endLanding":.5},
-    {id:"Pond walk",approachStart:4,points:[[24.2,17.8],[28,17.8],[32,17.8],[35.5,16.2],[38.9,16.2],[39.6,13.5],[38.8,11.3],[31.7,11.3],[29,8.8],[29,6.3],[30.25,5.75]],width:1.2},
-    {id:"Service connection",points:[[38.9,16.2],[38.7,17.8],[37,20],[37,26.3]],width:1.2}
-  ],
+  gardenRoutes: [],
   gardenReserves: [{"id":"Eastern utilities: verify extent","kind":"rect","x":38,"y":19,"w":5,"d":7,"type":"reserve"},{"id":"Low ground: drainage investigation","kind":"rect","x":37.8,"y":0.2,"w":4.1,"d":5.8,"type":"reserve"}],
   elements: [
+    {id:'dryWood',name:'Dřevník na suché dřevo u vstupu',meta:{height:1.55},parts:[{kind:'rect',x:20.61,y:19.52,w:.45,d:1.35,fill:'#85674e'}]},
+    {id:'freshWood',name:'Dřevník na čerstvé dřevo u ohniště',meta:{height:1.75},parts:[{kind:'rect',x:30.3,y:1.55,w:2.4,d:.85,fill:'#967454'}]},
+    {id:'diningSteps',name:'Long oak sitting steps to the dining terrace',meta:{steps:2,rise:.25,going:.7,topBpv:397,material:'oak'},parts:[{kind:'rect',x:23.58,y:14.25,w:1.4,d:3.9,fill:'#9a7350'},{kind:'rect',role:'circulation',x:24.98,y:14.25,w:3.10,d:3.9,fill:'#b7b09c',opacity:.2}]},
+    {id:'northGravelDrifts',name:'North gravel perennials',meta:{plant:'perennials',palette:'bedTerrace',maxHeight:.65},parts:[{kind:'rect',x:10.8,y:3,w:10,d:1.4,fill:'#b7b09c',opacity:.4}]},
+    {id:'eastGravelDrifts',name:'East gravel perennials',meta:{plant:'perennials',palette:'prairieIsland',maxHeight:.8},parts:[{kind:'polygon',points:[[23,6.6],[27.8,6.6],[29,9.3],[29.5,10.7],[26.8,11],[24.8,9.5]],fill:'#b7b09c',opacity:.4},{kind:'polygon',points:[[25.5,14],[26.2,15],[27,17],[26.8,18],[25,17.5],[24.8,15.2]],fill:'#b7b09c',opacity:.4}]},
+    {id:'southGravelDrifts',name:'South gravel perennials',meta:{plant:'perennials',palette:'bedTerrace',maxHeight:.65},parts:[{kind:'polygon',points:[[10,28.6],[13,28.3],[16.5,28.7],[19.5,29.3],[18,30.5],[14,30.1],[10,30.5]],fill:'#b7b09c',opacity:.4}]},
     {id:'heatPumpService',name:'Rovná servisní odbočka k tepelnému čerpadlu',short:'Servis TČ',meta:{grading:{relativeLevel:-.55}},parts:[{kind:'rect',x:17.125,y:26.7,w:4.155,d:.6,fill:'#c8c2b0',opacity:.65,stroke:'#77715f',sw:.7},{kind:'text',x:19.3,y:27.15,text:'servis TČ',cls:'lbl-sm'}]},
     {id:'heatPumpPad',name:'Základ pod venkovní jednotkou TČ',short:'Základ TČ',parts:[{kind:'rect',x:17.125,y:26.7,w:1.15,d:.6,fill:'#8d8a84',opacity:.9,stroke:'#666',sw:.7}]},
-    {id:'westDrainageStrip',name:'Snížený pás zeleně kolem západní terasy',short:'Západní průleh',meta:{plant:'perennials',palette:'bedTerrace',maxHeight:.45,grading:{relativeLevel:-.1,coveredCrossings:[{x:9.48,y:6.43,w:1,d:.75,routeId:"Wellness access"},{x:8.48,y:18.1,w:1,d:1,routeId:"Quiet garden approach",surfaceReference:{relativeLevel:-.1,bankSlope:.4}}]}},parts:[
-      {kind:'rect',x:8.48,y:1.93,w:1,d:25.25,grading:{relativeLevel:-.1,fallZ:.05/9.75,zStart:7.18,zEnd:16.93,bankSlope:1.2},fill:'#8fa05a',opacity:.5,stroke:'#6a7a3a',sw:.8},
-      {kind:'rect',x:8.73,y:6.43,w:1.75,d:.75,grading:{relativeLevel:-.1,fallX:-.05,xStart:9.48,minimumSurface:true},fill:'#8fa05a',opacity:.5,stroke:'#6a7a3a',sw:.8},
+    {id:'westDrainageStrip',name:'Snížený pás zeleně kolem západní terasy',short:'Západní průleh',meta:{plant:'perennials',palette:'bedTerrace',maxHeight:.45,grading:{relativeLevel:-.1,coveredCrossings:[{x:8.48,y:17.05,w:1,d:1,surfaceReference:{relativeLevel:-.1,bankSlope:.4}}]}},parts:[
+      {kind:'rect',x:8.48,y:6.43,w:1,d:20.75,grading:{relativeLevel:-.1,fallZ:.05/9.75,zStart:7.18,zEnd:16.93,bankSlope:1.2},fill:'#8fa05a',opacity:.5,stroke:'#6a7a3a',sw:.8},
+      {kind:'rect',x:8.73,y:6.43,w:1.16,d:.75,grading:{relativeLevel:-.1,fallX:-.075,xStart:8.98,minimumSurface:true},fill:'#8fa05a',opacity:.5,stroke:'#6a7a3a',sw:.8},
       {kind:'rect',x:9.48,y:26.43,w:1,d:.75,grading:{relativeLevel:-.05,fallX:-.1,minimumSurface:true},fill:'#8fa05a',opacity:.5,stroke:'#6a7a3a',sw:.8}
     ]},
     {id:'arrivalStrip',name:'Kvetoucí pás podél jižní hranice příjezdu',meta:{palette:'arrivalStrip',plant:'perennials',maxHeight:.9},parts:[{kind:'polygon',points:[[21.4,30.1],[38.9,32.3],[38.9,33.5],[21.4,31.8]],fill:'#8fa05a',opacity:.4,stroke:'#6a7a3a',sw:1}]},
@@ -79,8 +102,7 @@ const GARDEN = {
     {"id":"westBackbone","name":"Západní doprovodná výsadba","meta":{"palette":"saunaBed","plant":"mixed"},"parts":[{"kind":"polygon","points":[[-0.9,1],[1.7,1],[1.7,6.6],[1.7,12.5],[1.6,15.5],[1.5,21.7],[0.2,22],[-0.9,12]],"fill":"#8fa05a","opacity":0.4,"stroke":"#6a7a3a","sw":1}]},
     {"id":"productiveBorder","name":"Výsadba u užitkové zahrady","meta":{"palette":"prairieIsland","plant":"mixed"},"parts":[{"kind":"polygon","points":[[2.1,8.8],[5,8.5],[9,8.8],[9,9.5],[5.2,9.4],[2.1,9.5]],"fill":"#8fa05a","opacity":0.4,"stroke":"#6a7a3a","sw":1}]},
     {"id":"quietGardenBorder","name":"Květiny k řezu u užitkové zahrady","meta":{"palette":"prairieIsland","plant":"perennials","purpose":"cutting-bed","selectedFlowers":"cutting-daisies"},"parts":[{"kind":"polygon","points":[[1.5,16.3],[3.3,16.3],[6.6,16.6],[8.1,17.4],[7.7,17.8],[6.2,17.3],[3.5,17.2],[2.3,18],[2.5,20.5],[5,21.3],[7,20.8],[8.2,21.5],[6,22],[1.5,21.7]],"fill":"#8fa05a","opacity":0.4,"stroke":"#6a7a3a","sw":1}]},
-    {"id":"eastGatheringBorder","name":"Výsadba u posezení a jezírka","meta":{"palette":"pondFringe","plant":"mixed","exclude":"pond","selectedFlowers":"daisy-drifts"},"parts":[{"kind":"polygon","points":[[22.5,0.8],[36.8,0.3],[37.4,6.5],[41.6,6.5],[41.86875,10.8],[32.4,10.8],[32.4,5.2],[28,5],[24,6],[22.6,4]],"fill":"#8fa05a","opacity":0.4,"stroke":"#6a7a3a","sw":1}]},
-    {id:"compactPondBorder",name:"Nízký lem jezírka",meta:{palette:"pondFringe",plant:"perennials",exclude:"pond",maxHeight:.45,maxSpread:.22},parts:[{kind:"ellipse",cx:30,cy:16,rx:1.85,ry:1.45,fill:"#8fa05a",opacity:.4,stroke:"#6a7a3a",sw:1}]},
+    {"id":"eastGatheringBorder","name":"Výsadba u ohniště","meta":{"palette":"pondFringe","plant":"mixed","selectedFlowers":"daisy-drifts"},"parts":[{"kind":"polygon","points":[[22.5,0.8],[36.8,0.3],[37.4,6.5],[41.6,6.5],[41.86875,10.8],[32.4,10.8],[32.4,5.2],[28,5],[24,6],[22.6,4]],"fill":"#8fa05a","opacity":0.4,"stroke":"#6a7a3a","sw":1}]},
     {"id":"terraceFrontage","name":"Nízká výsadba před terasou","meta":{"palette":"bedTerrace","plant":"perennials","maxHeight":0.65},"parts":[{"kind":"polygon","points":[[23.98,13],[24.58,13.4],[24.58,15.8],[23.98,16.6],[23.58,16],[23.58,13.4]],"fill":"#8fa05a","opacity":0.4,"stroke":"#6a7a3a","sw":1}]},
     {
       id: "house",
@@ -115,20 +137,6 @@ const GARDEN = {
       ]
     },
     {
-      id: "atriumStones",
-      name: "Nášlapné kameny v atriu",
-      short: "Nášlapné kameny",
-      parts: [
-        { kind: "circle", cx: 9.85, cy: 18.4, r: 0.27, fill: "#b9b4a8", opacity: 0.9, stroke: "#8a867c", sw: 0.6 },
-        { kind: "circle", cx: 10.42, cy: 18.1, r: 0.25, fill: "#b9b4a8", opacity: 0.9, stroke: "#8a867c", sw: 0.6 },
-        { kind: "circle", cx: 10.98, cy: 17.7, r: 0.28, fill: "#b9b4a8", opacity: 0.9, stroke: "#8a867c", sw: 0.6 },
-        { kind: "circle", cx: 11.55, cy: 17.45, r: 0.26, fill: "#b9b4a8", opacity: 0.9, stroke: "#8a867c", sw: 0.6 },
-        { kind: "circle", cx: 12.1, cy: 17.5, r: 0.28, fill: "#b9b4a8", opacity: 0.9, stroke: "#8a867c", sw: 0.6 },
-        { kind: "circle", cx: 12.66, cy: 17.25, r: 0.25, fill: "#b9b4a8", opacity: 0.9, stroke: "#8a867c", sw: 0.6 },
-        { kind: "circle", cx: 13.08, cy: 16.95, r: 0.22, fill: "#b9b4a8", opacity: 0.9, stroke: "#8a867c", sw: 0.6 }
-      ]
-    },
-    {
       id: "westDeck",
       name: "Západní paluba Twinson: chodník 1 m a atrium 3,25 × 1,6 m",
       short: "Západní paluba",
@@ -152,10 +160,10 @@ const GARDEN = {
     {
       id: "saunaPath",
       name: "Výškové propojení domu a sauny",
+      meta: { grading: { x0: 7.3, x1: 10.8, z0: 3.3, z1: 5.7, blend: 1.35, landingOffset: -.05, fallX: -.165, fallZ: -.012 } },
       parts: [
         {kind: "rect", role: "saunaLanding", x: 2.3, y: 4.488663694038809, w: 5, d: 1.2, fill: "#cdc1ad", opacity: 0.7},
-        {kind: "rect", x: 7.3, y: 4.688663694038809, w: 3.18, d: 1, fill: "#cdc1ad", opacity: 0.7},
-        {kind: "rect", x: 9.48, y: 5.188663694038809, w: 1, d: 1.991336305961191, fill: "#cdc1ad", opacity: 0.7}
+        ...saunaPlanks()
       ]
     },
     {
@@ -243,24 +251,14 @@ const GARDEN = {
     },
 
     {
-      id: "pond",
-      name: "Jezírko: půdorys 2,4 × 1,6 m",
-      meta: {proposal:true},
-      parts: [
-        {kind: "ellipse", cx: 30, cy: 16, rx: 1.2, ry: .8, fill: "#3a7ab8", opacity: 0.65, stroke: "#5a4a30", sw: 1.5},
-        {kind: "text", x: 30, y: 15.89, text: "jezírko", cls: "lbl-sm", fill: "#fff", weight: 700},
-        {kind: "text", x: 30, y: 16.56, text: "2,4 × 1,6 m", cls: "dim", fill: "#fff"}
-      ]
-    },
-    {
       id: "firePit",
-      name: "Ohniště ø 1 m a mlatové posezení ø 4 m",
-      meta: {grading: {level: 1.865, surfaceOffset: 0.092}},
+      name: "Ohniště ø 1 m a mlatové posezení ø 8 m",
+      meta: {grading: {level: 1.865, fallX: -.015, surfaceOffset: 0.092}},
       parts: [
-        {kind: "circle", cx: 31.5, cy: 6.5, r: 2, fill: "none", stroke: "#8a7a5a", sw: 1, dash: "5, 4"},
+        {kind: "circle", cx: 31.5, cy: 6.5, r: 4, fill: "none", stroke: "#8a7a5a", sw: 1, dash: "5, 4"},
         {kind: "circle", cx: 31.5, cy: 6.5, r: 0.5, fill: "#a75e36", opacity: 0.85, stroke: "#693e28", sw: 1},
         {kind: "circle", cx: 31.5, cy: 6.5, r: 0.496, fill: "#514d45", opacity: 0.9},
-        {kind: "text", x: 31.5, y: 8.9, text: "ohniště ø 1 m · mlat ø 4 m", cls: "lbl-sm", fill: "#5a4828"}
+        {kind: "text", x: 31.5, y: 10.9, text: "ohniště ø 1 m · mlat ø 8 m", cls: "lbl-sm", fill: "#5a4828"}
       ]
     },
     {
@@ -325,15 +323,15 @@ const GARDEN = {
     },
     {
       id: "pergola",
-      name: "Pergola a gril 6 × 4 m",
-      meta: {grading: {level: 1.765, blend: 1.2, fenceBankSlope: .65}},
+      name: "Markýza u garáže",
+      meta: {grading: {level: 1.865, blend: 1.2}},
       parts: [
-        {kind: "rect", x: 22.42785414913, y: 1.68127450503, w: 6, d: 4, fill: "#c8a878", opacity: 0.55, stroke: "#7a5e3e", sw: 1.5, dash: "6, 3"},
-        {kind: "rect", role: "paving", x: 22.62785414913, y: 1.88127450503, w: 5.6, d: 3.6, fill: "#d8d2c8", opacity: 0.9},
-        {kind: "rect", role: "table", x: 24.24785414913, y: 3.13127450503, w: 2.4, d: 1.1, fill: "#d9d3c7"},
-        {kind: "text", x: 25.42785414913, y: 3.54127450503, text: "pergola + gril", cls: "lbl"},
-        {kind: "text", x: 25.42785414913, y: 4.28127450503, text: "6 × 4 m", cls: "dim"},
-        {kind: "text", x: 25.42785414913, y: 5.18127450503, text: "společné posezení", cls: "lbl-sm", fill: "#5a4828"}
+        {kind: "rect", x: 27.88, y: 15.38, w: 6, d: 4, fill: "#c8a878", opacity: 0.55, stroke: "#7a5e3e", sw: 1.5, dash: "6, 3"},
+        {kind: "rect", role: "paving", x: 28.08, y: 15.58, w: 5.6, d: 3.6, fill: "#d8d2c8", opacity: 0.9},
+        {kind: "rect", role: "table", x: 29.7, y: 16.83, w: 2.4, d: 1.1, fill: "#d9d3c7"},
+        {kind: "text", x: 30.88, y: 17.24, text: "markýza", cls: "lbl"},
+        {kind: "text", x: 30.88, y: 17.98, text: "6 × 4 m", cls: "dim"},
+        {kind: "text", x: 30.88, y: 18.88, text: "společné posezení", cls: "lbl-sm", fill: "#5a4828"}
       ]
     },
     {
@@ -379,8 +377,8 @@ const GARDEN = {
     },
     {
       id: "orchardMeadow",
-      name: "Sad s loukou",
-      meta: {plant: "meadow", selectedFlowers: "meadow-daisies"},
+      name: "Orchard with gravel and perennials",
+      meta: {plant: "perennials", selectedFlowers: "meadow-daisies"},
       parts: [
         {kind: "polygon", points: [[1.5,23],[8.7,23],[8.7,29.6],[3.2,29.6],[3.2,27.5],[1.5,27.5]], fill: "#b5c98a", opacity: 0.35}
       ]
@@ -389,7 +387,7 @@ const GARDEN = {
       id: "specimenMaple",
       name: "Solitérní javor",
       meta: {species: "Acer × freemanii"},
-      parts: [{kind: "circle", cx: 32.3, cy: 14, r: .35, canopyRadius: 2, fill: "#618447"}]
+      parts: [{kind: "circle", cx: 36.4, cy: 13.2, r: .35, canopyRadius: 2, fill: "#618447"}]
     },
     {
       id: "orchard",
@@ -397,7 +395,7 @@ const GARDEN = {
       parts: [
         {kind: "circle", cx: 3, cy: 25, r: 0.5, canopyRadius: 1.7, fill: "#4d7a4d"},
         {kind: "circle", cx: 6.8, cy: 27, r: 0.5, canopyRadius: 1.7, fill: "#4d7a4d"},
-        {kind: "circle", cx: 2, cy: 28.5, r: .5, canopyRadius: 1, fill: "#4d7a4d"},
+        {kind: "circle", cx: 2.4, cy: 27.0, r: .5, canopyRadius: 1, fill: "#4d7a4d"},
         {kind: "circle", cx: 4.4, cy: 28.6, r: .5, canopyRadius: 1.1, fill: "#4d7a4d"}
       ]
     },
@@ -462,36 +460,47 @@ const GARDEN = {
       id: "zasivarna",
       name: "Červená lavička HAY Palissade",
       short: "Zašívárna",
+      meta: { padBpv: 398.0 },
       parts: [
-        {kind: "rect", x: 31.66, y: 18.2, w: 1.28, d: 0.7, fill: "#91463e", stroke: "#8a2a1e", sw: 0.8},
-        {kind: "text", x: 32.3, y: 17.95, text: "zašívárna", cls: "lbl-sm", fill: "#8a2a1e"}
+        {kind: "rect", x: 2.0, y: 28.4, w: 1.28, d: 0.7, fill: "#91463e", stroke: "#8a2a1e", sw: 0.8},
+        {kind: "text", x: 2.64, y: 28.15, text: "zašívárna", cls: "lbl-sm", fill: "#8a2a1e"}
       ]
     },
 
     {
-      id: "pathLights",
-      name: "Sloupkové osvětlení cest",
-      short: "Osvětlení cest",
-      meta: { light: "bollard" },
+      id: "eastParking",
+      name: "Parkovací a mycí stání: štěrk v geobuňkách",
+      short: "Stání u garáže",
+      meta: {surface: "geocellGravel"},
       parts: [
-        { kind: "circle", cx: 8, cy: 6.920859639984754, r: 0.18, route: "Wellness access", fill: "#ffd54a", stroke: "#8a6a1a", sw: 0.8 },
-        { kind: "circle", cx: 7.7, cy: 14.2, r: 0.18, route: "Productive access", fill: "#ffd54a", stroke: "#8a6a1a", sw: 0.8 },
-        { kind: "circle", cx: 7.7, cy: 20.1, r: 0.18, route: "Quiet garden approach", fill: "#ffd54a", stroke: "#8a6a1a", sw: 0.8 },
-        { kind: "circle", cx: 23.1, cy: 10.5, r: 0.18, route: "Daily dining", fill: "#ffd54a", stroke: "#8a6a1a", sw: 0.8 },
-        { kind: "circle", cx: 28, cy: 16.6, r: 0.18, route: "Pond walk", fill: "#ffd54a", stroke: "#8a6a1a", sw: 0.8 },
-        { kind: "circle", cx: 35.9, cy: 23, r: 0.18, route: "Service connection", fill: "#ffd54a", stroke: "#8a6a1a", sw: 0.8 }
+        {kind: "polygon", points: [[35.2,20.4],[38.2,20.4],[38.2,27.36],[35.2,26.67]], fill: "#c9c3b4", opacity: 0.85, stroke: "#8d8471", sw: 1},
+        {kind: "text", x: 36.7, y: 23.4, text: "stání · geobuňky", cls: "lbl-sm"}
+      ]
+    },
+    {
+      id: "atriumSteps",
+      name: "Dubové sedací schody mezi atriem a západní zahradou",
+      short: "Sedací schody",
+      meta: {steps: 2, rise: .3, going: .7, topBpv: 397.5, descends: "E", cheekWall: .4},
+      parts: [
+        {kind: "rect", x: 7.08, y: 15.6, w: 1.4, d: 3.9, fill: "#a77d4f", opacity: 0.95, stroke: "#5a3e25", sw: 1},
+        {kind: "rect", role: "cheekWall", x: 7.08, y: 15.2, w: 1.4, d: .4, fill: "#8d877c", stroke: "#55524b", sw: .8},
+        {kind: "rect", role: "cheekWall", x: 7.08, y: 19.5, w: 1.4, d: .4, fill: "#8d877c", stroke: "#55524b", sw: .8},
+        {kind: "rect", role: "cheekWall", x: 7.98, y: 7.3, w: .4, d: 7.9, fill: "#8d877c"},
+        {kind: "rect", role: "cheekWall", x: 7.98, y: 19.9, w: .4, d: 7.27, fill: "#8d877c"},
+        {kind: "rect", role: "circulation", x: 8.48, y: 15.6, w: 2, d: 3.9, fill: "#b7b09c", opacity: .2}
       ]
     },
     {
       id: "gardenSpots",
-      name: "Bodové osvětlení stromů a jezírka",
+      name: "Bodové osvětlení stromů",
       short: "Bodová světla",
       meta: { light: "spot" },
       parts: [
         { kind: "circle", cx: 9, cy: 27, r: 0.22, target: [6.8, 27], fill: "#ffd54a", stroke: "#8a6a1a", sw: 0.8 },
         { kind: "circle", cx: 9, cy: 27, r: 0.07, fill: "#8a6a1a" },
-        { kind: "circle", cx: 30.4, cy: 14, r: 0.22, target: [34.8, 14], fill: "#ffd54a", stroke: "#8a6a1a", sw: 0.8 },
-        { kind: "circle", cx: 30.4, cy: 14, r: 0.07, fill: "#8a6a1a" }
+        { kind: "circle", cx: 34.6, cy: 12.4, r: 0.22, target: [36.4, 13.2], fill: "#ffd54a", stroke: "#8a6a1a", sw: 0.8 },
+        { kind: "circle", cx: 34.6, cy: 12.4, r: 0.07, fill: "#8a6a1a" }
       ]
     }
   ]

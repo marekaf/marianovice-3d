@@ -10,14 +10,15 @@ const { TERRAIN } = require("./terrain.js");
 const { SaunaModel } = require("./sauna-model.js");
 const { PergolaModel } = require("./pergola-model.js");
 const {CotoneasterModel}=require("./cotoneaster-model.js");
-const {buildRoseModel}=require("./selected-planting-export.js");
 const { GarageModel } = require("./garage-model.js");
 const { FurnitureModel } = require("./furniture-model.js");
 const { FIXTURE_SAMPLES } = require("./fixture-samples.js");
 const { GreenhouseModel } = require("./greenhouse-model.js");
 const { RaisedBedsModel } = require("./raised-beds-model.js");
+const {WoodshedModel} = require('./woodshed-model.js');
 const { FirepitModel } = require("./firepit-model.js");
 const { HiddenBenchModel } = require("./hidden-bench-model.js");
+const { OakStepsModel } = require("./oak-steps-model.js");
 const { GradingSite } = require("./grading-site.js");
 const { SurveySurface } = require("./survey-surface.js");
 const VehicleModel = require("./vehicle-model.js");
@@ -67,14 +68,14 @@ fs.writeFileSync(out, JSON.stringify({
   terraceDeckModel:TerraceDeckModel.build(GARDEN,siteTerrain.spec.deckTop,siteTerrain.height,PortalDrainModel.build(GARDEN,siteTerrain.spec.deckTop,HOUSE_INTERIOR.exteriorOpenings())),
   housePlinth: HousePlinth.build(HOUSE_INTERIOR,siteTerrain.spec.houseBaseY,siteTerrain.height),
   cotoneasterModel:CotoneasterModel.build(GARDEN,siteTerrain.height),
-  pergolaRoses: buildRoseModel(GARDEN.elements.find(e=>e.id==='pergola')),
   houseRoof: buildHouseRoofExport(GARDEN,siteTerrain.spec.houseBaseY),
   fenceModels: boundaryFence.models,
   entranceGateModel: boundaryFence.gateModel,
   gateRunbackModel: GateRunbackModel.build(siteTerrain.spec.gateRunback,siteTerrain.baseHeight),
   gradingAreas: GradingZones.create(GARDEN),
   gardenRouteGeometry: GardenRouteModel.geometry(GARDEN.gardenRoutes,siteTerrain.routeHeight,.12,[...GardenRouteModel.surfaceExclusions(GARDEN),{kind:"rect",...raisedBedsModel.surfaceFootprint},{kind:"rect",...HiddenBenchModel.build(GARDEN,siteTerrain.height).groundPatch}]),
-  saunaModel: SaunaModel.build(GARDEN, siteTerrain.spec.saunaFinish),
+  saunaModel: SaunaModel.build(GARDEN, siteTerrain.spec.saunaFinish, siteTerrain.height),
+  woodsheds: WoodshedModel.build(GARDEN,siteTerrain.height,siteTerrain.spec.houseBaseY),
   pergolaModel,
   garageModel,
   carportPosts:buildCarportPosts(GARDEN,x=>garageModel.dims.roofHigh-(garageModel.dims.rect.x+garageModel.dims.roofRidgeOffset-x)*garageModel.dims.carportPitch-.08,siteTerrain.height),
@@ -85,6 +86,8 @@ fs.writeFileSync(out, JSON.stringify({
   raisedBedsModel,
   firepitModel: FirepitModel.build(GARDEN, siteTerrain.height),
   hiddenBenchModel: HiddenBenchModel.build(GARDEN, siteTerrain.height),
+  oakStepsModel: OakStepsModel.build(GARDEN, TERRAIN.houseFFLInternal),
+  diningStepsModel: OakStepsModel.build(GARDEN, TERRAIN.houseFFLInternal, 'diningSteps'),
   terrainMeshBoundaries: gradingGroundBoundaries(GARDEN,siteTerrain.spec),
   terrainMeshRefinement: gradingGroundRefinement(siteTerrain.spec),
   siteTerrain: siteTerrain.spec,

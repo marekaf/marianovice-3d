@@ -25,7 +25,7 @@ near(model.floorHeight, TERRAIN.basePlaneHeight(pit.cx, pit.cy)+surfaceOffset);
 assert.equal(model.groundPatch, undefined, 'Fire pit must preserve natural ground slope');
 near(model.pit.outerRadius, pit.r);
 near(model.pit.outerRadius, 0.5);
-near(seating.r, 2);
+near(seating.r, 4);
 assert.equal(model.categoryVisibility.fire, false, 'Fire must be off initially');
 assert.ok(model.lights.length > 0 && model.lights.every(light => light.category === 'fire'),
   'Fire lighting must hide with the fire geometry');

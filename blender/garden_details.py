@@ -35,7 +35,8 @@ def verified_manifest(path, garden, source_root, tool_root=None):
     if garden.get('siteTerrain') != data['terrain']:
         raise ValueError('Garden supplement terrain differs from garden.json')
     categories = data['categories']
-    if not {'planting', 'pond', 'drain'}.issubset(categories) or not any(name.startswith('deck_') for name in categories):
+    required = {'planting', 'drain'} | ({'pond'} if garden['siteTerrain'].get('pond') else set())
+    if not required.issubset(categories) or not any(name.startswith('deck_') for name in categories):
         raise ValueError('Garden supplement is missing a required category')
     names = [name for category in categories.values() for name in category['meshes']]
     if len(names) != len(set(names)) or len(names) != data['meshes']:

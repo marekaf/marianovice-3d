@@ -3,7 +3,7 @@
 // every batch is sampled inline, so callers always get the main thread's numbers.
 // Script names the worker needs, in load order, without the extension so they do not read as
 // runtime asset references. The page resolves them to the versioned URLs it loaded itself.
-export const TERRAIN_WORKER_SCRIPTS=['terrain','layout','survey-surface','hidden-bench-model','site-terrain','privacy-screen-model','garage-model','pergola-model','greenhouse-model','raised-beds-model','grading-site','survey-terrain','fence-survey'];
+export const TERRAIN_WORKER_SCRIPTS=['terrain','layout','survey-surface','hidden-bench-model','site-terrain','privacy-screen-model','garage-model','pergola-model','greenhouse-model','raised-beds-model','boundary-fence-model','grading-site','survey-terrain','fence-survey'];
 
 // `fields` maps a field name to its page-thread function; the worker resolves the same names itself.
 export function createTerrainSampler({height,routeHeight,workerUrl,scripts=[],threads,Worker=globalThis.Worker}) {

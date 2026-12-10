@@ -53,7 +53,7 @@ if(existsSync(new URL('../docs/survey-terrain.js',import.meta.url))){
   const {site}=require('../grading-site.js').GradingSite.create({garden:GARDEN,terrain:TERRAIN,survey:require('../docs/survey-terrain.js').SURVEY_TERRAIN});
   for(let radius=0;radius<=circle.r+.001;radius+=.1)for(let i=0;i<72;i++){
     const angle=i*Math.PI/36,x=circle.cx+radius*Math.cos(angle),z=circle.cy+radius*Math.sin(angle);
-    assert(Math.abs(site.height(x,z)-fire.meta.grading.level)<1e-8,'Ground beneath the full firepit apron is level');
+    assert(Math.abs(site.height(x,z)-(fire.meta.grading.level+fire.meta.grading.fallX*(x-circle.cx)))<1e-8,'Ground follows the firepit crossfall');
   }
 }
 console.log('Grading layout: lowered west strip, smaller coordinated greenhouse, relocated beds and clear bedroom sightline pass');

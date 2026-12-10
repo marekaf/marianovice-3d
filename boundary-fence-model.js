@@ -1,4 +1,11 @@
 const BoundaryFenceModel=(()=>{
+  function southClosure(plot, measured) {
+    const south = plot.map((start, i) => ({start, end: plot[(i + 1) % plot.length]}))
+      .sort((a, b) => (b.start[1] + b.end[1]) - (a.start[1] + a.end[1]))[0];
+    const length = Math.hypot(south.end[0] - south.start[0], south.end[1] - south.start[1]);
+    return {start: south.start.map((v, i) => v + (south.end[i] - v) * .6 / length),
+      end: measured.at(-1).end, measured: false};
+  }
   function build({garden,survey,heightAt}){
     const Fence=typeof module!=='undefined'?require('./fence-model.js').FenceModel:FenceModel;
     const Gate=typeof module!=='undefined'?require('./gate-model.js').GateModel:GateModel;
@@ -23,10 +30,7 @@ const BoundaryFenceModel=(()=>{
     const gateModel=Gate.build({openingStart:start,direction,fixedPanelLength,railOffset,floorHeight:heightAt((start[0]+end[0])/2,(start[1]+end[1])/2),open:1,wicketOpen:1});
     const segments=measured.length?measured.map(s=>({...s,measured:true})):plot.map((p,i)=>({start:p,end:plot[(i+1)%plot.length],measured:false}));
     if(measured.length){
-      const south=plot.map((a,i)=>({start:a,end:plot[(i+1)%plot.length]})).sort((a,b)=>(b.start[1]+b.end[1])-(a.start[1]+a.end[1]))[0];
-      const southLength=Math.hypot(south.end[0]-south.start[0],south.end[1]-south.start[1]);
-      const endpoint=measured.at(-1).end;
-      segments.push({start:south.start.map((v,i)=>v+(south.end[i]-v)*.6/southLength),end:endpoint,measured:false});
+      segments.push(southClosure(plot, measured));
       segments.push({start:measured[0].end,end:gateModel.dims.fixedPanelStart.slice(0,2),measured:false,gateJoin:true});
     }
     const cutFrom=-fixedPanelLength-.14,cutTo=5.35;
@@ -55,6 +59,6 @@ const BoundaryFenceModel=(()=>{
     });
     return {models,segments:visible,gateModel,nominalHeight:2,measured:measured.length>0};
   }
-  return {build};
+  return {build, southClosure};
 })();
 if(typeof module!=='undefined')module.exports={BoundaryFenceModel};

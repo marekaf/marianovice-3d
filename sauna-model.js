@@ -2,9 +2,15 @@
 const SaunaModel = (() => {
   function plantingClearances(garden) {
     return garden.elements.filter(e => ['sauna', 'saunaShelter', 'saunaPath'].includes(e.id))
-      .flatMap(e => e.parts.filter(p => p.kind === 'rect').map(({ x, y, w, d }) => ({ x, y, w, d })));
+      .flatMap(e => e.parts.flatMap(p => {
+        if(p.kind==='rect') return [{x:p.x,y:p.y,w:p.w,d:p.d}];
+        if(p.role!=='steppingSlab') return [];
+        const xs=p.points.map(v=>v[0]),zs=p.points.map(v=>v[1]);
+        const x=Math.min(...xs),y=Math.min(...zs);
+        return [{x,y,w:Math.max(...xs)-x,d:Math.max(...zs)-y}];
+      }));
   }
-  function build(garden, floorHeight) {
+  function build(garden, floorHeight, groundHeight = () => floorHeight) {
     const rect = id => garden.elements.find(e => e.id === id).parts.find(p => p.kind === 'rect');
     const sauna = rect('sauna'), shelter = rect('saunaShelter');
     const tub = garden.elements.find(e => e.id === 'softub').parts.find(p => p.kind === 'circle');
@@ -48,7 +54,32 @@ const SaunaModel = (() => {
     category = 'outdoor';
     for (let i = 0; i < 18; i++) box(`shelter_deck_${i}`, sx + i * shelter.w / 18, y, -0.1,
       shelter.w / 18 - 0.004, d, 0.1, 'timber_y');
-    const landing = garden.elements.find(e => e.id === 'saunaPath').parts.find(p => p.role === 'saunaLanding');
+    const connection = garden.elements.find(e => e.id === 'saunaPath').parts;
+    materials.concrete = { color: '#bbb9b3', roughness: .96 };
+    const walkSurfaces = connection.filter(p => p.kind === 'rect' || p.role === 'steppingSlab').map((p, i) => {
+      const corners=p.points ?? [[p.x,p.y],[p.x+p.w,p.y],[p.x+p.w,p.y+p.d],[p.x,p.y+p.d]];
+      const xs=corners.map(v=>v[0]), zs=corners.map(v=>v[1]);
+      const x0=Math.min(...xs), x1=Math.max(...xs), z0=Math.min(...zs), z1=Math.max(...zs);
+      if (p.role !== 'steppingSlab') return { x0: p.x, z0: p.y, x1, z1, y: floorHeight };
+      const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+      const fallX = (groundHeight(x1, cz) - groundHeight(x0, cz)) / (x1-x0);
+      const fallZ = (groundHeight(cx, z1) - groundHeight(cx, z0)) / (z1-z0);
+      const offset = (x, z) => fallX * (x - cx) + fallZ * (z - cz);
+      const samples = [];
+      for (let ix = 0; ix <= 4; ix++) for (let iz = 0; iz <= 4; iz++) {
+        const u=ix/4,v=iz/4;
+        const [x,z]=[0,1].map(k=>(1-v)*((1-u)*corners[0][k]+u*corners[1][k])+v*((1-u)*corners[3][k]+u*corners[2][k]));
+        samples.push(groundHeight(x, z) - offset(x, z));
+      }
+      const y = Math.max(...samples) + .012;
+      const height = (x, z) => y + offset(x, z);
+      const thickness = Math.max(.08, y - Math.min(...samples) + .025);
+      const vertices = [-thickness, 0].flatMap(dz => corners.map(([x,z]) => [x,z,height(x,z)-floorHeight+dz]));
+      parts.push({name: 'concrete_stepping_slab_' + i, type: 'mesh', category, material: 'concrete', vertices,
+        faces: [[0,3,2,1],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]]});
+      return {x0,z0,x1,z1,points:corners,y:height(x0,z0),fallX,fallZ};
+    });
+    const landing = connection.find(p => p.role === 'saunaLanding');
     if (landing) {
       box('landing_foundation', landing.x + 0.02, landing.y + 0.02, -0.7, landing.w - 0.04, landing.d - 0.04, 0.6, 'foundation');
       for (let i = 0; i < Math.ceil(landing.d / 0.14); i++) {
@@ -183,7 +214,7 @@ const SaunaModel = (() => {
     }
     box('tub_pump', sx + 0.30, y + 2.05, 0.02, 0.36, 0.4, 0.42, 'tubOuter', 0.04);
     box('tub_control', sx + 0.35, y + 2.12, 0.44, 0.26, 0.17, 0.012, 'trim');
-    return { name: 'Sauna and Softub pavilion', materials, parts, lights, floorHeight, privacyScreens, benchSurfaces, hallBench,
+    return { name: 'Sauna and Softub pavilion', materials, parts, lights, floorHeight, walkSurfaces, privacyScreens, benchSurfaces, hallBench,
       openings: [{ name: 'entrance', side: 'west', x, from: doorFrom, to: doorTo, bottom: 0, top: 2.1 },
         { name: 'sauna_door', side: 'west', x: partitionX, from: doorFrom, to: doorTo, bottom: 0, top: 2.1 }],
       rooms: { hall: { x: x + wall, y: y + wall, w: hallWidth, d: d - wall - 0.08 },

@@ -1,6 +1,6 @@
 const HousePlinth = {
   build(house,floorHeight,groundHeight) {
-    const origin=house.originPlot,top=floorHeight+.25;
+    const origin=house.originPlot,top=floorHeight;
     const runs=[
       {a0:10.48,a1:21.28,c:7.18,axis:'x',dir:-1},
       {a0:10.48,a1:21.28,c:26.43,axis:'x',dir:1},

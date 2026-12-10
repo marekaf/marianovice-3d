@@ -112,8 +112,9 @@ try {
       const top=ray.intersectObject(apron,false)[0],ground=ray.intersectObject(t.ground,false)[0],route=ray.intersectObject(t.gardenRoutes,false)[0];
       samples++;
       if(!top||(!ground&&!route)){missing++;continue;}
-      apronError=Math.max(apronError,Math.abs(top.point.y-1.965));
-      const surface=ground??route,expected=ground?1.865:1.965;
+      const eastDrop=.015*(x-part.cx);
+      apronError=Math.max(apronError,Math.abs(top.point.y-(1.965-eastDrop)));
+      const surface=ground??route,expected=(ground?1.865:1.965)-eastDrop;
       const error=Math.abs(surface.point.y-expected);
       supportError=Math.max(supportError,error);
       if(error>1e-4&&failures.length<5)failures.push({x,z,kind:ground?'ground':'route',height:surface.point.y,expected});
@@ -122,10 +123,10 @@ try {
     return {bounds:[bounds.min.x,bounds.max.x,bounds.min.z,bounds.max.z,bounds.max.y],circle:part,samples,groundSamples,routeSamples,apronError,supportError,missing,failures};
   });
   const fireCircle=GARDEN.elements.find(e=>e.id==='firePit').parts.find(p=>p.kind==='circle');
-  const fireBounds=[fireCircle.cx-fireCircle.r,fireCircle.cx+fireCircle.r,fireCircle.cy-fireCircle.r,fireCircle.cy+fireCircle.r,1.965];
-  assert(firepitSurface.bounds.every((value,i)=>Math.abs(value-fireBounds[i])<1e-4),'Actual firepit apron retains its 4 m diameter and zone C finish');
+  const fireBounds=[fireCircle.cx-fireCircle.r,fireCircle.cx+fireCircle.r,fireCircle.cy-fireCircle.r,fireCircle.cy+fireCircle.r,1.965+.015*fireCircle.r];
+  assert(firepitSurface.bounds.every((value,i)=>Math.abs(value-fireBounds[i])<1e-4),'Actual firepit apron retains its 8 m diameter and eastward fall');
   assert(firepitSurface.samples>600&&firepitSurface.groundSamples===firepitSurface.samples&&firepitSurface.routeSamples===0,`The apron excludes paths and retains soil beneath every sample: ${JSON.stringify(firepitSurface)}`);
-  assert(firepitSurface.missing===0&&firepitSurface.apronError<1e-4&&firepitSurface.supportError<1e-4,`Actual firepit disk is level and supported: ${JSON.stringify(firepitSurface)}`);
+  assert(firepitSurface.missing===0&&firepitSurface.apronError<1e-4&&firepitSurface.supportError<1e-4,`Actual firepit disk follows its grade and has ground support: ${JSON.stringify(firepitSurface)}`);
   const surfaces=await page.evaluate(()=>{
     const t=gradingSession,north=t.scene.getObjectByName('north-facade-gravel').geometry.attributes.position;
     const west=[],east=[];let northError=0;
