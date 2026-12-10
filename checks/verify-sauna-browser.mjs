@@ -36,18 +36,18 @@ try {
       }
     });
     let pathSamples=0,pathError=0,walkError=0;
-    const world=new t.THREE.Vector3();
-    t.scene.traverse(mesh=>{if(mesh.name!=='garden-stepping-slab')return;
-      const center=mesh.getWorldPosition(new t.THREE.Vector3());
-      if(!GARDEN.elements.find(e=>e.id==='saunaPath').parts.some(p=>p.kind==='rect'&&center.x>=p.x&&center.x<=p.x+p.w&&center.z>=p.y&&center.z<=p.y+p.d))return;
-      const p=mesh.geometry.attributes.position;
-      for(let i=0;i<p.count;i++){
-        world.fromBufferAttribute(p,i).applyMatrix4(mesh.matrixWorld);
-        const delta=t.siteTerrain.routeHeight(world.x,world.z)-world.y;
-        pathError=Math.max(pathError,Math.min(Math.abs(delta),Math.abs(delta-.065)));pathSamples++;
-      }
-      walkError=Math.max(walkError,Math.abs(t.walkingHeight(center.x,center.z)-t.siteTerrain.routeHeight(center.x,center.z)));
-    });
+    const ray=new t.THREE.Raycaster();
+    for(const surface of t.saunaModel.walkSurfaces.filter(s=>s.points)){
+      const center=surface.points.reduce(([x,z],p)=>[x+p[0]/4,z+p[1]/4],[0,0]);
+      const [x,z]=center;
+      const expected=surface.y+surface.fallX*(x-surface.x0)+surface.fallZ*(z-surface.z0);
+      ray.set(new t.THREE.Vector3(x,10,z),new t.THREE.Vector3(0,-1,0));
+      const hit=ray.intersectObject(t.saunaGroup,true)[0];
+      if(!hit)throw new Error('Missing concrete slab at '+center);
+      pathError=Math.max(pathError,Math.abs(hit.point.y-expected));
+      walkError=Math.max(walkError,Math.abs(t.walkingHeight(x,z)-expected));
+      pathSamples++;
+    }
     const saunaRect=GARDEN.elements.find(e=>e.id==='sauna').parts.find(p=>p.kind==='rect');
     walkError=Math.max(walkError,Math.abs(t.walkingHeight(saunaRect.x+.5,saunaRect.y+.5)-t.saunaModel.floorHeight));
     return {roof:[bounds.max.x-bounds.min.x,bounds.max.z-bounds.min.z],minimum,vertices,pathSamples,pathError,walkError,
@@ -58,7 +58,7 @@ try {
       lowerBenchParts:t.saunaModel.parts.filter(p=>p.name.startsWith('bench_lower_slat')).length};
   });
   assert(Math.abs(result.saunaRise-.5)<1e-8,'Sauna floor is 50 cm above house floor');
-  assert(result.pathSamples>0&&result.pathError<2e-6,'Rendered access slab vertices follow the graded route');
+  assert(result.pathSamples===25&&result.pathError<2e-6,'Rendered access slab vertices follow the graded route');
   assert(result.walkError<1e-8,'Walking support follows the access slope and raised sauna floor');
   assert(Math.abs(result.roof[0]-5)<1e-4&&Math.abs(result.roof[1]-2.5)<1e-4,'Rendered continuous roof must be 5 × 2.5 m');
   assert(result.minimum>=2-1e-4&&result.minimum<2.001,'Rendered roof must retain 2 m measured-fence clearance');

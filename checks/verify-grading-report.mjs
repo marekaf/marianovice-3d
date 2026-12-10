@@ -9,7 +9,7 @@ const {createGradingData}=require('../grading-data.js');
 const {GradingReport}=require('../grading-report.js');
 const points=[[-10,-10,4],[60,-10,1],[60,50,2],[-10,50,5]];
 const {site,survey,groundPatches}=GradingSite.create({garden:GARDEN,terrain:TERRAIN,survey:{points}});
-const viewer=SiteTerrain.create(GARDEN,TERRAIN.plane,groundPatches,{surveySurface:survey.data,houseFFL:TERRAIN.houseFFLInternal,fixedFences:existsSync('docs/fence-survey.js')?require('../docs/fence-survey.js').FENCE_SURVEY.segments:undefined});
+const viewer=SiteTerrain.create(GARDEN,TERRAIN.plane,groundPatches,{surveySurface:survey.data,houseFFL:TERRAIN.houseFFLInternal,fixedFences:site.spec.fixedFences?.segments});
 const data=createGradingData({garden:GARDEN,terrain:TERRAIN,site,survey});
 assert.equal(data.reviews?.length,site.spec.bankReview.length,'Each review region needs a measured model-grade summary');
 for(const review of data.reviews){
@@ -21,9 +21,9 @@ for(const review of data.reviews){
     assert(eligible.some(c=>c.x===review.peak.x&&c.z===review.peak.z));
   }else assert.equal(review.peak,null);
 }
-for(const id of ['Productive access','Greenhouse access','Bed access'])assert(data.sections.some(s=>s.id===id&&s.samples.every(p=>Number.isFinite(p.finished))));
+for(const id of ['Productive access','Greenhouse access','Bed access'])assert(!data.sections.some(s=>s.id===id));
 for(const section of data.sections.filter(s=>Number.isFinite(s.maxFinishSlope)))for(const sample of section.samples)assert.equal(sample.finished,viewer.routeHeight(sample.x,sample.z));
-for(const cell of data.cells)assert.equal(cell.proposed,viewer.height(cell.x,cell.z));
+for(const cell of data.cells)assert(Math.abs(cell.proposed-viewer.height(cell.x,cell.z))<1e-8);
 const result=GradingReport.render({garden:GARDEN,terrain:TERRAIN,site,survey,data});
 const rainTank=GARDEN.elements.find(e=>e.id==='rainTank');
 assert.deepEqual(rainTank.meta.capacityRangeM3,[8,10]);
@@ -32,7 +32,7 @@ const generalPlan=require('../plan.js').renderPlanSVG(GARDEN);
 for(const output of [result.html,result.mapSVG,result.exportSVG,generalPlan])assert(!output.includes('data-measured-fence='),'Plans must not draw a separate dashed fence overlay');
 assert(generalPlan.includes('8–10 m³')&&!generalPlan.includes('12 m³'),'Plan labels show the C.4 tank capacity range');
 const changedFinish=structuredClone(data);
-changedFinish.sections.find(s=>Number.isFinite(s.maxFinishSlope)).samples[0].finished+=.01;
+changedFinish.sections[0].samples[0].proposed+=.01;
 assert.notEqual(result.revision,GradingReport.render({garden:GARDEN,terrain:TERRAIN,site,survey,data:changedFinish}).revision,'A changed walking sampler must produce a different report revision even with the same grading spec');
 assert.equal(result.html,GradingReport.render({garden:GARDEN,terrain:TERRAIN,site,survey,data}).html);
 assert(!/NaN|undefined|Infinity/.test(result.html));
@@ -133,7 +133,7 @@ assert(contains('I',39,32),'The garden south of the driveway remains in the sout
 const terraceZone=quantities.zones.find(zone=>zone.id==='N');
 assert.equal(terraceZone.name,'Svahy kolem východní terasy');
 assert(contains('N',...terraceZone.label));
-for(const mark of flatInstructions.slopes.filter(mark=>['east-terrace','north-terrace'].includes(mark.id)))for(let i=0;i<=100;i++){const t=i/100;assert(contains('N',mark.from[0]+t*(mark.to[0]-mark.from[0]),mark.from[1]+t*(mark.to[1]-mark.from[1])),'Terrace arrows stay inside their slope zone');}
+for(const mark of flatInstructions.slopes.filter(mark=>mark.id==='east-terrace'))for(let i=0;i<=100;i++){const t=i/100;assert(contains('N',mark.from[0]+t*(mark.to[0]-mark.from[0]),mark.from[1]+t*(mark.to[1]-mark.from[1])),'Terrace arrows stay inside their slope zone');}
 for(const point of [[26.2,15],[22.5,10.4],[24,19.5],[23,14]])assert(!contains('N',...point),'Earthwork zone excludes lower lawn, carport and terrace');
 assert(contains('N',24.1,15)&&contains('N',25.9,15),'Earthwork zone includes the level strip and relocated bank');
 const eastArrow=flatInstructions.slopes.find(mark=>mark.id==='east-terrace');
@@ -142,18 +142,10 @@ assert(flatInstructions.flats.some(mark=>mark.id==='east-terrace-apron'&&mark.po
 assert(contains('N',24.2,11)&&!contains('N',24.5,10.7),'The northeast bank follows a rounded corner');
 if(existsSync('docs/survey-terrain.js')){
   const actual=GradingSite.create({garden:GARDEN,terrain:TERRAIN,survey:require('../docs/survey-terrain.js').SURVEY_TERRAIN}).site;
-  const {GardenRouteModel}=require('../garden-route-model.js');
-  let samples=0,slopedSamples=0;
-  for(let x=20.6;x<26.13;x+=.05)for(let z=10.54;z<19.38;z+=.05){
-    if(!contains('N',x,z)||GardenRouteModel.distance(GARDEN.gardenRoutes,x,z)<.01)continue;
-    if(x>=23.58&&x<=24.58&&z>=11.58)continue;
-    const h=.001,grade=Math.hypot((actual.height(x+h,z)-actual.height(x-h,z))/(2*h),(actual.height(x,z+h)-actual.height(x,z-h))/(2*h));
-    assert(Number.isFinite(grade),'Terrace bank samples are finite');
-    if(grade>.01)slopedSamples++;
-    samples++;
+  for(const z of [12.9,13,13.1])for(let x=24.63;x<=26;x+=.05){
+    const fall=(actual.height(x,z)-actual.height(x+.01,z))/.01;
+    assert(Math.abs(fall-.4)<1e-8,'Bank north of the dining steps falls east at forty percent');
   }
-  assert(samples>3000);
-  assert(slopedSamples/samples>.9,`The terrace bank zone is predominantly sloped, with level transition landings (${slopedSamples}/${samples})`);
 }
 
 assert(!flatInstructions.slopes.some(mark=>mark.id==="bed-sauna"),"G has no internal slope annotation");

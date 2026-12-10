@@ -19,10 +19,10 @@ const GradingOverlay = (() => {
     for(const id of ['D','G']){const zone=quantities.zones.find(zone=>zone.id===id);if(zone)flats.push({id,position:[zone.label[0],zone.label[1]+1.4]});}
     for(const id of ['A','G']){const zone=quantities.zones.find(zone=>zone.id===id),mark=flats.find(mark=>mark.id===id);if(zone&&mark)mark.position=[zone.label[0]+1.6,zone.label[1]];}
     const slopes=[
-      {id:'north-house',from:[12,6.95],to:[20,6.95]},
+      {id:'north-house',from:[16,7],to:[16,4.7]},
       {id:'south-house',from:[12,27.5],to:[16,27.5]},
       {id:'east-terrace',from:[23.65,15],to:[24.55,15]},
-      {id:'north-terrace',from:[22.5,garden.gradingPlan?11.3:11.5],to:[22.5,10.6]},
+      {id:'north-terrace',from:[21.4,11],to:[23.2,11]},
       {id:'south-driveway',from:[25,30.93],to:[28,30.93]},
       {id:'driveway-ramp',from:[35,29],to:[41,30]},
       {id:'east-garage',from:garden.gradingPlan?[37,22]:[38,24],to:garden.gradingPlan?[41,22]:[40,26]},
@@ -33,8 +33,8 @@ const GradingOverlay = (() => {
       const edge=terrace.x+terrace.w,crest=edge+apron.width;
       const run=(397+apron.levelOffset-garden.gradingPlan.mainLawnBpv)/apron.bankSlope;
       const arrow=slopes.find(mark=>mark.id==='east-terrace');
-      arrow.from=[crest+.05,15];arrow.to=[crest+run-.05,15];
-      flats.push({id:'east-terrace-apron',position:[edge+apron.width/2,15]});
+      arrow.from=[crest+.05,13];arrow.to=[crest+run-.05,13];
+      flats.push({id:'east-terrace-apron',position:[edge+apron.width/2,13]});
     }
     if(garden.gradingPlan)slopes.push({id:'carport-fall',from:[24.5,20],to:[24.5,25.5]},{id:'apron-fall',from:[30,27],to:[30,30]});
     const drainage=garden.elements.find(e=>e.id==='westDrainageStrip');
@@ -43,6 +43,8 @@ const GradingOverlay = (() => {
     for(const [i,p] of (drainage?.parts??[]).entries())if((p.grading?.fallX||p.grading?.fallZ)&&!(garden.gradingPlan&&i===1)) {
       const a=p.grading.fallX?[p.grading.xStart??p.x,p.y+p.d/2]:[p.x+p.w/2,p.grading.zStart??p.y];
       const b=p.grading.fallX?[p.x+p.w,p.y+p.d/2]:[p.x+p.w/2,p.grading.zEnd??p.y+p.d];
+      const steps=garden.elements.find(e=>e.id==='atriumSteps')?.parts.find(p=>p.kind==='rect'&&!p.role);
+      if(i===0&&steps)b[1]=Math.min(b[1],steps.y-.3);
       slopes.push({id:'drainage-'+i,from:(p.grading.fallX??p.grading.fallZ)<0?a:b,to:(p.grading.fallX??p.grading.fallZ)<0?b:a});
     }
     return {banks,slopes,flats};

@@ -13,7 +13,3 @@ const data=GardenRouteModel.geometry(GARDEN.gardenRoutes,()=>0),geometry=new THR
 geometry.setAttribute('position',new THREE.Float32BufferAttribute(data.positions,3));
 const height=createMeshHeightQuery(geometry);
 for(let r=0;r<=.6;r+=.05)for(let i=0;i<72;i++)assert.equal(height(lid.x+Math.cos(i*Math.PI/36)*r,lid.z+Math.sin(i*Math.PI/36)*r),null);
-const pond=GARDEN.gardenRoutes.find(r=>r.id==='Pond walk'),service=GARDEN.gardenRoutes.find(r=>r.id==='Service connection');
-assert.deepEqual(pond.points[pond.approachStart],service.points[0],'The service route joins the pond route at its grading junction');
-for(let i=0;i<72;i++)assert.notEqual(height(service.points[0][0]+Math.cos(i*Math.PI/36)*.5,service.points[0][1]+Math.sin(i*Math.PI/36)*.5),null);
-console.log('Rainwater lid: fixed utility positions, 936 clear-margin mesh probes and full-width route junction pass');

@@ -75,7 +75,7 @@ const GARDEN = {
     {id:'southGravelDrifts',name:'South gravel perennials',meta:{plant:'perennials',palette:'bedTerrace',maxHeight:.65},parts:[{kind:'polygon',points:[[10,28.6],[13,28.3],[16.5,28.7],[19.5,29.3],[18,30.5],[14,30.1],[10,30.5]],fill:'#b7b09c',opacity:.4}]},
     {id:'heatPumpService',name:'Rovná servisní odbočka k tepelnému čerpadlu',short:'Servis TČ',meta:{grading:{relativeLevel:-.55}},parts:[{kind:'rect',x:17.125,y:26.7,w:4.155,d:.6,fill:'#c8c2b0',opacity:.65,stroke:'#77715f',sw:.7},{kind:'text',x:19.3,y:27.15,text:'servis TČ',cls:'lbl-sm'}]},
     {id:'heatPumpPad',name:'Základ pod venkovní jednotkou TČ',short:'Základ TČ',parts:[{kind:'rect',x:17.125,y:26.7,w:1.15,d:.6,fill:'#8d8a84',opacity:.9,stroke:'#666',sw:.7}]},
-    {id:'westDrainageStrip',name:'Snížený pás zeleně kolem západní terasy',short:'Západní průleh',meta:{plant:'perennials',palette:'bedTerrace',maxHeight:.45,grading:{relativeLevel:-.1,coveredCrossings:[{x:8.48,y:17.05,w:1,d:1,surfaceReference:{relativeLevel:-.1,bankSlope:.4}}]}},parts:[
+    {id:'westDrainageStrip',name:'Snížený pás zeleně kolem západní terasy',short:'Západní průleh',meta:{plant:'perennials',palette:'bedTerrace',maxHeight:.45,grading:{relativeLevel:-.1,coveredCrossings:[]}},parts:[
       {kind:'rect',x:8.48,y:6.43,w:1,d:20.75,grading:{relativeLevel:-.1,fallZ:.05/9.75,zStart:7.18,zEnd:16.93,bankSlope:1.2},fill:'#8fa05a',opacity:.5,stroke:'#6a7a3a',sw:.8},
       {kind:'rect',x:8.73,y:6.43,w:1.16,d:.75,grading:{relativeLevel:-.1,fallX:-.075,xStart:8.98,minimumSurface:true},fill:'#8fa05a',opacity:.5,stroke:'#6a7a3a',sw:.8},
       {kind:'rect',x:9.48,y:26.43,w:1,d:.75,grading:{relativeLevel:-.05,fallX:-.1,minimumSurface:true},fill:'#8fa05a',opacity:.5,stroke:'#6a7a3a',sw:.8}
@@ -103,7 +103,7 @@ const GARDEN = {
     {"id":"productiveBorder","name":"Výsadba u užitkové zahrady","meta":{"palette":"prairieIsland","plant":"mixed"},"parts":[{"kind":"polygon","points":[[2.1,8.8],[5,8.5],[9,8.8],[9,9.5],[5.2,9.4],[2.1,9.5]],"fill":"#8fa05a","opacity":0.4,"stroke":"#6a7a3a","sw":1}]},
     {"id":"quietGardenBorder","name":"Květiny k řezu u užitkové zahrady","meta":{"palette":"prairieIsland","plant":"perennials","purpose":"cutting-bed","selectedFlowers":"cutting-daisies"},"parts":[{"kind":"polygon","points":[[1.5,16.3],[3.3,16.3],[6.6,16.6],[8.1,17.4],[7.7,17.8],[6.2,17.3],[3.5,17.2],[2.3,18],[2.5,20.5],[5,21.3],[7,20.8],[8.2,21.5],[6,22],[1.5,21.7]],"fill":"#8fa05a","opacity":0.4,"stroke":"#6a7a3a","sw":1}]},
     {"id":"eastGatheringBorder","name":"Výsadba u ohniště","meta":{"palette":"pondFringe","plant":"mixed","selectedFlowers":"daisy-drifts"},"parts":[{"kind":"polygon","points":[[22.5,0.8],[36.8,0.3],[37.4,6.5],[41.6,6.5],[41.86875,10.8],[32.4,10.8],[32.4,5.2],[28,5],[24,6],[22.6,4]],"fill":"#8fa05a","opacity":0.4,"stroke":"#6a7a3a","sw":1}]},
-    {"id":"terraceFrontage","name":"Nízká výsadba před terasou","meta":{"palette":"bedTerrace","plant":"perennials","maxHeight":0.65},"parts":[{"kind":"polygon","points":[[23.98,13],[24.58,13.4],[24.58,15.8],[23.98,16.6],[23.58,16],[23.58,13.4]],"fill":"#8fa05a","opacity":0.4,"stroke":"#6a7a3a","sw":1}]},
+    {"id":"terraceFrontage","name":"Nízká výsadba před terasou","meta":{"palette":"bedTerrace","plant":"perennials","maxHeight":0.65},"parts":[{"kind":"polygon","points":[[23.98,13],[24.58,13.4],[24.58,14.1],[23.58,14.1],[23.58,13.4]],"fill":"#8fa05a","opacity":0.4,"stroke":"#6a7a3a","sw":1}]},
     {
       id: "house",
       name: "Dům 10,8 × 19,25 m",

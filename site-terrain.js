@@ -165,9 +165,10 @@ const SiteTerrain = (() => {
     const c=spec.carportSurface;if(c)apply(c,c.finishNorth+(c.finishSouth-c.finishNorth)*Math.max(0,Math.min(1,(z-c.z0)/(c.z1-c.z0)))-.04,.3);
     h=retainedSoilHeight(spec,h,x,z);
     for(const p of [spec.gateRunback,spec.wicketLanding].filter(Boolean)){const d=polygonDistance(p.points,x,z);if(d<p.blend)h=p.level+(h-p.level)*smoothstep(d/p.blend);}
+    if(skipBank)return h;
     const west=spec.westPlatform;
     const endBlend=(1-smoothstep(Math.max(west.z0-z,0,z-(spec.westBank.endZ??west.z1))/1.5));
-    if(!skipBank&&x>=west.x1&&x<west.x1+spec.westBank.width){const bank=spec.westBank,foot=drawingHeight(spec,west.x1+bank.width,z,true),crest=drawingHeight(spec,west.x1,z,true),target=crest+(foot-crest)*(x-west.x1)/bank.width;h+=(target-h)*endBlend;}
+    if(x>=west.x1&&x<west.x1+spec.westBank.width){const bank=spec.westBank,foot=drawingHeight(spec,west.x1+bank.width,z,true),crest=drawingHeight(spec,west.x1,z,true),target=crest+(foot-crest)*(x-west.x1)/bank.width;h+=(target-h)*endBlend;}
     const approach = spec.saunaApproach;
     if (approach) {
       const distance = rectDistance(approach, x, z);
@@ -201,27 +202,34 @@ const SiteTerrain = (() => {
       }
     }
     const flank = spec.diningBank;
-    if (flank && x >= flank.x0 && x <= flank.x1) {
-      const along = (x-flank.x0)/(flank.x1-flank.x0);
-      const distance = Math.max(flank.z0-z, 0, z-flank.z1);
+    if (flank && x >= flank.x0 && x < flank.x1+1.1) {
+      const along = Math.min(1,(x-flank.x0)/(flank.x1-flank.x0));
+      const distance = Math.hypot(Math.max(flank.z0-z,0,z-flank.z1), Math.max(0,x-flank.x1));
       const grade = flank.top + (flank.bottom-flank.top)*along - .04;
-      h += Math.min(0,grade-h)*(1-smoothstep(distance/1.1));
+      const soil = spec.eastTerraceRetainedSoil;
+      const clearance = soil && z>flank.z1 ? smoothstep((soil.z0-.04-z)/(soil.z0-.04-flank.z1)) : 1;
+      h += Math.min(0,grade-h)*(1-smoothstep(distance/1.1))*clearance;
     }
     for (const landing of [spec.diningLanding,spec.atriumLanding]) {
       if (!landing) continue;
       const distance = rectDistance(landing,x,z);
       if (distance < .25) h += (landing.level-h)*(1-smoothstep(distance/.25));
     }
+    if (spec.diningPaving) {
+      const p = spec.diningPaving;
+      const inside = Math.min(x-p.x0,p.x1-x,z-p.z0,p.z1-z);
+      if (inside>0) h += (p.level-h)*smoothstep(inside/.06);
+    }
     for (const bank of spec.atriumBanks ?? []) {
       const along = Math.max(bank.z0-z, 0, z-bank.z1);
       const across = Math.max(bank.x0-.65-x,0,x-bank.x0);
       if (along < .60 && across < (x < bank.x0 ? 1.4 : bank.x1-bank.x0)) {
-        const weight = (1-smoothstep(along/.60))*(1-smoothstep(across/(x < bank.x0 ? 1.4 : bank.x1-bank.x0)));
+        const courtWeight = spec.productiveCourt ? smoothstep(rectDistance(spec.productiveCourt,x,z)/.3) : 1;
+        const weight = courtWeight*(1-smoothstep(along/.60))*(1-smoothstep(across/(x < bank.x0 ? 1.4 : bank.x1-bank.x0)));
         h += Math.max(0,bank.level-h)*weight;
       }
     }
     for(const p of spec.stepCuts??[]){const d=rectDistance(p,x,z);h=Math.min(h,p.level+p.bankSlope*d);}
-    if(skipBank)return h;
     let fenceWeight=0,fenceLevel=0,fenceDistance=1;
     const westFenceBanks=[];
     for(const segment of spec.fixedFences?.segments??[]){
@@ -618,6 +626,7 @@ const SiteTerrain = (() => {
       const plan=garden.gradingPlan,platform=plan.westPlatform;
       const diningRun = garden.elements.find(e => e.id === 'diningSteps').parts.find(p => !p.role);
       const pergolaPaving = garden.elements.find(e => e.id === 'pergola').parts.find(p => p.role === 'paving');
+      spec.diningPaving = {...patchRect(pergolaPaving),level:gathering.level};
       spec.diningLanding = { x0:diningRun.x+diningRun.w, x1:pergolaPaving.x, z0:diningRun.y, z1:diningRun.y+diningRun.d,
         level:gathering.level+.085 };
 

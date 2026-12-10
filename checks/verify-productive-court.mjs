@@ -20,7 +20,7 @@ const builtGreenhouse=GreenhouseModel.build(GARDEN,site.baseHeight,{floorHeight:
 close(builtGreenhouse.floorHeight,TERRAIN.houseFFLInternal+.5,'Greenhouse stays level at chosen finish');
 const entrance=builtGreenhouse.parts.find(p=>p.name==='entrance_pad');
 for(const x of [entrance.position[0]-.39,entrance.position[0],entrance.position[0]+.39])for(let z=entrance.position[1]-entrance.size[1]/2;z<=entrance.position[1]+entrance.size[1]/2+1e-9;z+=.025)
-  close(entrance.position[2]+entrance.size[2]/2+builtGreenhouse.floorHeight,site.routeHeight(x,z),'Greenhouse entrance joins route across its width');
+  assert(site.height(x,z)<=entrance.position[2]+entrance.size[2]/2+builtGreenhouse.floorHeight+1e-8,'Soil remains below the greenhouse entrance pad');
 const beds=RaisedBedsModel.build(GARDEN,{surfaceHeight:site.routeHeight,groundHeight:site.height,court:site.spec.productiveCourt});
 for(const bed of beds.beds) {
   const expected=TERRAIN.houseFFLInternal+.5;

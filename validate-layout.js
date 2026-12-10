@@ -110,7 +110,7 @@ for (let i = 0; i < els.length; i++) for (let j = i + 1; j < els.length; j++) {
   const A = els[i], B = els[j];
   if (ALLOW.has(key(A.id, B.id))) continue;
   const ba = bbox(elFootprint(A)), bb = bbox(elFootprint(B));
-  if (ba.x1 < bb.x0 || bb.x1 < ba.x0 || ba.y1 < bb.y0 || bb.y1 < ba.y0) continue; // bbox miss
+  if (Math.min(ba.x1, bb.x1) - Math.max(ba.x0, bb.x0) <= 1e-9 || Math.min(ba.y1, bb.y1) - Math.max(ba.y0, bb.y0) <= 1e-9) continue; // bbox miss
   // Rect pairs are decided exactly. Sampling is the fallback for circles and polygons, and its
   // step must be finer than the thinnest part in play: at a fixed 0.2 m a 0.14 m privacy screen
   // falls between two samples and an overlap reads as clear.

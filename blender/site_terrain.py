@@ -257,10 +257,12 @@ def drawing_height(spec, x, z, skip_bank=False):
             d=polygon_distance(p['points'],x,z)
             if d<p['blend']:
                 h=p['level']+(h-p['level'])*smoothstep(d/p['blend'])
+    if skip_bank:
+        return h
     west=spec['westPlatform']
     end_blend=1-smoothstep(max(west['z0']-z,0,z-spec['westBank'].get('endZ',west['z1']))/1.5)
     bank=spec['westBank']
-    if not skip_bank and west['x1']<=x<west['x1']+bank['width']:
+    if west['x1']<=x<west['x1']+bank['width']:
         foot=drawing_height(spec,west['x1']+bank['width'],z,True)
         crest=drawing_height(spec,west['x1'],z,True)
         target=crest+(foot-crest)*(x-west['x1'])/bank['width']
@@ -292,28 +294,35 @@ def drawing_height(spec, x, z, skip_bank=False):
             target = min(east_level, north_level)
             h += (target-h)*(1-smoothstep(distance/.6))
     flank=spec.get('diningBank')
-    if flank and flank['x0'] <= x <= flank['x1']:
-        along=(x-flank['x0'])/(flank['x1']-flank['x0'])
-        distance=max(flank['z0']-z,0,z-flank['z1'])
+    if flank and flank['x0'] <= x < flank['x1']+1.1:
+        along=min(1,(x-flank['x0'])/(flank['x1']-flank['x0']))
+        distance=math.hypot(max(flank['z0']-z,0,z-flank['z1']),max(0,x-flank['x1']))
         grade=flank['top']+(flank['bottom']-flank['top'])*along-.04
-        h+=min(0,grade-h)*(1-smoothstep(distance/1.1))
+        soil=spec.get('eastTerraceRetainedSoil')
+        clearance=smoothstep((soil['z0']-.04-z)/(soil['z0']-.04-flank['z1'])) if soil and z>flank['z1'] else 1
+        h+=min(0,grade-h)*(1-smoothstep(distance/1.1))*clearance
     for landing in (spec.get('diningLanding'),spec.get('atriumLanding')):
         if not landing:
             continue
         distance = rect_distance(landing,x,z)
         if distance < .25:
             h += (landing['level']-h)*(1-smoothstep(distance/.25))
+    paving = spec.get('diningPaving')
+    if paving:
+        inside = min(x-paving['x0'],paving['x1']-x,z-paving['z0'],paving['z1']-z)
+        if inside>0:
+            h += (paving['level']-h)*smoothstep(inside/.06)
     for bank in spec.get('atriumBanks', []):
         along = max(bank['z0']-z, 0, z-bank['z1'])
         across = max(bank['x0']-.65-x,0,x-bank['x0'])
         width = 1.4 if x < bank['x0'] else bank['x1']-bank['x0']
         if along < .60 and across < width:
-            weight = (1-smoothstep(along/.60))*(1-smoothstep(across/width))
+            court = spec.get('productiveCourt')
+            court_weight = smoothstep(rect_distance(court,x,z)/.3) if court else 1
+            weight = court_weight*(1-smoothstep(along/.60))*(1-smoothstep(across/width))
             h += max(0,bank['level']-h)*weight
     for p in spec.get('stepCuts',[]):
         h=min(h,p['level']+p['bankSlope']*rect_distance(p,x,z))
-    if skip_bank:
-        return h
     fence_weight,fence_level,fence_distance=0,0,1
     west_fence_banks=[]
     for segment in spec.get('fixedFences',{}).get('segments',[]):

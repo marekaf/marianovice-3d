@@ -42,7 +42,7 @@ if(process.env.RENDER_BROWSER==='1'){
       const response=await route.fetch();
       let html=await response.text();
       html=html.replace('const controls = new OrbitControls','window.renderFrames=0;const countRender=renderer.render.bind(renderer);renderer.render=(...args)=>{window.renderFrames++;return countRender(...args);}; const controls = new OrbitControls');
-      html=html.replace('ViewerLoading.finish();','window.renderReview={THREE,renderer,camera,controls,scene,treesGroup,fenceGroup,terrainPreview,privacyPreview,waterNormal,fpState,get tourActive(){return tourActive;},get time(){return animationTime;}}; ViewerLoading.finish();');
+      html=html.replace('ViewerLoading.finish();','window.renderReview={THREE,renderer,camera,controls,scene,treesGroup,fenceGroup,terrainPreview,privacyPreview,fpState,get tourActive(){return tourActive;},get time(){return animationTime;}}; ViewerLoading.finish();');
       await route.fulfill({response,body:html});
     });
     await page.goto(process.env.GARDEN_URL||'http://127.0.0.1:8765/index.html',{waitUntil:'domcontentloaded'});
