@@ -50,7 +50,17 @@ jobs:
       # checks/verify-tour-browser.mjs draws its test panorama with ffmpeg.
       - name: Install ffmpeg
         if: matrix.shard == 'fast'
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+        # Some ubuntu-26.04 runners boot with an empty ubuntu.sources, so
+        # apt sees no Ubuntu archive (actions/runner-images#15501).
+        run: |
+          src=/etc/apt/sources.list.d/ubuntu.sources
+          if [ ! -s "$src" ]; then
+            . /etc/os-release
+            printf 'Types: deb\nURIs: http://archive.ubuntu.com/ubuntu/\nSuites: %s %s-updates %s-backports\nComponents: main restricted universe multiverse\nSigned-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg\n\nTypes: deb\nURIs: http://security.ubuntu.com/ubuntu/\nSuites: %s-security\nComponents: main restricted universe multiverse\nSigned-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg\n' \
+              "$VERSION_CODENAME" "$VERSION_CODENAME" "$VERSION_CODENAME" "$VERSION_CODENAME" | sudo tee "$src" >/dev/null
+          fi
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
       - name: Run browser checks
         run: yarn verify:browser --shard ${{ matrix.shard }}
         env:
