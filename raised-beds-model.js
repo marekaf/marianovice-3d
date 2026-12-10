@@ -4,9 +4,9 @@ const RaisedBedsModel = (() => {
     const pad=rectOf('raisedBedsPad'),grading=garden.elements.find(e=>e.id==='raisedBedsPad').meta.grading;
     const floorHeight=options.surfaceHeight?.(pad.x+pad.w/2,pad.y+pad.d/2)??grading.level+.06,soilHeight=0.53,height=0.6;
     const materials={
-      gravel:{color:'#b9b0a0',roughness:0.98},
-      gravelLight:{color:'#c9c0ae',roughness:0.98},
-      gravelDark:{color:'#998f7e',roughness:0.98},
+      gravel:{color:'#b29b78',roughness:1},
+      gravelLight:{color:'#c0ac8d',roughness:1},
+      gravelDark:{color:'#a48d6d',roughness:1},
       liner:{color:'#343a33',roughness:0.92},
       soil:{color:'#4a3a2a',roughness:0.99},
       soilClod:{color:'#594330',roughness:0.99},
@@ -38,7 +38,7 @@ const RaisedBedsModel = (() => {
     };
     const random=seed=>{const value=Math.sin(seed*127.1+311.7)*43758.5453;return value-Math.floor(value);};
     const pebble=(name,x,y,surface,radius,seed,material)=>{
-      const top=surface+0.005+random(seed+1)*0.006;
+      const top=surface+0.001+random(seed+1)*0.001;
       const vertices=[[x+radius*0.12,y-radius*0.09,top],[x,y,surface-0.004]],faces=[];
       for(let i=0;i<6;i++) {
         const angle=i*Math.PI/3+random(seed+2)*Math.PI;
@@ -103,7 +103,7 @@ const RaisedBedsModel = (() => {
       parts.push({name:'raised_beds_gravel',type:'mesh',vertices,faces,material:'gravel',category:'ground'});
     } else box('raised_beds_gravel',pad.x,pad.y,-0.06,pad.w,pad.d,0.06,'gravel','structure',0.002);
     for(let candidate=0,placed=0;candidate<2000&&placed<160;candidate++) {
-      const seed=candidate*19,radius=0.012+random(seed+3)*0.016;
+      const seed=candidate*19,radius=0.003+random(seed+3)*0.003;
       const x=pad.x+radius+random(seed)*(pad.w-2*radius),y=pad.y+radius+random(seed+1)*(pad.d-2*radius);
       if(bedRects.some(r=>x>r.x-radius&&x<r.x+r.w+radius&&y>r.y-radius&&y<r.y+r.d+radius)) continue;
       pebble(`gravel_piece_${placed++}`,x,y,options.surfaceHeight?options.surfaceHeight(x,y)-floorHeight:0,radius,seed,['gravel','gravelLight','gravelDark'][candidate%3]);

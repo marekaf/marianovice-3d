@@ -1,5 +1,28 @@
 const PergolaModel = (() => {
-  const screens = typeof module !== 'undefined' ? require('./privacy-screen-model.js').PrivacyScreenModel : PrivacyScreenModel;
+  function awningParts(mount, extension) {
+    const {x, wall, width, reach, height} = mount;
+    const run = .08 + extension * (reach - .08);
+    const drop = run * .14;
+    const back = wall - .16, front = back - run;
+    const beam = (name, start, end, width, depth, material) =>
+      ({name, type:'beam', start, end, width, depth, material, category:'awning'});
+    const center = x + width / 2;
+    const parts = [
+      beam('awning_canvas', [center,back,height], [center,front,height-drop], width-.08, .014, 'canvas'),
+      beam('awning_leading_rail', [x,front,height-drop-.035], [x+width,front,height-drop-.035], .085,.085,'steel')
+    ];
+    const armLength = reach * .52;
+    const fold = Math.sqrt(armLength**2 - (run**2 + drop**2)/4);
+    for (const direction of [1,-1]) {
+      const px = center - direction * (width/2-.38);
+      const hinge = [px,back,height-.105];
+      const elbow = [px+direction*fold,back-run/2,height-drop/2-.105];
+      const tip = [px,front,height-drop-.105];
+      parts.push(beam('upper_arm_'+direction,hinge,elbow,.07,.07,'steel'),
+        beam('forearm_'+direction,elbow,tip,.06,.06,'steel'));
+    }
+    return parts;
+  }
   function build(garden) {
     const element = garden.elements.find(e => e.id === 'pergola');
     const footprint = element.parts.find(p => p.kind === 'rect');
@@ -32,10 +55,6 @@ const PergolaModel = (() => {
     const beam = (name, start, end, width, depth, material, category = 'structure') => {
       parts.push({ name, type: 'beam', start, end, width, depth, material, category, bevel: 0.004 });
     };
-    const cylinder = (name, position, radius, height, material, axis = 'z', category = 'structure') => {
-      parts.push({ name, type: 'cylinder', position, radiusTop: radius, radiusBottom: radius,
-        height, axis, material, category, segments: 24 });
-    };
     const lathe = (name, position, profile, material) => {
       parts.push({ name, type: 'lathe', position, profile, material, category: 'furniture', segments: 40 });
     };
@@ -53,43 +72,12 @@ const PergolaModel = (() => {
           right - left - 0.006, depth - 0.006, 0.04, 'paving_' + ((col * 7 + row * 3) % 4), 'structure', 0.003);
       }
     }
-    const postInset = 0.16, postWidth = 0.16, beamBottom = 2.30, beamTop = 2.56;
-    const corners = [[x+postInset,y+postInset], [x+w-postInset,y+postInset],
-      [x+postInset,y+d-postInset], [x+w-postInset,y+d-postInset]];
-    for (const [i, [px, py]] of corners.entries()) {
-      box(`post_footing_${i}`, px - 0.17, py - 0.17, -0.55, 0.34, 0.34, 0.49, 'foundation', 'structure', 0.01);
-      box(`post_plate_${i}`, px - 0.12, py - 0.12, -0.06, 0.24, 0.24, 0.025, 'steel');
-      for (const [j, dx] of [-0.086, 0.074].entries()) {
-        box(`post_shoe_${i}_${j}`, px + dx, py - 0.08, -0.045, 0.012, 0.16, 0.23, 'steel', 'structure', 0.002);
-      }
-      box(`post_${i}`, px - postWidth / 2, py - postWidth / 2, -0.035,
-        postWidth, postWidth, beamBottom + 0.035, 'frame_z');
-      for (const z of [0.07, 0.14]) cylinder(`post_bolt_${i}_${z}`, [px, py, z], 0.012, 0.186, 'hardware', 'x');
-      for (const [j, [dx, dy]] of [[-0.088,-0.088], [0.088,-0.088], [-0.088,0.088], [0.088,0.088]].entries()) {
-        cylinder(`anchor_${i}_${j}`, [px + dx, py + dy, -0.028], 0.012, 0.03, 'hardware');
-      }
-      const inwardX = i % 2 === 0 ? 1 : -1, inwardY = i < 2 ? 1 : -1;
-      beam(`brace_x_${i}`, [px, py, 1.72], [px + inwardX * 0.64, py, 2.35], 0.085, 0.11, 'frame_z');
-      beam(`brace_y_${i}`, [px, py, 1.72], [px, py + inwardY * 0.64, 2.35], 0.085, 0.11, 'frame_z');
-      cylinder(`brace_pin_${i}`, [px, py, 1.79], 0.013, 0.18, 'hardware', 'x');
-    }
-    for (const [i, py] of [y + postInset, y + d - postInset].entries()) {
-      box(`beam_x_${i}`, x + 0.02, py - 0.09, beamBottom, w - 0.04, 0.18, beamTop - beamBottom, 'frame_x');
-    }
-    for (const [i, px] of [x + postInset, x + w - postInset].entries()) {
-      box(`beam_y_${i}`, px - 0.08, y + postInset + 0.09, beamBottom,
-        0.16, d - 2 * postInset - 0.18, beamTop - beamBottom, 'frame_y');
-    }
-    const rafterCount = 9;
-    for (let i = 0; i < rafterCount; i++) {
-      box(`rafter_${i}`, x + 0.1 + i * (w - 0.28) / (rafterCount - 1), y - 0.08, beamTop,
-        0.08, d + 0.16, 0.16, 'frame_y', 'roof');
-    }
-    const slatCount = 11;
-    for (let i = 0; i < slatCount; i++) {
-      box(`roof_slat_${i}`, x - 0.08, y - 0.055 + i * (d + 0.05) / (slatCount - 1), beamTop + 0.16,
-        w + 0.16, 0.065, 0.045, 'frame_x', 'roof');
-    }
+    const wall = garden.elements.find(e => e.id === 'garage').parts.find(p => p.kind === 'rect').y;
+    const mount = {x:paving.x, wall, width:paving.w, reach:wall-paving.y-.16, height:2.68};
+    materials.canvas = {color:'#e4d7bd', roughness:.96};
+    box('awning_cassette', mount.x-.04,wall-.22,mount.height-.15,mount.width+.08,.22,.23,'steel','roof',.045);
+    box('awning_wall_switch', mount.x,wall-.035,1.12,.085,.035,.12,'hardware','switch');
+    parts.push(...awningParts(mount,1));
 
     const tableTop = .75, tableCenter = [table.x + table.w / 2, table.y + table.d / 2];
     materials.table_ceramic = { color: '#d9d3c7', roughness: .56 };
@@ -174,31 +162,14 @@ const PergolaModel = (() => {
     lathe('serving_bowl', [table.x + table.w / 2, table.y + table.d / 2, tableTop],
       [[0,0], [0.09,0], [0.17,0.08], [0.164,0.088], [0.083,0.013], [0,0.013]], 'ceramic');
 
-    const fixtureX = table.x + table.w / 2, fixtureY = table.y + table.d / 2;
-    box('pendant_anchor', fixtureX - 0.6, fixtureY - 0.05, 2.69, 1.2, 0.1, 0.04, 'steel', 'roof');
-    for (const [i, px] of [fixtureX - 0.45, fixtureX + 0.45].entries()) {
-      cylinder(`pendant_cord_${i}`, [px, fixtureY, 2.34], 0.004, 0.7, 'steel', 'z', 'roof');
-    }
-    box('pendant_body', fixtureX - 0.62, fixtureY - 0.09, 1.95, 1.24, 0.18, 0.06, 'steel', 'roof', 0.012);
-    box('pendant_diffuser', fixtureX - 0.59, fixtureY - 0.065, 1.938, 1.18, 0.13, 0.012, 'lamp', 'roof');
-    for (let i = 0; i < 3; i++) lights.push({ name: `pergola_pendant_${i}`, category: 'roof',
-      position: [fixtureX - 0.4 + i * 0.4, fixtureY, 1.91], color: '#ffd4a0', power: 9 });
-    for (const [i, py] of [y + postInset + 0.08, y + d - postInset - 0.1].entries()) {
-      box(`beam_light_${i}`, x + 0.9, py, beamBottom - 0.015, w - 1.8, 0.02, 0.015, 'lamp');
-      lights.push({ name: `pergola_beam_light_${i}`, position: [x + w / 2, py, 2.24], color: '#ffd4a0', power: 8 });
-    }
     const plantingClearances = [
       { x: paving.x - 0.08, y: paving.y - 0.08, w: paving.w + 0.16, d: paving.d + 0.16 },
-      { x: x + 1.72, y: y + d - 0.2, w: 1.2, d: 1.35 },
+      { x: x + 1.72, y: y - 1.15, w: 1.2, d: 1.35 },
       { x: x + w - 0.2, y: y + 2.7, w: 1.1, d: 1.1 },
     ];
-    const panel = screens.build({ name: 'pergola_privacy_north', start: [x + postInset, y + postInset],
-      end: [x + w - postInset, y + postInset], side: 'north', category: 'structure' });
-    parts.push(...panel.parts);
-    Object.assign(materials, panel.materials);
-    return { name: 'Pergola dining', materials, parts, lights, floorHeight, groundPatch, plantingClearances, diningSeats,
-      diningTable: { center: tableCenter, width: table.w, depth: table.d, height: tableTop, feet: tableFeet }, privacyScreens: [panel.screen] };
+    return { name: 'Garage dining awning', mount, materials, parts, lights, floorHeight, groundPatch, plantingClearances, diningSeats,
+      diningTable: { center: tableCenter, width: table.w, depth: table.d, height: tableTop, feet: tableFeet }, privacyScreens: [] };
   }
-  return { build };
+  return { build, awningParts };
 })();
 if (typeof module !== 'undefined') module.exports = { PergolaModel };

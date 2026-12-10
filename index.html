@@ -87,8 +87,8 @@ body.viewer-loading > :not(#viewerLoading):not(script):not(style):not(link) { vi
   <button onclick="setPreset('garage')">Garage interior</button>
   <button onclick="setPreset('sauna')">Sauna and spa</button>
   <button onclick="setPreset('tubSeat')">From the hot tub</button>
-  <button onclick="setPreset('pergola')">Pergola dining</button>
-  <button onclick="setPreset('pergolaSeat')">From a pergola seat</button>
+  <button onclick="setPreset('pergola')">Garage awning</button>
+  <button onclick="setPreset('pergolaSeat')">From a dining seat</button>
   <button onclick="setPreset('westPath')">House to sauna path</button>
   <button onclick="setPreset('eastLounge')">East terrace lounge</button>
   <button onclick="setPreset('atriumLounge')">Atrium lounge</button>
@@ -109,6 +109,7 @@ body.viewer-loading > :not(#viewerLoading):not(script):not(style):not(link) { vi
   <label><input type="checkbox" id="togglePlot" checked> Fence</label>
   <label><input type="checkbox" id="toggleTrees" checked> Planting</label>
   <label><input type="checkbox" id="toggleRoof" checked> Roof</label>
+  <button type="button" id="awningButton">Retract garage awning</button>
   <label><input type="checkbox" id="toggleGate"> Garage gate open</label>
   <label><input type="checkbox" id="toggleEntranceGate" checked onchange="toggleEntranceGate(this.checked)"> Entrance gate open</label>
   <label><input type="checkbox" id="toggleVehicles" checked> Vehicles parked</label>
@@ -137,7 +138,7 @@ body.viewer-loading > :not(#viewerLoading):not(script):not(style):not(link) { vi
   <div><span class="swatch" style="background:#d4b896"></span>house · <span class="swatch" style="background:#888"></span>garage</div>
   <div><span class="swatch" style="background:#8b6f47"></span>sauna · <span class="swatch" style="background:#5dade2"></span>hot tub</div>
   <div><span class="swatch" style="background:#c4a68e"></span>decks · <span class="swatch" style="background:#cdc1ad"></span>paving, shelter</div>
-  <div><span class="swatch" style="background:#c8a878"></span>pergola · <span class="swatch" style="background:#bdbdbd"></span>driveway</div>
+  <div><span class="swatch" style="background:#c8a878"></span>dining terrace · <span class="swatch" style="background:#bdbdbd"></span>driveway</div>
   <div><span class="swatch" style="background:#7a5a3a"></span>raised beds · <span class="swatch" style="background:#5a8a5a"></span>trees</div>
   <div><span class="swatch" style="background:#3a7ab8"></span>rain tank · <span class="swatch" style="background:#bfe6ee"></span>greenhouse</div>
   <div><span class="swatch" style="background:#5a5e64"></span>storage boxes · <span class="swatch" style="background:#6a4a2a"></span>compost</div>
@@ -155,8 +156,8 @@ body.viewer-loading > :not(#viewerLoading):not(script):not(style):not(link) { vi
 <link rel="modulepreload" href="./node_modules/three/build/three.core.js">
 
 <script src="terrain.js?v=f11b9d65254d"></script>
-<script src="layout.js?v=eb3c3f69cc3c"></script>
-<script src="garden-route-model.js?v=fd0cd5743a5a"></script>
+<script src="layout.js?v=5a19086f7e8b"></script>
+<script src="garden-route-model.js?v=d331c2b46a9a"></script>
 <script src="house-wall-layers.js?v=6f5a07b8c6d3"></script>
 <script src="interiors3d.js?v=68757001ef24"></script>
 <script src="vehicle-model.js?v=839682f7868b"></script>
@@ -164,7 +165,7 @@ body.viewer-loading > :not(#viewerLoading):not(script):not(style):not(link) { vi
 <script src="portal-drain-model.js?v=ee065151398f"></script>
 <script src="atrium-stones-model.js?v=ac43b6767fdf"></script>
 <script src="terrace-deck-model.js?v=a054542da1dc"></script>
-<script src="house-plinth.js?v=040c4551c729"></script>
+<script src="house-plinth.js?v=852774612178"></script>
 <script src="planting-preview.js?v=4862f138ae1d"></script>
 <script src="tree-model.js?v=f6d3de2d16df"></script>
 <script src="planting-profiles.js?v=8cb64402df59"></script>
@@ -173,28 +174,30 @@ body.viewer-loading > :not(#viewerLoading):not(script):not(style):not(link) { vi
 <script src="planting-guide.js?v=64e2e8dcd4e7"></script>
 <script src="perennial-model.js?v=bf97f31b37d7"></script>
 <script src="seasonal-planting.js?v=73a125d14e5a"></script>
-<script src="privacy-preview.js?v=d5cd32f56d7f"></script>
+<script src="privacy-preview.js?v=1859f1e0f895"></script>
 <script src="privacy-screen-model.js?v=b6dc9fe47a0b"></script>
-<script src="sauna-model.js?v=32109848d9b9"></script>
-<script src="pergola-model.js?v=bad8cd6d266a"></script>
+<script src="sauna-model.js?v=f108c315332d"></script>
+<script src="pergola-model.js?v=99a03c5295c0"></script>
+<script src="woodshed-model.js?v=a41b7bc998c1"></script>
+<script src="oak-steps-model.js?v=549dfa2aaf25"></script>
 <script src="garage-model.js?v=8116afc969bc"></script>
 <script src="house-roof.js?v=4ddba03ad9f4"></script>
 <script src="furniture-model.js?v=3ba594f8670d"></script>
 <script src="greenhouse-model.js?v=a365b6d0fc21"></script>
-<script src="raised-beds-model.js?v=17f54a471ed2"></script>
-<script src="firepit-model.js?v=0c2fe11b26a7"></script>
+<script src="raised-beds-model.js?v=bf48935a961f"></script>
+<script src="firepit-model.js?v=10d6c5166028"></script>
 <script src="hidden-bench-model.js?v=cd83b90f23d3"></script>
 <script src="gate-runback-model.js?v=f656d5875039"></script>
 <script src="gate-model.js?v=115c2a4c199f"></script>
 <script src="fence-model.js?v=650724c57661"></script>
-<script src="boundary-fence-model.js?v=0112fa12d8b8"></script>
+<script src="boundary-fence-model.js?v=a7e3b19c940d"></script>
 <script src="utility-pillar-model.js?v=481ff513d6b8"></script>
-<script src="site-terrain.js?v=2c1c7b130364"></script>
+<script src="site-terrain.js?v=b23cf6831460"></script>
 <script src="survey-surface.js?v=ebd5edb4377f"></script>
-<script src="grading-site.js?v=c4a24ab503da"></script>
+<script src="grading-site.js?v=655ca5c14dc8"></script>
 <script src="terrain-preview.js?v=91c05cb2d744"></script>
 <script src="grading-zones.js?v=5c8a87f92e3d"></script>
-<script src="grading-overlay.js?v=5aab9be18ed5"></script>
+<script src="grading-overlay.js?v=19ee8ce60309"></script>
 <script type="module">
 import * as THREE from 'three';
 import { createDrivewayPavingMaterial, applyDrivewayPavingMaterial } from './driveway-paving-material.js?v=5c55d29b4b74';
@@ -202,11 +205,11 @@ import { buildEntranceLuneta, entranceLunetaPavingDatum } from './entrance-lunet
 import { buildCarportPosts } from "./carport-posts-model.js?v=f80a7ba66edc";
 import { createMeshHeightQuery } from './mesh-height-query.js?v=468358863820';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { buildModel } from './model3d.js?v=fcc58a756a0b';
+import { buildModel } from './model3d.js?v=cbcde92e985e';
 import { createMarmolitMaterial, marmolitUVs } from './marmolit-material.js?v=3854011ec235';
-import { GroundSurfaceModel } from './ground-surface-model.js?v=cc6809cc5386';
-import {levelCircularGroundAsync,gradingGroundBoundaries,refinePlateauGroundAsync,gradingGroundRefinement} from "./circular-pad-ground.js?v=68a7515ba6ed";
-import { createTerrainSampler, TERRAIN_WORKER_SCRIPTS } from './terrain-sampler.js?v=9800311fdc06';
+import { GroundSurfaceModel } from './ground-surface-model.js?v=8f7ee5074eed';
+import {levelCircularGroundAsync,gradingGroundBoundaries,refinePlateauGroundAsync,gradingGroundRefinement} from "./circular-pad-ground.js?v=1558f7329f71";
+import { createTerrainSampler, TERRAIN_WORKER_SCRIPTS } from './terrain-sampler.js?v=8b4488f257e3';
 import { cutGroundUnderRoutes, routeEdgeGeometry } from './route-ground-clipping.js?v=a15eb452d53a';
 import { ShrubModel } from './shrub-model.js?v=7a7b55c6e562';
 import { createViewerPostprocessing } from './viewer-postprocessing.js?v=a42dc78d7d83';
@@ -270,18 +273,20 @@ const greenhouseModel = GreenhouseModel.build(GARDEN, existingGround,{floorHeigh
 const raisedBedsModel = RaisedBedsModel.build(GARDEN,{surfaceHeight:siteTerrain.routeHeight,groundHeight:siteTerrain.height,court:siteTerrain.spec.productiveCourt});
 const firepitModel = FirepitModel.build(GARDEN, siteTerrain.height);
 const hiddenBenchModel = HiddenBenchModel.build(GARDEN, siteTerrain.height);
+const oakStepsModel = OakStepsModel.build(GARDEN, TERRAIN.houseFFLInternal);
+const diningStepsModel = OakStepsModel.build(GARDEN, TERRAIN.houseFFLInternal, 'diningSteps');
 const outdoorLoungeModel = ExteriorFurnitureModel.build(GARDEN, siteTerrain.spec.deckTop);
 const facadeGravelClearances = [{ x: 10.48, y: 6.73, w: 10.8, d: .45 }, { x: 10.48, y: 26.43, w: 10.8, d: 1.02 }];
-const plantingClearances = [...SaunaModel.plantingClearances(GARDEN), ...pergolaModel.plantingClearances,
+const plantingClearances = [...GARDEN.elements.filter(e=>['dryWood','freshWood'].includes(e.id)).map(e=>{
+  const r=e.parts[0];return {x:r.x-.12,y:r.y-.12,w:r.w+.24,d:r.d+(e.id==='freshWood'?.85:.24)};
+}),...SaunaModel.plantingClearances(GARDEN), ...pergolaModel.plantingClearances,
   ...greenhouseModel.plantingClearances, ...raisedBedsModel.plantingClearances, ...firepitModel.plantingClearances,
-  ...hiddenBenchModel.plantingClearances, ...outdoorLoungeModel.circulation, ...facadeGravelClearances,
+  ...hiddenBenchModel.plantingClearances, ...oakStepsModel.plantingClearances, ...diningStepsModel.plantingClearances, ...outdoorLoungeModel.circulation, ...facadeGravelClearances,
   ...GARDEN.elements.filter(e => e.meta?.circulation).flatMap(e => e.parts.filter(p => p.kind === 'rect')),
   ...outdoorLoungeModel.footprints.map(r => ({ x:r.x-.08,y:r.y-.08,w:r.w+.16,d:r.d+.16 }))];
 function overlapsStructureAccess(x, y, radius, utilityCover=false) {
   if (GardenRouteModel.distance(GARDEN.gardenRoutes ?? [],x,y)<=radius) return true;
   if (!utilityCover && (GARDEN.gardenReserves ?? []).some(r=>Math.hypot(Math.max(r.x-x,0,x-r.x-r.w),Math.max(r.y-y,0,y-r.y-r.d))<=radius)) return true;
-  const pond=EL.pond.parts.find(p=>p.kind==='ellipse');
-  if (((x-pond.cx)/(pond.rx+radius+.25))**2+((y-pond.cy)/(pond.ry+radius+.25))**2<1) return true;
   return plantingClearances.some(r => {
     const dx = Math.max(r.x - x, 0, x - r.x - r.w);
     const dy = Math.max(r.y - y, 0, y - r.y - r.d);
@@ -508,7 +513,6 @@ scene.add(axes);
 // ───────────────────────── TERRAIN (slope SW→NE, ~3 m fall) ─────────────────────────
 // Finished floors use the house datum independently of surveyed ground and proposed grading.
 const terrainHeight = siteTerrain.height;
-const PBOWL = siteTerrain.spec.pond;
 
 // ───────────────────────── HELPERS ─────────────────────────
 function makePolyShape(verts2d) {
@@ -797,7 +801,7 @@ function speckleTexture(base, hue, sat, light, count = 5000) {
   return tex;
 }
 // ShapeGeometry UVs are in meters — repeat = 1/meters-per-tile
-const grassTex = speckleTexture('#79a765', [85, 125], [30, 55], [30, 55]);
+const grassTex = speckleTexture('#b3aa98', [28, 45], [4, 16], [38, 82], 14000);
 grassTex.repeat.set(1 / 5.5, 1 / 5.5);
 const asphaltTex = speckleTexture('#b0b0aa', [40, 220], [0, 8], [55, 80], 4000);
 asphaltTex.repeat.set(1 / 3, 1 / 3);
@@ -865,7 +869,7 @@ const groundGeom = await (async () => {
       return edges;
     });
     return [...new Set([...Array.from({ length: count + 1 }, (_, i) => start + (end - start) * i / count),
-      ...contactPoints.map(point => point[axis]), ...boundaries]
+      ...plotVerts.map(point => point[axis]), ...contactPoints.map(point => point[axis]), ...boundaries]
       .filter(value => value >= start && value <= end).map(value => Number(value.toFixed(8))))].sort((a, b) => a - b);
   };
   const xSamples = samples(x0, x1, 0), zSamples = samples(z0, z1, 1);
@@ -877,17 +881,18 @@ const groundGeom = await (async () => {
   }
   const index = [];
   const used = new Uint8Array(gx.length);
+  const inside = Uint8Array.from(gx, (x, i) => pointInPlot(x, gz[i]));
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
     const a = j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d = c + 1;
     for (const tri of [[a, d, b], [a, c, d]]) {
-      if (!pointInPlot((gx[tri[0]] + gx[tri[1]] + gx[tri[2]]) / 3, (gz[tri[0]] + gz[tri[1]] + gz[tri[2]]) / 3)) continue;
+      if (!tri.some(k => inside[k])) continue;
       index.push(tri[0], tri[1], tri[2]);
       used[tri[0]] = used[tri[1]] = used[tri[2]] = 1;
     }
   }
   // Boundary triangles keep the exact pentagon silhouette — outside verts snap onto the outline
   for (let k = 0; k < gx.length; k++) {
-    if (used[k] && !pointInPlot(gx[k], gz[k])) [gx[k], gz[k]] = nearestOnPlotEdge(gx[k], gz[k]);
+    if (used[k] && !inside[k]) [gx[k], gz[k]] = nearestOnPlotEdge(gx[k], gz[k]);
   }
   const pos = new Float32Array(gx.length * 3), uv = new Float32Array(gx.length * 2), heights = await terrainSampler.sample(gx, gz);
   for (let k = 0; k < gx.length; k++) {
@@ -1042,12 +1047,14 @@ furnitureGroup.add(gar.furniture);
 roofGroup.add(gar.ceiling);
 const garageGateClosed = gar.gateClosed, garageGateOpen = gar.gateOpen;
 // Interior floors override terrain in first-person mode (indoors = flat slab, not graded terrain)
+const saunaModel = SaunaModel.build(GARDEN, siteTerrain.spec.saunaFinish, siteTerrain.height);
 const entranceWalkSurfaces=[];
 const walkSurfaces = [
+  ...[oakStepsModel,diningStepsModel].flatMap(model=>model.parts.filter(p=>p.name.includes('_step_')).map(p=>({x0:p.position[0]-p.size[0]/2,x1:p.position[0]+p.size[0]/2,z0:p.position[1]-p.size[1]/2,z1:p.position[1]+p.size[1]/2,y:model.floorHeight+p.position[2]+p.size[2]/2}))),
   { x0: GA.x, z0: GA.y, x1: GA.x + GA.w, z1: GA.y + GA.d, y: garageFloorY },
   ...['eastTerrace','westDeck'].flatMap(id=>EL[id].parts.filter(p=>p.kind==='rect').map(p=>({x0:p.x,z0:p.y,x1:p.x+p.w,z1:p.y+p.d,y:siteTerrain.spec.deckTop}))),
   ...['sauna','saunaShelter'].flatMap(id=>EL[id].parts.filter(p=>p.kind==='rect').map(p=>({x0:p.x,z0:p.y,x1:p.x+p.w,z1:p.y+p.d,y:siteTerrain.spec.saunaFinish}))),
-  ...EL.saunaPath.parts.filter(p=>p.kind==='rect').map(p=>({x0:p.x,z0:p.y,x1:p.x+p.w,z1:p.y+p.d,height:siteTerrain.routeHeight})),
+  ...saunaModel.walkSurfaces,
   ...EL.pergola.parts.filter(p=>p.role==='paving').map(p=>({x0:p.x,z0:p.y,x1:p.x+p.w,z1:p.y+p.d,y:pergolaModel.floorHeight})),
   ...EL.greenhouse.parts.filter(p=>p.kind==='rect').map(p=>({x0:p.x,z0:p.y,x1:p.x+p.w,z1:p.y+p.d,y:greenhouseModel.floorHeight})),
 ];
@@ -1063,8 +1070,8 @@ function walkingHeight(x,z){
   const stepHeight=stepSupportHeight(entranceWalkSurfaces,x,z);
   if(Number.isFinite(stepHeight))return stepHeight;
   if(GardenRouteModel.distance(GARDEN.gardenRoutes,x,z)<=0)return siteTerrain.routeHeight(x,z);
-  const surface=walkSurfaces.find(s=>x>=s.x0&&x<=s.x1&&z>=s.z0&&z<=s.z1);
-  if(surface)return surface.height?surface.height(x,z):surface.y;
+  const surface=walkSurfaces.find(s=>x>=s.x0&&x<=s.x1&&z>=s.z0&&z<=s.z1&&(!s.points||insidePolygon(s.points,x,z)));
+  if(surface)return surface.height?surface.height(x,z):surface.y+(surface.fallX??0)*(x-surface.x0)+(surface.fallZ??0)*(z-surface.z0);
   if(insidePolygon(houseVerts,x,z))return houseBaseY;
   return insidePolygon(EL.driveway.parts.find(p=>p.kind==='polygon').points,x,z)?SiteTerrain.drivewayFinish(siteTerrain.spec,x,z):terrainHeight(x,z);
 }
@@ -1141,7 +1148,6 @@ scene.add(buildModel(THREE,buildCarportPosts(GARDEN,x=>carportWestY+(x-CP.x)*car
 // ───────────────────────── SAUNA + HOT TUB + SHELTER ─────────────────────────
 const SA = rectOf('sauna');
 const SH = rectOf('saunaShelter');
-const saunaModel = SaunaModel.build(GARDEN, siteTerrain.spec.saunaFinish);
 const saunaFloorY = saunaModel.floorHeight;
 const saunaGroup = buildModel(THREE, saunaModel);
 scene.add(saunaGroup);
@@ -1150,7 +1156,52 @@ lampLights.push(...saunaGroup.userData.lights);
 // ───────────────────────── PERGOLA ─────────────────────────
 await ViewerLoading.stage('Adding garden rooms and furniture…');
 const PG = rectOf('pergola');
-const pergolaGroup = buildModel(THREE, pergolaModel);
+const pergolaGroup = buildModel(THREE, {...pergolaModel, parts:pergolaModel.parts.filter(p=>p.category!=='awning')});
+const awningRoof = pergolaGroup.userData.categories.roof;
+const awningMeshes = PergolaModel.awningParts(pergolaModel.mount,1).map(part=>{
+  const spec = pergolaModel.materials[part.material];
+  const geometry = new THREE.BoxGeometry(1,1,1);
+  const mesh = new THREE.Mesh(geometry,new THREE.MeshStandardMaterial(spec));
+  mesh.name=part.name;
+  mesh.castShadow=mesh.receiveShadow=true;
+  awningRoof.add(mesh);
+  return mesh;
+});
+let awningExtension=1, awningTarget=1, awningFrame=0;
+function positionAwning(extension) {
+  awningExtension=extension;
+  PergolaModel.awningParts(pergolaModel.mount,extension).forEach((part,i)=>{
+    const start=new THREE.Vector3(part.start[0],part.start[2],part.start[1]);
+    const end=new THREE.Vector3(part.end[0],part.end[2],part.end[1]);
+    const direction=end.clone().sub(start), mesh=awningMeshes[i];
+    mesh.position.copy(start).lerp(end,.5);
+    mesh.scale.set(part.width,direction.length(),part.depth);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction.normalize());
+  });
+}
+positionAwning(1);
+renderer.domElement.addEventListener('click',event=>{
+  if(fpState.active)return;
+  const bounds=renderer.domElement.getBoundingClientRect();
+  const ray=new THREE.Raycaster();
+  ray.setFromCamera(new THREE.Vector2((event.clientX-bounds.left)/bounds.width*2-1,1-(event.clientY-bounds.top)/bounds.height*2),camera);
+  const hits=ray.intersectObjects(pergolaGroup.userData.categories.switch.children);
+  if(hits.length && !ray.intersectObjects([gar.walls.N,gar.walls.S,gar.walls.E,gar.walls.W],true).some(hit=>hit.distance<hits[0].distance))awningButton.click();
+});
+const awningButton=document.getElementById('awningButton');
+awningButton.addEventListener('click',()=>{
+  cancelAnimationFrame(awningFrame);
+  awningTarget=1-awningTarget;
+  awningButton.textContent=awningTarget?'Retract garage awning':'Extend garage awning';
+  const from=awningExtension, start=performance.now();
+  function move(now) {
+    const t=Math.min(1,(now-start)/(1600*Math.abs(awningTarget-from)||1));
+    positionAwning(from+(awningTarget-from)*t);
+    invalidateShadows();
+    if(t<1)awningFrame=requestAnimationFrame(move);
+  }
+  awningFrame=requestAnimationFrame(move);
+});
 scene.add(pergolaGroup);
 lampLights.push(...pergolaGroup.userData.lights);
 const privacyPreview = PrivacyPreview.create({ THREE, scene, terrainHeight, saunaModel, pergolaModel, saunaGroup, pergolaGroup });
@@ -1172,99 +1223,7 @@ scene.add(terraceDecks);
 
 // Level stone paving shares the house threshold datum.
 const [wtSidewalk] = EL.westTerrace.parts.filter(p => p.kind === 'rect');
-const gardenStoneTex = speckleTexture('#c1baaa', [32, 48], [8, 18], [42, 72], 18000);
-const gardenStoneMaterials = [0xffffff, 0xf5f2e9, 0xece8dc, 0xf7f5ef].map(color =>
-  new THREE.MeshStandardMaterial({ color, map: gardenStoneTex, bumpMap: gardenStoneTex, bumpScale: 0.003, roughness: 0.96 }));
-const gardenJointMaterial = new THREE.MeshStandardMaterial({ color: 0xdfe6d8, map: grassTex, roughness: 1 });
-const gardenSoilMaterial = new THREE.MeshStandardMaterial({ color: 0x645747, roughness: 1 });
-function addLevelPaving(r, surfaceHeight = () => deckTop) {
-  const group = new THREE.Group();
-  group.name = 'west-paving';
-  const adjoining = [...EL.westTerrace.parts, ...EL.saunaPath.parts].filter(p => p.kind === 'rect');
-  const covered = (px, pz) => adjoining.some(p => px >= p.x && px <= p.x + p.w && pz >= p.y && pz <= p.y + p.d);
-  const narrow = r.w <= 1.1;
-  const nx = narrow ? 1 : Math.ceil(r.w / 0.95), nz = Math.ceil(r.d / 0.72);
-  for (let ix = 0; ix < nx; ix++) for (let iz = 0; iz < nz; iz++) {
-    const w = r.w / nx, d = r.d / nz;
-    const x = r.x + (ix + 0.5) * w, z = r.y + (iz + 0.5) * d;
-    const groundY = Math.min(...[x - w / 2, x + w / 2].flatMap(px =>
-      [z - d / 2, z + d / 2].map(pz => terrainHeight(px, pz))));
-    const baseBottom = Math.min(groundY - 0.04, surfaceHeight(x,z) - 0.1);
-    const variation = (ix * 13 + iz * 7) % 11;
-    const gap = narrow ? 0.09 : 0.045;
-    const sw = w - (narrow ? 0.16 : gap) - variation * 0.002;
-    const sd = d - gap - (variation % 3) * 0.008;
-    const corner = 0.025 + (variation % 4) * 0.008;
-    const outline = new THREE.Shape();
-    outline.moveTo(-sw / 2 + corner, -sd / 2);
-    outline.lineTo(sw / 2 - corner * 0.7, -sd / 2 + 0.006);
-    outline.lineTo(sw / 2, -sd / 2 + corner);
-    outline.lineTo(sw / 2 - 0.007, sd / 2 - corner * 1.2);
-    outline.lineTo(sw / 2 - corner, sd / 2);
-    outline.lineTo(-sw / 2 + corner * 0.8, sd / 2 - 0.004);
-    outline.lineTo(-sw / 2, sd / 2 - corner);
-    outline.lineTo(-sw / 2 + 0.006, -sd / 2 + corner);
-    outline.closePath();
-    const slab = new THREE.Mesh(new THREE.ExtrudeGeometry(outline, { depth: 0.065, bevelEnabled: false, steps: 1 }),
-      gardenStoneMaterials[variation % gardenStoneMaterials.length]);
-    slab.name = 'garden-stepping-slab';
-    slab.position.set(x + (variation - 5) * 0.003, 0, z + (variation % 3 - 1) * 0.007);
-    slab.geometry.rotateX(Math.PI / 2);
-    const slabVertices=slab.geometry.attributes.position;
-    for(let i=0;i<slabVertices.count;i++)slabVertices.setY(i,slabVertices.getY(i)+surfaceHeight(slab.position.x+slabVertices.getX(i),slab.position.z+slabVertices.getZ(i)));
-    slabVertices.needsUpdate=true;slab.geometry.computeVertexNormals();
-    const bounds = { x0: x-w/2, x1: x+w/2, z0: z-d/2, z1: z+d/2 };
-    const support = { x0: slab.position.x-sw/2, x1: slab.position.x+sw/2,
-      z0: slab.position.z-sd/2, z1: slab.position.z+sd/2 };
-    const height = (px, pz) => {
-      let t = 1;
-      for (const [distance, width, outsideX, outsideZ] of [
-        [px-bounds.x0, narrow?.06:.007, bounds.x0-.0001, pz],
-        [bounds.x1-px, narrow?.06:.007, bounds.x1+.0001, pz],
-        [pz-bounds.z0, .014, px, bounds.z0-.0001],
-        [bounds.z1-pz, .014, px, bounds.z1+.0001],
-      ]) if (!covered(outsideX, outsideZ)) t = Math.min(t, Math.max(0, distance / Math.max(.001, width)));
-      const finish=surfaceHeight(px,pz);
-      const ground = Math.min(finish-.017, terrainHeight(px,pz));
-      return ground+(finish-.017-ground)*Math.min(1,t);
-    };
-    const axisSamples = (lo, hi, innerLo, innerHi, axis) => [...new Set([lo,hi,innerLo,innerHi,
-      ...adjoining.flatMap(p => axis === 'x' ? [p.x,p.x+p.w] : [p.y,p.y+p.d]),
-      ...Array.from({length:Math.ceil((hi-lo)/.1)+1},(_,i)=>lo+(hi-lo)*i/Math.ceil((hi-lo)/.1))]
-      .filter(v=>v>=lo&&v<=hi))].sort((a,b)=>a-b);
-    const xs = axisSamples(bounds.x0,bounds.x1,bounds.x0+(narrow?.06:.007),bounds.x1-(narrow?.06:.007),'x');
-    const zs = axisSamples(bounds.z0,bounds.z1,bounds.z0+.014,bounds.z1-.014,'z');
-    const positions=[],uvs=[],indices=[],sides=[];
-    for(const pz of zs) for(const px of xs){positions.push(px,height(px,pz),pz);uvs.push(px,pz);}
-    for(let j=0;j<zs.length-1;j++) for(let i=0;i<xs.length-1;i++){
-      const a=j*xs.length+i,b=a+1,c=a+xs.length,d=c+1;indices.push(a,c,b,b,c,d);
-    }
-    const perimeter=[...xs.map(px=>[px,bounds.z0]),...zs.slice(1).map(pz=>[bounds.x1,pz]),
-      ...xs.slice(0,-1).reverse().map(px=>[px,bounds.z1]),...zs.slice(1,-1).reverse().map(pz=>[bounds.x0,pz])];
-    for(let i=0;i<perimeter.length;i++){
-      const [ax,az]=perimeter[i],[bx,bz]=perimeter[(i+1)%perimeter.length];
-      const ay=height(ax,az),by=height(bx,bz);
-      sides.push(ax,ay,az,bx,by,bz,ax,baseBottom,az,bx,by,bz,bx,baseBottom,bz,ax,baseBottom,az);
-    }
-    const surfaceGeometry=new THREE.BufferGeometry();
-    surfaceGeometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
-    surfaceGeometry.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
-    surfaceGeometry.setIndex(indices);surfaceGeometry.computeVertexNormals();
-    const sideGeometry=new THREE.BufferGeometry();
-    sideGeometry.setAttribute('position',new THREE.Float32BufferAttribute(sides,3));sideGeometry.computeVertexNormals();
-    const base=new THREE.Mesh(sideGeometry,gardenSoilMaterial),turf=new THREE.Mesh(surfaceGeometry,gardenJointMaterial);
-    turf.name='paving-joint-shoulder';turf.userData={bounds,support};
-    slab.castShadow = slab.receiveShadow = base.receiveShadow = turf.receiveShadow = true;
-    group.add(base, turf, slab);
-  }
-  scene.add(group);
-}
 scene.add(buildModel(THREE, AtriumStonesModel.build(GARDEN, terrainHeight)));
-
-// Chodníček sauna → terasa Z
-for (const path of EL.saunaPath.parts.filter(p => p.kind === 'rect' && p.role !== 'saunaLanding')) {
-  addLevelPaving(path, siteTerrain.routeHeight);
-}
 
 // ───────────────────────── DRIVEWAY ─────────────────────────
 const drivewayPts = EL.driveway.parts.find(p => p.kind === 'polygon').points;
@@ -1373,6 +1332,12 @@ scene.add(driveway);
     scene.add(GravelSurfaceModel.create(THREE,{surface:slab,bounds:{x0:gx0,x1:gx1,z0:gz0,z1:gz1},
       exclusions:[{x0:17.125,x1:18.275,z0:26.7,z1:27.3}],seed:79}));
   }
+  {
+    const points=EL.eastParking.parts.find(p=>p.kind==='polygon').points;
+    const slab=addTerrainPlatform(points,.05,0x9a968c);
+    slab.name='east-parking-geocell-gravel';
+    scene.add(GravelSurfaceModel.create(THREE,{surface:slab,bounds:{x0:Math.min(...points.map(p=>p[0])),x1:Math.max(...points.map(p=>p[0])),z0:Math.min(...points.map(p=>p[1])),z1:Math.max(...points.map(p=>p[1]))},seed:113}));
+  }
   // Heat pump (tepelné čerpadlo) outdoor unit on the 1 m gravel bed, S wall between bathroom & technical room
   {
     const footprint=EL.heatPumpPad.parts.find(p=>p.kind==='rect');
@@ -1389,7 +1354,7 @@ scene.add(driveway);
     fan.rotation.x = Math.PI / 2;
     fan.position.set(hx, by + 0.08 + 0.42, hz + 0.24); scene.add(fan);
   }
-  // Marmolit sokl band — level top above floor, bottom follows the dug grade under the gravel
+  // Marmolit sokl band — level top at the finished floor, bottom follows the dug grade under the gravel
   const soklMat = createMarmolitMaterial(THREE);
   const model=HousePlinth.build(localHouseData,houseBaseY,terrainHeight);
   const plinth=new THREE.Group();plinth.name='house_plinth';
@@ -1464,7 +1429,7 @@ for (const id of ['rainTank','waterSource','sewerInspection']) {
       const light = c.target ? new THREE.SpotLight(0xffd27a,0,10,Math.PI/6,.6,2) : new THREE.PointLight(0xffd27a, 0, isBollard ? 6 : 10, 2);
       if(c.target) {
         const [x,z]=c.target,treeTarget=circlesOf('orchard').some(p=>p.cx===x&&p.cy===z);
-        light.target.position.set(x,treeTarget?terrainHeight(x,z)+2.5:PBOWL.edge-.04,z);lampsGroup.add(light.target);
+        light.target.position.set(x,terrainHeight(x,z)+(treeTarget||circlesOf('specimenMaple').some(p=>p.cx===x&&p.cy===z)?2.5:0),z);lampsGroup.add(light.target);
       }
       light.position.set(c.cx, baseY + (isBollard ? 0.65 : 0.15), c.cy);
       light.userData.night = isBollard ? 6 : 14;
@@ -1524,8 +1489,7 @@ circlesOf('eastTrees').forEach((c, i) => addTree(c.cx, c.cy, 4 + TreeModel.varia
   [0x547841,0x719054,0x487547][i%3], c.form==='evergreen'?'evergreen':'deciduous', c.form ?? ['broad','slender','multistem'][i%3]));
 
 treesGroup.add(SelectedPlanting.createMaple(THREE,TreeModel,EL.specimenMaple,terrainHeight,overlapsStructureAccess));
-const pergolaRoses=SelectedPlanting.createRoses(THREE,EL.pergola);
-treesGroup.add(pergolaRoses);
+
 
 // Perennial strip u northního plotu (různé barvy a velikosti, hustěji)
 const perennialPlants = [];
@@ -1564,11 +1528,10 @@ scene.add(firepitGroup);
 lampLights.push(...firepitGroup.userData.lights);
 nightGroups.push(firepitGroup.userData.categories.fire);
 
-const { PondModel } = await import('./pond-model.js?v=e4f4e18bd007');
-const pondModel = PondModel.create(THREE, { basin: PBOWL, groundGeometry: groundGeom });
-const waterNormal = pondModel.waterNormal;
-scene.add(pondModel.group);
-treesGroup.add(pondModel.plantingGroup);
+const oakStepsGroup = buildModel(THREE, oakStepsModel);
+scene.add(oakStepsGroup);
+scene.add(buildModel(THREE, diningStepsModel));
+for (const rack of WoodshedModel.build(GARDEN, siteTerrain.height, siteTerrain.spec.houseBaseY)) scene.add(buildModel(THREE,rack));
 
 // ───────────────────────── HOUSE WINDOWS / HS DOORS ─────────────────────────
 let applyOpeningCutouts;
@@ -1795,7 +1758,8 @@ for(const ground of [hiddenBenchGroup.userData.categories.ground,raisedBedsGroup
     uv.push(point.x, point.z);
   }
   mesh.geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  mesh.material = gardenRoutes.material;
+  mesh.material = gardenRoutes.material.clone();
+  if(ground===raisedBedsGroup.userData.categories.ground)mesh.material.color.set('#c7ad83');
 });
 
 // Facade climbers on the garage E and solid atrium N/S walls.
@@ -2060,7 +2024,7 @@ window.setPreset = function(name) {
     bedroomView: [21.0,deckTop+1.55,9.38],
     eastLounge: [21.08, deckTop + 1.15, 17.8],
     atriumLounge: [11.25, deckTop + 1.15, 18.55],
-    pergola: [PG.x + PG.w + 5, pergolaModel.floorHeight + 3.4, PG.y + PG.d + 6.5],
+    pergola: [PG.x - 4, pergolaModel.floorHeight + 2.4, PG.y - 5],
     greenhouse: [GH.x - 1.1, greenhouseModel.floorHeight + 3.56, GH.y - 1.5],
     raisedBeds: [bedsPad.x+bedsPad.w+3, raisedBedsModel.floorHeight + 4, bedsPad.y+bedsPad.d+3],
     firepit: [FPC.cx - 4, firepitModel.floorHeight + 3.3, FPC.cy + 4],
@@ -2084,7 +2048,7 @@ window.setPreset = function(name) {
     cristinaOfficeView: [6.7,deckTop+.7,13.5],
     dressingRoomView: [15,deckTop+1.2,3.8],
     bedroomView: [36,deckTop+1.55,9.38],
-    eastLounge: [PBOWL.cx, deckTop + .8, PBOWL.cz],
+    eastLounge: [36.4, deckTop + .8, 13.2],
     atriumLounge: [13.73, deckTop + 1.15, 16.6],
     pergola: [PG.x + PG.w / 2, pergolaModel.floorHeight + 1.1, PG.y + PG.d / 2],
     greenhouse: [GH.x + GH.w / 2, greenhouseModel.floorHeight + 1.1, GH.y + GH.d / 2],
@@ -2182,7 +2146,7 @@ function updateDayLabel() {
   seasonalPlanting.update(v);
   const month = new Date(Date.UTC(2025, 0, v)).getUTCMonth() + 1;
   for (const plant of perennialPlants) PerennialModel.update(plant, month);
-  pergolaRoses.traverse(mesh=>{if(mesh.userData.bloom)mesh.visible=mesh.userData.bloom.includes(month);});
+
   renderer.shadowMap.needsUpdate = true;
   // Highlight matching season button
   document.querySelectorAll('#timeBar .seasons button').forEach(b => {
@@ -2266,8 +2230,6 @@ addHoverTarget(wtSidewalk.x, wtSidewalk.y, wtSidewalk.w, wtSidewalk.d, 0.4, 'Wes
 {
   const fp = circlesOf('firePit')[0];
   addHoverTarget(fp.cx - 1, fp.cy - 1, 3, 3, 0.5, EL.firePit.name);
-  const pn = EL.pond.parts.find(p => p.kind === 'ellipse');
-  addHoverTarget(pn.cx - pn.rx, pn.cy - pn.ry, 2 * pn.rx, 2 * pn.ry, 0.3, EL.pond.name);
   const beds = ['raisedBed1', 'raisedBed2', 'raisedBed3', 'raisedBed4'].map(rectOf);
   const bx = Math.min(...beds.map(b => b.x)), by = Math.min(...beds.map(b => b.y));
   const bw = Math.max(...beds.map(b => b.x + b.w)) - bx, bd = Math.max(...beds.map(b => b.y + b.d)) - by;
@@ -2446,19 +2408,16 @@ window.addEventListener('resize', () => {
 
 // ───────────────────────── WALKING TOUR (POV walkthrough) ─────────────────────────
 // Linear walking segments stay on the route centreline; curved interpolation cuts across beds.
-const tourRoute = GARDEN.gardenRoutes.find(route => route.id === 'Pond walk');
-const tourPond = EL.pond.parts.find(part => part.kind === 'ellipse');
 const tourPergola = EL.pergola.parts.find(part => part.kind === 'rect');
 const tourFire = EL.firePit.parts.find(part => part.kind === 'circle');
-const tourPath = [...tourRoute.points, ...tourRoute.points.slice(0, -1).reverse()].map((p, index, points) => {
+const tourDining = {points:[[23,12.4],[24.8,12.4],[26.4,12.4],[tourPergola.x+.4,tourPergola.y+.6]]};
+const tourOut = [...tourDining.points,[tourPergola.x+tourPergola.w/2,tourPergola.y-.6],[tourFire.cx,tourFire.cy+tourFire.r+.5]];
+const tourPath = [...tourOut, ...tourOut.slice(0, -1).reverse()].map((p, index, points) => {
   const next = points[index + 1];
-  const atGathering = index >= tourRoute.points.length - 3 && index <= tourRoute.points.length;
-  const atPergola = index === tourRoute.points.length - 1;
-  return { p, la: atPergola ? [tourPergola.x + tourPergola.w / 2, tourPergola.y + tourPergola.d / 2]
-    : atGathering ? [tourFire.cx, tourFire.cy] : [tourPond.cx, tourPond.cy],
+  const atGathering = index >= tourDining.points.length && index <= tourOut.length;
+  return { p, la: atGathering ? [tourFire.cx, tourFire.cy] : [tourPergola.x + tourPergola.w / 2, tourPergola.y + tourPergola.d / 2],
     dur: next ? Math.hypot(next[0] - p[0], next[1] - p[1]) / .9 : 0,
-    label: atPergola ? 'Pergola gathering room' : atGathering ? 'Corten fire pit'
-      : index < tourRoute.points.length ? 'Gathering and pond walk' : 'Return along the pond' };
+    label: atGathering ? 'Corten fire pit' : index < tourOut.length ? 'Garage dining terrace' : 'Return to the terrace' };
 });
 const tourCurves = {
   walk: tourPath.map(w => new THREE.Vector3(w.p[0], 0, w.p[1])),
@@ -2532,9 +2491,6 @@ function animate(dt=0) {
     p.material.opacity = Math.sin(phase * Math.PI) * 0.16;
     p.scale.set(0.18 + phase * 0.8, 0.3 + phase * 1.1, 1);
   }
-  // Pond water ripple drift
-  waterNormal.offset.x = t * 0.008;
-  waterNormal.offset.y = t * 0.005;
   if (fpState.active) fpUpdate(dt);
   tourUpdate();
   // Skip controls.update() during tour/FP — OrbitControls.update() calls camera.lookAt(target)

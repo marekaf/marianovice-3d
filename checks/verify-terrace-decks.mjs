@@ -55,20 +55,7 @@ assert.equal(new Set(model.parts.map(p => p.name)).size, model.parts.length);
 const { AtriumStonesModel } = require('../atrium-stones-model.js');
 const { ExteriorFurnitureModel } = require('../exterior-furniture-model.js');
 const ground = floor - .12, stones = AtriumStonesModel.build(GARDEN, () => ground);
-const atriumRect = { x: 9.48, y: 15.93, w: atrium.x - 9.48, d: 3.25 }, blocked = [...GARDEN.elements.find(e => e.id === 'atriumBeds').parts.map(p => p.points)];
-const inside = (points, x, z) => points.reduce((hit, [xi, zi], i) => { const [xj, zj] = points.at(i - 1); return (zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi ? !hit : hit; }, false);
-assert.equal(stones.stones.length, 7);
-assert.deepEqual(stones, AtriumStonesModel.build(GARDEN, () => ground), 'Stone outlines are stable between builds');
-for (const [i, stone] of stones.stones.entries()) {
-  assert.ok(near(stone.top, ground + .03), 'Stones sit 3 cm proud of the lawn');
-  for (const [x, z] of stone.points) {
-    assert.ok(x >= atriumRect.x && x <= atriumRect.x + atriumRect.w && z >= atriumRect.y && z <= atriumRect.y + atriumRect.d, 'Stones stay on the atrium lawn, clear of the deck');
-    assert.ok(!blocked.some(bed => inside(bed, x, z)), 'Stones stay out of the facade beds');
-  }
-  if (i) { const previous = stones.stones[i - 1], step = Math.hypot(stone.cx - previous.cx, stone.cy - previous.cy); assert.ok(step > previous.r + stone.r && step < .75, 'Stones are separate and within one stride'); }
-}
-const turns = stones.stones.slice(2).map((s, i) => Math.sign((stones.stones[i + 1].cx - stones.stones[i].cx) * (s.cy - stones.stones[i + 1].cy) - (stones.stones[i + 1].cy - stones.stones[i].cy) * (s.cx - stones.stones[i + 1].cx)));
-assert.ok(turns.includes(1) && turns.includes(-1), 'The path bends both ways');
+assert.equal(stones.stones.length,0);
 const seats = ExteriorFurnitureModel.build(GARDEN, floor).footprints.filter(p => p.name.startsWith('atrium_'));
 for (const chair of seats.filter(p => p.name.endsWith('_chair'))) assert.deepEqual([chair.w, chair.d].sort(), [.8, .89], 'Atrium chairs keep the 89 × 80 cm product size');
 assert.deepEqual(seats.map(p => p.name), ['atrium_glass_chair', 'atrium_wall_chair', 'atrium_low_table']);
@@ -77,7 +64,6 @@ for (const seat of seats) {
   assert.ok(seat.x >= atrium.x && seat.x + seat.w <= atrium.x + atrium.w && seat.y + seat.d <= atrium.y + atrium.d, `${seat.name} stands on the atrium deck`);
   assert.ok(seat.y >= slidingEnd - .16, `${seat.name} leaves at least 1.45 m of the sliding north half free`);
 }
-assert.ok(stones.stones.at(-1).cy < slidingEnd - .3, 'The stone path arrives at the sliding half');
 const pots = GARDEN.elements.find(e => e.id === 'atriumPots').parts.filter(p => p.kind === 'circle');
 assert.equal(pots.length, 1);
 const pot = pots[0];

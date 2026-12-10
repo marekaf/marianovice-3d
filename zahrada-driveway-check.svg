@@ -30,9 +30,9 @@
       <polygon points="188.64,129.24 383.04,129.24 383.04,208.44 370.44,208.44 370.44,405.54 383.04,405.54 383.04,475.74 188.64,475.74 188.64,345.24 268.74,345.24 268.74,286.74 188.64,286.74"/>
       <rect x="81" y="35.8" width="50.4" height="45"/>
       <rect x="41.4" y="35.8" width="39.6" height="45"/>
-      <rect x="403.7" y="30.26" width="108" height="72"/>
-      <rect x="407.3" y="33.86" width="100.8" height="64.8"/>
-      <rect x="436.46" y="56.36" width="43.2" height="19.8"/>
+      <rect x="501.84" y="276.84" width="108" height="72"/>
+      <rect x="505.44" y="280.44" width="100.8" height="64.8"/>
+      <rect x="534.6" y="302.94" width="43.2" height="19.8"/>
     </g>
     <polygon points="383.04,349.2 497.34,349.2 497.34,475.74 614.34,475.74 775.28,512.57 767.27,584.13 614.34,547.74 383.04,547.74" fill="#e7edf2" stroke="#8aa0b4" stroke-width="1"/>
 <g data-feature="sewerInspection"><circle cx="757.8" cy="522" r="3.6" fill="#444" stroke="#222"/><text x="748.8" y="514" class="dim" text-anchor="end">kanalizační šachta DN400</text></g>

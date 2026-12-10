@@ -45,18 +45,13 @@ const terrainOptions=[{},{houseFFL:TERRAIN.houseFFLInternal}];
 if(existsSync(new URL('../docs/survey-terrain.js',import.meta.url)))terrainOptions.push({houseFFL:TERRAIN.houseFFLInternal,surveySurface:require('../survey-surface.js').SurveySurface.create(require('../docs/survey-terrain.js').SURVEY_TERRAIN.points,TERRAIN.plane).data});
 for(const options of terrainOptions){
   const site=SiteTerrain.create(GARDEN,TERRAIN.plane,patches,options),bench=HiddenBenchModel.build(GARDEN,site.height),pad=bench.groundPatch;
-  assert(Math.abs(rect.x+rect.w/2-32.3)<1e-9);
-  assert(Math.abs(rect.y+rect.d/2-18.55)<1e-9);
-  assert(pad.y+pad.d+pad.southBlend<19.38,'Pad grading must stop before garage north wall');
+  assert(Math.abs(rect.x+rect.w/2-2.64)<1e-9);
+  assert(Math.abs(rect.y+rect.d/2-28.75)<1e-9);
   for(let x=pad.x;x<=pad.x+pad.w+1e-8;x+=.1)for(let y=pad.y;y<=pad.y+pad.d+1e-8;y+=.1)assert(Math.abs(site.height(x,y)-pad.level)<1e-8,'Entire pad must be graded flat');
   for(const foot of bench.feet){
     assert(Math.abs(bench.floorHeight-site.height(...foot.center)-pad.surfaceOffset)<1e-8,'Every foot must contact mineral finish');
     for(const[x,y,z]of foot.bottomCorners)assert(Math.abs(site.height(x,y)-bench.floorHeight-z)<1e-8);
   }
-  const route=GARDEN.gardenRoutes.find(r=>r.id==='Pond walk');
-  assert(pad.y<route.points[2][1]+route.width/2&&pad.y+pad.d>route.points[2][1],'Pad meets pond path without a grass gap');
-  if(site.routeHeight)for(let x=pad.x;x<=pad.x+pad.w;x+=.1)assert(Math.abs(site.routeHeight(x,18.2)-bench.floorHeight)<1e-8,'Path/pad shared area has identical finish');
   const without={...site.spec,benchPad:undefined};
   for(const point of [[32.3,19.38],[32.3,20],[20,15],[31,17],[34.2,18]])assert.equal(site.height(...point),SiteTerrain.height(without,...point),'No grading outside pad blend');
 }
-console.log(`Palissade bench: fixed 128×70×80cm steel body; four feet on level 2×1.3m mineral pad, pond connection and garage clearance pass.`);

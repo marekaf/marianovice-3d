@@ -11,7 +11,16 @@ const GradingSite = (() => {
       greenhouse:(node ? require('./greenhouse-model.js').GreenhouseModel : GreenhouseModel).build(garden,existing).groundPatch,
       raisedBeds:(node ? require('./raised-beds-model.js').RaisedBedsModel : RaisedBedsModel).build(garden).groundPatch,
     };
-    const site = (node ? require('./site-terrain.js').SiteTerrain : SiteTerrain).create(garden,terrain.plane,patches,{surveySurface:sampler?.data,houseFFL:terrain.houseFFLInternal,fixedFences:fences?.segments});
+    let fixedFences = fences?.segments;
+    if (fixedFences?.length && garden.gradingPlan?.southwestCut) {
+      const model = node ? require('./boundary-fence-model.js').BoundaryFenceModel : BoundaryFenceModel;
+      const south = model.southClosure(garden.plot.vertices, fixedFences);
+      const cut = garden.gradingPlan.southwestCut;
+      const t = (cut.x + cut.w - south.end[0]) / (south.start[0] - south.end[0]);
+      const start = south.end.map((v, i) => v + t * (south.start[i] - v));
+      fixedFences = [...fixedFences, {start, end: south.end, earthBank: true}];
+    }
+    const site = (node ? require('./site-terrain.js').SiteTerrain : SiteTerrain).create(garden,terrain.plane,patches,{surveySurface:sampler?.data,houseFFL:terrain.houseFFLInternal,fixedFences});
     if(site.spec.productiveCourt) {
       patches.greenhouse={...patches.greenhouse,level:site.spec.productiveCourt.greenhouseFinish-.04};
       const p=patches.raisedBeds;

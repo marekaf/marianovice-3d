@@ -46,7 +46,7 @@ for (const vertex of parts.get('roof_packing').vertices.slice(0, 4)) near(vertex
 assert.equal(SaunaModel.roofFootprints(GARDEN).length, 1, 'The whole construction has one roof');
 assert.ok(!model.parts.some(p => /^(log_|shelter_roof|tub_step)/.test(p.name)));
 near(bottom(parts.get('sauna_ceiling')), 2.4);
-for (const part of model.parts.filter(p => !p.name.startsWith('landing_'))) {
+for (const part of model.parts.filter(p => !/^(landing_|concrete_stepping_slab_)/.test(p.name))) {
   const points = part.vertices || (part.size ? [bounds(part).min, bounds(part).max] : part.profile
     ? part.profile.flatMap(([r, z]) => [[part.position[0] - r, part.position[1] - r, z], [part.position[0] + r, part.position[1] + r, z]])
     : [[part.position[0] - part.radiusTop, part.position[1] - part.radiusTop], [part.position[0] + part.radiusTop, part.position[1] + part.radiusTop]]);

@@ -82,6 +82,8 @@ def route_sample(route, x, y, bank=False):
             return v/2-easing*math.sin(math.pi*v/easing)/(2*math.pi)
         t = ((area(u) if u<easing else length-easing-area(length-u) if u>length-easing else u-easing/2)/(length-easing)) if easing else u/length
         level = route['levels'][0]+(route['levels'][-1]-route['levels'][0])*t
+        if p.get('steps'):
+            level=route['levels'][0]+(route['levels'][-1]-route['levels'][0])*math.floor(u/length*p['steps']+1e-9)/p['steps']
     if route.get('startRect'):
         d = rect_distance(route['startRect'], x, y)
         level = route['levels'][0]+(level-route['levels'][0])*smoothstep(d/route.get('startBlend', .6))
@@ -173,6 +175,8 @@ def drawing_height(spec, x, z, skip_bank=False):
         if p.get('gradingMode')=='blend':
             if d<p['blend']:
                 h=level+(h-level)*smoothstep(d/p['blend'])
+        elif p.get('gradingMode')=='cut':
+            h=min(h,grade_envelope(h,level,p.get('bankSlope',.4),d))
         else:
             h = grade_envelope(h,level,p.get('bankSlope',.4),d)
     for p in spec['drawingGrades']:
@@ -187,7 +191,8 @@ def drawing_height(spec, x, z, skip_bank=False):
         h=grade_envelope(h,driveway_finish(spec,x,z)-p['surfaceOffset'],.4,d)
     for p in spec.get('gatheringPads',[]):
         d=rect_distance(p,x,z) if 'radius' not in p else max(0,math.hypot(x-p['cx'],z-p['cz'])-p['radius'])
-        h=grade_envelope(h,p['level'],.4,d)
+        level = p['level'] + p.get('fallX',0)*(x-p.get('cx',x))
+        h=grade_envelope(h,level,.4,d)
     for p in spec.get('protectedPads',[]):
         apply(p,p['level']+p.get('fallX',0)*max(0,min(p['x1']-p['x0'],x-p['x0'])),p.get('blend',1))
     for p in spec['finishPads']:
@@ -219,16 +224,19 @@ def drawing_height(spec, x, z, skip_bank=False):
         if d<p['blend']:
             level=p['level']+p.get('fallX',0)*max(0,min(p['x1']-p['x0'],x-p['x0']))
             h+=(grade_envelope(h,level,p.get('bankSlope',.4),d)-h)*(1-smoothstep(d/p['blend']))
-    pond=spec['pond']
-    r=math.hypot((x-pond['cx'])/pond['rx'],(z-pond['cz'])/pond['rz'])
-    if r<1:
-        h=min(h,pond['edge']-pond['depth']*.5*(1+math.cos(r*math.pi)))
-    elif r<1.5:
-        h=min(h,pond['edge']+(h-pond['edge'])*smoothstep((r-1)/.5))
+    pond=spec.get('pond')
+    if pond:
+        r=math.hypot((x-pond['cx'])/pond['rx'],(z-pond['cz'])/pond['rz'])
+        if r<1:
+            h=min(h,pond['edge']-pond['depth']*.5*(1+math.cos(r*math.pi)))
+        elif r<1.5:
+            h=min(h,pond['edge']+(h-pond['edge'])*smoothstep((r-1)/.5))
     if spec.get('benchPad'):
         p=spec['benchPad']
         d=math.hypot(max(p['x0']-x,0,x-p['x1'])/p['blend'],max(p['z0']-z,0)/p['blend'],max(z-p['z1'],0)/p['southBlend'])
-        if d<1:
+        if p.get('bankSlope'):
+            h=grade_envelope(h,p['level'],p['bankSlope'],rect_distance(p,x,z))
+        elif d<1:
             h=p['level']+(h-p['level'])*smoothstep(d)
     if spec.get('houseExcavation'):
         p=spec['houseExcavation']
@@ -249,17 +257,74 @@ def drawing_height(spec, x, z, skip_bank=False):
             d=polygon_distance(p['points'],x,z)
             if d<p['blend']:
                 h=p['level']+(h-p['level'])*smoothstep(d/p['blend'])
+    if skip_bank:
+        return h
     west=spec['westPlatform']
     end_blend=1-smoothstep(max(west['z0']-z,0,z-spec['westBank'].get('endZ',west['z1']))/1.5)
     bank=spec['westBank']
-    if not skip_bank and west['x1']<=x<west['x1']+bank['width']:
+    if west['x1']<=x<west['x1']+bank['width']:
         foot=drawing_height(spec,west['x1']+bank['width'],z,True)
         crest=drawing_height(spec,west['x1'],z,True)
         target=crest+(foot-crest)*(x-west['x1'])/bank['width']
         h+=(target-h)*end_blend
-    if skip_bank:
-        return h
+    approach = spec.get('saunaApproach')
+    if approach:
+        distance = rect_distance(approach, x, z)
+        if distance < approach['blend']:
+            level = max(approach['outletLevel'], approach['level'] + max(0, x-approach['x0'])*approach['fallX'] + (z-approach['z0'])*approach['fallZ'])
+            h += (level-h)*(1-smoothstep(distance/approach['blend']))
+    band = spec.get('northBand')
+    if band and .4 < z < band['z1'] + .6 and band['x0'] - 3 < x < band['x1'] + 1:
+        outlet_x = max(band['x0'], min(band.get('outletEastX',band['x0']), band.get('outletDiagonal',band['x0']+z)-z))
+        fall_to_outlet = band['outletDepth'] * (1 - smoothstep((x-outlet_x)/(band['facadeX']-outlet_x)))
+        level = band['level'] + band['fallNorth']*(min(z,band['z1'])-band['z1']) - fall_to_outlet
+        side = max(outlet_x-x, 0, x-band['x1'])
+        shoulder = .26 - .17*smoothstep((z-6.1)/.95)
+        distance = math.hypot(side, max(0,z-band['z1']))
+        target = min(h,level+shoulder*side) if z < band['z0'] else grade_envelope(h,level,shoulder,distance)
+        blend = (smoothstep((z-.4)/.6) * (1-smoothstep(max(0,z-band['z1'])/.6))
+                 * (1-smoothstep(max(0,x-band['x1']))) * (1-smoothstep(max(0,outlet_x-x-1)/2)))
+        h += (target-h)*blend
+    east = spec.get('eastBand')
+    if east:
+        distance = rect_distance(east, x, z)
+        if distance < .6:
+            east_level = east['level'] - east['fallEast'] * max(0, x-east['x0'])
+            north_level = east['level'] + band['fallNorth'] * min(0, z-east['z0'])
+            target = min(east_level, north_level)
+            h += (target-h)*(1-smoothstep(distance/.6))
+    flank=spec.get('diningBank')
+    if flank and flank['x0'] <= x < flank['x1']+1.1:
+        along=min(1,(x-flank['x0'])/(flank['x1']-flank['x0']))
+        distance=math.hypot(max(flank['z0']-z,0,z-flank['z1']),max(0,x-flank['x1']))
+        grade=flank['top']+(flank['bottom']-flank['top'])*along-.04
+        soil=spec.get('eastTerraceRetainedSoil')
+        clearance=smoothstep((soil['z0']-.04-z)/(soil['z0']-.04-flank['z1'])) if soil and z>flank['z1'] else 1
+        h+=min(0,grade-h)*(1-smoothstep(distance/1.1))*clearance
+    for landing in (spec.get('diningLanding'),spec.get('atriumLanding')):
+        if not landing:
+            continue
+        distance = rect_distance(landing,x,z)
+        if distance < .25:
+            h += (landing['level']-h)*(1-smoothstep(distance/.25))
+    paving = spec.get('diningPaving')
+    if paving:
+        inside = min(x-paving['x0'],paving['x1']-x,z-paving['z0'],paving['z1']-z)
+        if inside>0:
+            h += (paving['level']-h)*smoothstep(inside/.06)
+    for bank in spec.get('atriumBanks', []):
+        along = max(bank['z0']-z, 0, z-bank['z1'])
+        across = max(bank['x0']-.65-x,0,x-bank['x0'])
+        width = 1.4 if x < bank['x0'] else bank['x1']-bank['x0']
+        if along < .60 and across < width:
+            court = spec.get('productiveCourt')
+            court_weight = smoothstep(rect_distance(court,x,z)/.3) if court else 1
+            weight = court_weight*(1-smoothstep(along/.60))*(1-smoothstep(across/width))
+            h += max(0,bank['level']-h)*weight
+    for p in spec.get('stepCuts',[]):
+        h=min(h,p['level']+p['bankSlope']*rect_distance(p,x,z))
     fence_weight,fence_level,fence_distance=0,0,1
+    west_fence_banks=[]
     for segment in spec.get('fixedFences',{}).get('segments',[]):
         a,b=segment['start'],segment['end']
         dx,dz=b[0]-a[0],b[1]-a[1]
@@ -268,6 +333,9 @@ def drawing_height(spec, x, z, skip_bank=False):
         d=math.hypot(x-bx,z-bz)
         if d<1e-9:
             return natural_height(spec,x,z)
+        if segment.get('earthBank') or (a[0]<west['x0'] and b[0]<west['x0']):
+            west_fence_banks.append((natural_height(spec,bx,bz),d))
+            continue
         width=max(.1,min(spec['boundaryBankWidth'],min(rect_distance(p,bx,bz) for p in spec.get('boundaryGradePads',[spec['westPlatform']]))))
         if d<width:
             w=(1-d/width)/(d*d)
@@ -276,6 +344,8 @@ def drawing_height(spec, x, z, skip_bank=False):
             fence_distance=min(fence_distance,d/width)
     if fence_weight:
         h=fence_level/fence_weight+(h-fence_level/fence_weight)*fence_distance
+    for level,d in west_fence_banks:
+        h=grade_envelope(h,level,.5,d)
     return h
 
 
@@ -356,8 +426,8 @@ def height(spec, x, y):
         distance = rect_distance(rect, x, y)
         if distance < rect["blend"]:
             h = min(h, rect["level"] + (h - rect["level"]) * smoothstep(distance / rect["blend"]))
-    pond = spec["pond"]
-    radius = math.sqrt(((x - pond["cx"]) / pond["rx"]) ** 2 + ((y - pond["cz"]) / pond["rz"]) ** 2)
+    pond = spec.get('pond') or dict(cx=0,cz=0,rx=1,rz=1,edge=math.inf,depth=0,absent=True)
+    radius = math.inf if pond.get('absent') else math.sqrt(((x - pond["cx"]) / pond["rx"]) ** 2 + ((y - pond["cz"]) / pond["rz"]) ** 2)
     if not continuous and radius <= 1:
         h = min(h, pond["edge"] - pond["depth"] * 0.5 * (1 + math.cos(radius * math.pi)))
     elif not continuous and radius < 1.3:
@@ -438,12 +508,12 @@ def height(spec, x, y):
     for strip in spec.get('drainageStrips', []):
         h = min(h, drainage_level(strip, x, y)+strip.get('bankSlope', .45)*rect_distance(strip, x, y))
     outer = pond.get('bankOuter', 1.3)
-    if spec.get('regionalGrades'):
+    if spec.get('regionalGrades') and not pond.get('absent'):
         h = max(h, pond['edge']-.4*max(0, math.hypot(x-pond['cx'], y-pond['cz'])-max(pond['rx'], pond['rz'])))
     pond_outer = outer+(pond.get('northBankOuter', outer)-outer)*max(0, (pond['cz']-y)/(pond['rz']*radius or 1))**16 if continuous and y < pond['cz'] else outer
     if continuous and radius <= 1:
         h = min(h, pond['edge'] - pond['depth'] * .5 * (1 + math.cos(radius * math.pi)))
-    elif spec.get('regionalGrades') and radius > 1:
+    elif spec.get('regionalGrades') and radius > 1 and not pond.get('absent'):
         h = min(h, pond['edge']+.4*(radius-1)*min(pond['rx'],pond['rz']))
     elif continuous and radius < pond_outer:
         h = min(h, pond['edge'] + (h - pond['edge']) * smoothstep((radius - 1) / (pond_outer-1)))
@@ -460,7 +530,9 @@ def height(spec, x, y):
     if spec.get('benchPad'):
         pad = spec['benchPad']
         distance = math.hypot(max(pad['x0']-x, 0, x-pad['x1'])/pad['blend'], max(pad['z0']-y, 0)/pad['blend'], max(y-pad['z1'], 0)/pad['southBlend'])
-        if distance < 1:
+        if pad.get('bankSlope'):
+            h = grade_envelope(h,pad['level'],pad['bankSlope'],rect_distance(pad,x,y))
+        elif distance < 1:
             h = pad['level']+(h-pad['level'])*smoothstep(distance)
     if spec.get('productiveCourt') and spec['productiveCourt'].get('mode') != 'level':
         court = spec['productiveCourt']

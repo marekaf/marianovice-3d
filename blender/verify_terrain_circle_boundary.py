@@ -56,11 +56,12 @@ for pad in spec.get('gatheringPads', []):
         if not heights:
             missing += 1
             continue
-        error = max(abs(value-pad['level']) for value in heights)
+        expected = pad['level'] + pad.get('fallX', 0)*(x-cx)
+        error = max(abs(value-expected) for value in heights)
         maximum_error = max(maximum_error,error)
         if error > 2e-5 and len(failures) < 5:
-            failures.append({'x':x,'z':-y,'heights':heights,'expected':pad['level']})
+            failures.append({'x':x,'z':-y,'heights':heights,'expected':expected})
 report = {'boundarySamples':samples,'maximumError':maximum_error,'missing':missing,'failures':failures,'meshFaces':len(mesh.faces)}
 print(json.dumps(report),flush=True)
-assert samples >= 1024 and not missing and maximum_error < 2e-5, 'Every exact circle vertex and arc midpoint must have flat supported terrain'
+assert samples >= 1024 and not missing and maximum_error < 2e-5, 'Every exact circle vertex and arc midpoint must have terrain at the design elevation'
 mesh.free()

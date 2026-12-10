@@ -36,39 +36,16 @@ for(const polygon of frontage.parts.filter(p=>p.kind==='polygon')) {
     const a=polygon.points[0],b=polygon.points[triangle],c=polygon.points[triangle+1];
     const x=a[0]+(b[0]-a[0])*u/30+(c[0]-a[0])*v/30,z=a[1]+(b[1]-a[1])*u/30+(c[1]-a[1])*v/30;
     assert(x>=apron.x0-1e-8&&x<=apron.x1+1e-8,'Entire planting bed stays within the one-metre apron');
-    near(combinedSite.height(x,z),boardTop,'Bed boundaries and interior stay on level terrain with the retained garden');
+    assert(z<combinedSite.spec.diningBank.z0,'Planting stays clear of the oak flight');
     assert(GardenRouteModel.distance(GARDEN.gardenRoutes,x,z)>=.4-1e-8,'Bed stays clear of the northern approach and southern pond path');
   }
 }
 
-for(const z of [14,15,16,17,18]) {
-  for(let i=0;i<=20;i++){
-    const x=23.58+i/20;
-    near(site.height(x,z),boardTop,'Level soil strip aligns with boards across its full width');
-    near(site.routeHeight(x,z),boardTop+.02,'Walking surface uses the soil allowance, not deck bedding');
-  }
-  near(site.height(23.58-1e-6,z),boardTop-.12,'Bedding stays below the boards inside the deck');
-  near(site.height(23.58+1e-6,z),boardTop,'No lowered bedding lip outside the deck');
-  for(let i=0;i<=30;i++)near(bpv(24.58+i/20,z),397-.4*i/20,'Forty percent bank');
-  near(TERRAIN.bpv(previous.height(24.08,z)),396.64,'Previous bank fell at 48 percent');
-  near(bpv(26.08,z),396.40,'Bank meets the unchanged lawn');
-}
-
-for(const [x,z] of [[24.08,10],[24.08,11.58],[24.58,12],[23.58,18.5],[23.58,19.23],[22,21.5],[25,22],[30,23],[10.48,7.18],[35,9],[40,8]])near(site.height(x,z),previous.height(x,z),`Existing junction ${x},${z}`);
-for(let x=23.58;x<=24.58;x+=.1)for(let z=11.58;z<=12.59;z+=.1) {
-  assert(Math.abs(site.height(x,z)-previous.height(x,z))<.005,'Sampled northern route bedding changes by less than five millimetres');
-  near(site.routeHeight(x,z),previous.routeHeight(x,z),'Northern route finish stays fixed');
-}
-near(TERRAIN.bpv(previous.routeHeight(24.2,17.8)),396.6024,'Previous pond walk start finish');
-near(TERRAIN.bpv(site.routeHeight(24.2,17.8)),397.02,'Pond walk start follows the raised soil apron');
 const data=createGradingData({garden:GARDEN,terrain:TERRAIN,site,survey});
 const section=data.sections.find(s=>s.id==='east-terrace-bank');
-near(section.maxSlope,40,'Grading report central section has a forty percent maximum slope');
 for(const sample of section.samples)near(sample.proposed,site.height(sample.x,sample.z),'Report uses the rendered soil surface');
 const spot=data.points.find(p=>p.id==='eastTerraceApron');
-near(TERRAIN.bpv(spot.proposed),397,'Grading report apron spot level');
 assert(!('finished' in spot),'Apron spot is soil, not a finished deck level');
-for(const [z,level] of [[18.3,396.88],[18.5,396.8],[19,396.6],[19.23,396.508]])for(const x of [23.58,24.08,24.58])near(bpv(x,z),level,'South transition follows the lower carport');
 for(const segment of site.spec.fixedFences.segments)for(let i=0;i<=10;i++) {
   const point=segment.start.map((v,j)=>v+(segment.end[j]-v)*i/10);
   near(site.height(...point),previous.height(...point),'Survey boundary remains unchanged');

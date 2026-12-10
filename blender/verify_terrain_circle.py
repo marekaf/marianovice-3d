@@ -58,7 +58,8 @@ for attempt in range(2):
             x, y = cx+radius*.9999*ring/10*math.cos(angle), cy+radius*.9999*ring/10*math.sin(angle)
             point, _, _, _ = tree.ray_cast(Vector((x,y,10)),Vector((0,0,-1)))
             assert point is not None, 'Circle clipping cannot leave holes'
-            maximum_error = max(maximum_error,abs(point.z-pad['level']))
-            assert abs(point.z-pad['level']) < 2e-5, ('Circular soil mesh must stay flat',x,y,point.z)
+            expected = pad['level'] + pad.get('fallX', 0)*(x-cx)
+            maximum_error = max(maximum_error,abs(point.z-expected))
+            assert abs(point.z-expected) < 2e-5, ('Circular soil mesh must follow its grade',x,y,point.z)
 print(json.dumps({'circleMeshVertices':len(mesh.verts),'circleMeshFaces':len(mesh.faces),'maximumFlatError':maximum_error,'attributes':'grass, UV and loop colour preserved','repeat':'passed'}))
 mesh.free()

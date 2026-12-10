@@ -12,7 +12,7 @@ await mkdir(outDir,{recursive:true});
 const width=1536,height=1024;
 
 // shot() stops the page's own render loop first: a page frame runs controls.update(), which moves the camera.
-const hook=`window.pictureView={THREE,scene,camera,renderer,walkingHeight,setDay(d){currentDay=d;updateSun();},setHour:setSunFromTime,
+const hook=`window.pictureView={awningExtension:()=>awningExtension,THREE,scene,camera,renderer,walkingHeight,setDay(d){currentDay=d;updateSun();},setHour:setSunFromTime,
 shot(v){renderScheduler.setVisible(false);fpState.active=false;controls.enabled=false;
 const pos=v.eye?[v.eye[0],walkingHeight(v.eye[0],v.eye[2])+v.eye[1],v.eye[2]]:v.pos;
 const look=v.eye?[v.look[0],walkingHeight(v.look[0],v.look[2])+v.look[1],v.look[2]]:v.look;
@@ -36,6 +36,14 @@ try{
   await page.waitForFunction(()=>!document.querySelector('#viewerLoading'),null,{timeout});
   await page.addStyleTag({content:'body > :not(canvas):not(script):not(style) {visibility:hidden !important}'});
   for(const [name,v] of views){
+    if(v.awningExtended!==undefined){
+      const button=page.locator('#awningButton');
+      const action=v.awningExtended?'Extend garage awning':'Retract garage awning';
+      if(await button.textContent()===action){
+        await button.evaluate(b=>b.click());
+        await page.waitForFunction(target=>window.pictureView.awningExtension()===target,Number(v.awningExtended));
+      }
+    }
     const r=await page.evaluate(v=>{const p=window.pictureView;p.setDay(v.day??172);p.setHour(v.hour??14);return p.shot(v);},v);
     const file=resolve(outDir,`${name}.png`);
     await writeFile(file,Buffer.from(r.png.split(',')[1],'base64'));

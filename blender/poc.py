@@ -59,10 +59,9 @@ def ground_h(x, y):
     return site_height(SITE_TERRAIN, x, y)
 
 
-_pond = SITE_TERRAIN["pond"]
-POND = (_pond["cx"], _pond["cz"], _pond["rx"], _pond["rz"])
-POND_EDGE_MIN = _pond["edge"]
-POND_WATER_Z = POND_EDGE_MIN - 0.10
+_pond = SITE_TERRAIN.get("pond")
+POND = (_pond["cx"], _pond["cz"], _pond["rx"], _pond["rz"]) if _pond else None
+POND_WATER_Z = _pond["edge"] - 0.10 if _pond else None
 
 
 def terrain_z(x, y):
@@ -346,8 +345,8 @@ def mat_blade(name):
 
 
 MAT = {
-    "soil": mat_pbr("soil", "leafy_grass", scale=0.45, tint=hexc("#45744c"), tint_fac=0.55, tint_mode="MIX", spec=0.0),
-    "meadow": mat_pbr("meadow", "leafy_grass", scale=0.35, tint=hexc("#547c55"), tint_fac=0.8, tint_mode="MIX", spec=0.0),
+    "soil": mat_concrete("garden_gravel", hexc("#b3aa98"), hexc("#9b927f")),
+    "meadow": mat_concrete("orchard_gravel", hexc("#b3aa98"), hexc("#9b927f")),
     "walls": mat_pbr("walls", "plastered_wall_02", scale=0.6, tint=hexc("#cfc8ba"), tint_fac=0.85, tint_mode="MIX"),  # Weber HN3E, light warm greige
     "garage_walls": mat_pbr("garage_walls", "plastered_wall_02", scale=0.6, tint=hexc("#b4b6b8"), tint_fac=0.75, tint_mode="MIX"),
     "roof": mat_pbr("roof", "metal_plate_02", scale=0.8, tint=hexc("#7c838a"), tint_fac=0.7, tint_mode="MIX", metal=0.6),
@@ -663,7 +662,7 @@ for utility_id in ('rainTank', 'waterSource', 'sewerInspection'):
 
 # ---------------- grass exclusion mask ----------------
 EXCL_RECTS = []
-for eid in ["westDeck", "eastTerrace", "saunaPath", "carport", "garage",
+for eid in ["dryWood", "freshWood", "westDeck", "eastTerrace", "saunaPath", "carport", "garage",
             "sauna", "saunaShelter", "pergola", "greenhouse", "raisedBed1", "raisedBed2", "raisedBed3", "raisedBed4"]:
     for prt in els[eid]["parts"]:
         if prt["kind"] == "rect":
@@ -674,10 +673,12 @@ for bx0, bx1, by0, by1 in DRIP_BANDS:
 raised_bed_pad = GARDEN["raisedBedsModel"]["groundPatch"]
 EXCL_RECTS.append((raised_bed_pad["x"], raised_bed_pad["y"],
                    raised_bed_pad["x"] + raised_bed_pad["w"], raised_bed_pad["y"] + raised_bed_pad["d"]))
-EXCL_POLYS = [hpoly, dpoly]
+EXCL_POLYS = [hpoly, dpoly] + [part["points"] for part in els["saunaPath"]["parts"] if part["kind"] == "polygon"]
 _fire = next(p for p in els["firePit"]["parts"] if p["kind"] == "circle")
-EXCL_ELLIPSES = [(POND[0], POND[1], POND[2] + 0.35, POND[3] + 0.3), (5.0, 2.5, 1.15, 1.15),
+EXCL_ELLIPSES = [(5.0, 2.5, 1.15, 1.15),
                  (_fire["cx"], _fire["cy"], _fire["r"], _fire["r"])]
+if POND:
+    EXCL_ELLIPSES.append((POND[0], POND[1], POND[2] + .35, POND[3] + .3))
 EXCL_ELLIPSES.extend((x,y,.6,.6) for x,y in utility_covers.values())
 STEP_STONES = [p for p in els["steppingPaths"]["parts"]
                if p["kind"] == "circle"] if "steppingPaths" in els else []
@@ -926,7 +927,7 @@ def build_grass(blade_ob):
     mod.node_group = ng
 
 
-build_grass(build_blade())
+
 
 # ---------------- house ----------------
 bb = house["meta"]["bbox"]
@@ -1008,7 +1009,6 @@ box_p("heat_pump_body", hp_x - 0.5, hp_y - 0.225, hp_x + 0.5, hp_y + 0.225,
       hp_base + 0.08, hp_base + 0.83, MAT["frame"])
 hp_fan = add_cyl("heat_pump_fan", hp_x, hp_y + 0.24, hp_base + 0.5, 0.24, 0.04, MAT["roof"], verts=16)
 hp_fan.rotation_euler.x = math.pi / 2
-# marmolit sokl band: level top above floor, bottom under the gravel grade
 MAT["sokl"] = mat_pbr("sokl", "plastered_wall_02", scale=2.0,
                       tint=hexc("#453f38"), tint_fac=0.85, tint_mode="MIX")  # marmolit MAR2 M092, dark
 entrance_collection = build_model(GARDEN["houseEntranceStairs"])
@@ -1238,60 +1238,7 @@ sloped_slab("carport_roof", c["x"], g_ridge_x, cp_west - 0.08, cp_east - 0.08,
 roof_seams("cp", c["x"], cp_west + 0.001, g_ridge_x, cp_east + 0.001,
            c["y"], c["y"] + c["d"], MAT["roof"])
 
-stone_materials = [mat_concrete("garden_slab_%d" % i, hexc(color), hexc("#b4ab98"))
-                   for i, color in enumerate(("#c1baaa", "#bcb5a6", "#c8c1b2", "#b6af9f"))]
-
-
-def level_paving(name, r, surface_height=lambda x, y: DECK_TOP):
-    def support(name, x0, y0, x1, y1, lower, upper, material):
-        corners = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
-        vertices = [(px, -py, sample(px, py)) for sample in (lower, upper) for px, py in corners]
-        mesh = bpy.data.meshes.new(name)
-        mesh.from_pydata(vertices, [], [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)])
-        mesh.update()
-        ob = bpy.data.objects.new(name, mesh)
-        bpy.context.collection.objects.link(ob)
-        mesh.materials.append(material)
-
-    narrow = r["w"] <= 1.1
-    nx = 1 if narrow else math.ceil(r["w"] / 0.95)
-    ny = math.ceil(r["d"] / 0.72)
-    for ix in range(nx):
-        for iy in range(ny):
-            w, d = r["w"] / nx, r["d"] / ny
-            x, y = r["x"] + (ix + 0.5) * w, r["y"] + (iy + 0.5) * d
-            bottom = min(surface_height(x, y) - 0.1, min(ground_h(px, py) for px in (x - w / 2, x + w / 2)
-                                                    for py in (y - d / 2, y + d / 2)) - 0.04)
-            support("%s_soil_%d_%d" % (name, ix, iy), x - w / 2, y - d / 2, x + w / 2, y + d / 2,
-                    lambda px, py: bottom, lambda px, py: surface_height(px, py) - 0.018, MAT["soil_pot"])
-            support("%s_turf_%d_%d" % (name, ix, iy), x - w / 2, y - d / 2, x + w / 2, y + d / 2,
-                    lambda px, py: surface_height(px, py) - 0.019, lambda px, py: surface_height(px, py) - 0.017, MAT["soil"])
-            variation = (ix * 13 + iy * 7) % 11
-            gap = 0.09 if narrow else 0.045
-            sw = w - (0.16 if narrow else gap) - variation * 0.002
-            sd = d - gap - (variation % 3) * 0.008
-            corner = 0.025 + (variation % 4) * 0.008
-            outline = [(-sw / 2 + corner, -sd / 2), (sw / 2 - corner * 0.7, -sd / 2 + 0.006),
-                       (sw / 2, -sd / 2 + corner), (sw / 2 - 0.007, sd / 2 - corner * 1.2),
-                       (sw / 2 - corner, sd / 2), (-sw / 2 + corner * 0.8, sd / 2 - 0.004),
-                       (-sw / 2, sd / 2 - corner), (-sw / 2 + 0.006, -sd / 2 + corner)]
-            x += (variation - 5) * 0.003
-            y += (variation % 3 - 1) * 0.007
-            vertices = [(x + dx, -(y + dy), surface_height(x + dx, y + dy) + offset)
-                        for offset in (-0.065, 0) for dx, dy in outline]
-            faces = [tuple(range(8)), tuple(reversed(range(8, 16)))]
-            faces += [(j, j + 8, (j + 1) % 8 + 8, (j + 1) % 8) for j in range(8)]
-            mesh = bpy.data.meshes.new("garden_stepping_slab")
-            mesh.from_pydata(vertices, [], faces)
-            mesh.update()
-            ob = bpy.data.objects.new("%s_slab_%d_%d" % (name, ix, iy), mesh)
-            bpy.context.collection.objects.link(ob)
-            mesh.materials.append(stone_materials[variation % len(stone_materials)])
-
-
 build_model(GARDEN["atriumStonesModel"])
-for i, prt in enumerate(x for x in els["saunaPath"]["parts"] if x["kind"] == "rect" and x.get("role") != "saunaLanding"):
-    level_paving("saunaPath_%d" % i, prt, lambda x, y: route_height(SITE_TERRAIN, x, y))
 if not DETAILS_PATH:
     build_model(GARDEN["terraceDeckModel"])
 
@@ -1316,7 +1263,7 @@ for si, sp in enumerate(STEP_STONES):
 # no separate parking pad — the driveway polygon already covers the parking bay
 
 # ---------------- pond ----------------
-if not DETAILS_PATH:
+if not DETAILS_PATH and _pond:
     pe = next(x for x in els["pond"]["parts"] if x["kind"] == "ellipse")
     add_cyl("pond_water", pe["cx"], pe["cy"], POND_WATER_Z - 0.02, 1.0, 0.04, MAT["water"],
             sx=pe["rx"] * 0.82, sy=pe["ry"] * 0.82, verts=48)
@@ -1338,6 +1285,8 @@ if not DETAILS_PATH:
 fc = next(x for x in els["firePit"]["parts"] if x["kind"] == "circle")
 fz = GARDEN["firepitModel"]["floorHeight"]
 firepit_collection = build_model(GARDEN["firepitModel"])
+build_model(GARDEN["oakStepsModel"])
+build_model(GARDEN["diningStepsModel"])
 FIRE_OBJECTS = [firepit_collection.objects[part["name"]]
                 for part in GARDEN["firepitModel"]["parts"] + GARDEN["firepitModel"]["lights"]
                 if part.get("category") == "fire"]
@@ -1388,6 +1337,8 @@ pg = first_rect(els["pergola"])
 pgcx, pgcy = rect_center(pg)
 pgz = GARDEN["pergolaModel"]["floorHeight"]
 build_model(GARDEN["pergolaModel"])
+for rack in GARDEN.get("woodsheds", []):
+    build_model(rack)
 greenhouse_collection = build_model(GARDEN["greenhouseModel"])
 bpy.context.view_layer.update()
 greenhouse_top = max((ob.matrix_world @ Vector(corner)).z for ob in greenhouse_collection.objects
@@ -1763,7 +1714,7 @@ if not DETAILS_PATH:
         place_plant(ROSE_LIB, "rose%d" % i, px, py, 0.9 + random.random() * 0.4, zoff=-0.02)
 
 
-    build_model(GARDEN["pergolaRoses"])
+
     build_model(GARDEN["cotoneasterModel"])
 
 
@@ -1982,11 +1933,7 @@ def circles_of(el_id):
     return [(p["cx"], p["cy"]) for p in e["parts"] if p["kind"] == "circle"]
 
 
-path_lights = circles_of("pathLights") or [
-    (23.0, 26.15), (26.8, 26.15), (30.6, 26.15), (34.4, 26.7),  # driveway north edge
-    (9.25, 4.5), (9.25, 6.7),  # sauna path
-    (24.8, 22.7),  # terrace SE corner
-]
+path_lights = circles_of("pathLights")
 garden_spots = circles_of("gardenSpots") or [(41.5, 33.5), (33.5, 13.2), (25.0, 5.6)]
 
 for i, (lx, ly) in enumerate(path_lights):

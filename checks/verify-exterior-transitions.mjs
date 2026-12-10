@@ -43,8 +43,10 @@ const plinth=HousePlinth.build(house,2.465,()=>1.925),meshes=plinth.parts.map(p=
 });
 const sight=new THREE.Raycaster(new THREE.Vector3(15.03,2.515,6.8),new THREE.Vector3(0,0,1),0,1);
 assert.equal(sight.intersectObjects(meshes).length,0,'Physical plinth must not obstruct the north floor-level window');
-sight.ray.origin.x=14;
-assert(sight.intersectObjects(meshes).length>0,'Adjacent plinth retains its approved height');
+sight.ray.origin.x=14;sight.ray.origin.y=2.415;
+assert(sight.intersectObjects(meshes).length>0,'Adjacent plinth reaches just below the finished floor');
+sight.ray.origin.y=2.475;
+assert.equal(sight.intersectObjects(meshes).length,0,'Plinth top stays at the finished floor, under every window');
 const down=new THREE.Raycaster(new THREE.Vector3(15.03,3,7.155),new THREE.Vector3(0,-1,0));
 assert(Math.abs(down.intersectObjects(meshes)[0].point.y-2.465)<1e-6,'Plinth remains below the window threshold');
 assert(readFileSync(new URL('../unreal/export.mjs',import.meta.url),'utf8').includes("roots.push({name:'house_plinth',object:plinth})"),'House export includes the physically cut browser plinth');

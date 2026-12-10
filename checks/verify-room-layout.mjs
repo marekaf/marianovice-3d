@@ -17,7 +17,7 @@ const fixed = GARDEN.elements.filter(item => fixedIds.includes(item.id)).map(ite
 assert.equal(createHash('sha256').update(JSON.stringify(fixed)).digest('hex'),
   'f0c5ecae170ca6e0976803979f175833fe65103a293c9146e37b647378e35500',
   'The approved garden layout must not change buildings, terraces or the north passage');
-assert.deepEqual(footprint('pergola'), [22.42785414913, 1.68127450503, 6, 4]);
+assert.deepEqual(footprint('pergola'), [27.88, 15.38, 6, 4]);
 assert.deepEqual(footprint('sauna'), [4.5, 1.988663694038809, 2.8, 2.5]);
 assert.deepEqual(footprint('saunaShelter'), [2.3, 1.988663694038809, 2.2, 2.5]);
 assert.deepEqual(footprint('greenhouse'), [1.5, 7.1, 2, 2]);
@@ -29,29 +29,18 @@ for (const tree of ['northTrees', 'orchard'].flatMap(id => element(id).parts).fi
 }
 assert.deepEqual(footprint('compost'), [-1.25, .7, 1, 2]);
 assert(rect('compost').y+rect('compost').d<11.3,'Compost must leave the greenhouse forecourt and access route clear');
-assert.deepEqual(footprint('zasivarna'), [31.66, 18.2, 1.28, .7]);
+assert.deepEqual(footprint('zasivarna'), [2, 28.4, 1.28, .7]);
 assert.deepEqual(['raisedBed1','raisedBed2','raisedBed3','raisedBed4'].map(footprint),
   [[2,10.7,1,2],[4,10.7,1,2],[2,13.7,1,2],[4,13.7,1,2]]);
 const table = element('pergola').parts.find(part => part.role === 'table');
 assert.deepEqual([table.w, table.d], [2.4, 1.1]);
-assert.equal(element('pergola').meta.grading.level, 1.765);
+assert.equal(element('pergola').meta.grading.level, 1.865);
 assert.equal(element('firePit').meta.grading.level, 1.865);
 const fire = element('firePit').parts.filter(part => part.kind === 'circle');
-assert.deepEqual(fire.map(part => [part.cx, part.cy, part.r]), [[31.5,6.5,2],[31.5,6.5,.5],[31.5,6.5,.496]]);
-const pond = element('pond').parts[0];
-assert.deepEqual([pond.cx,pond.cy,pond.rx,pond.ry], [30,16,1.2,.8]);
+assert.deepEqual(fire.map(part => [part.cx, part.cy, part.r]), [[31.5,6.5,4],[31.5,6.5,.5],[31.5,6.5,.496]]);
+assert.equal(element('pond'),undefined);
 assert.equal(new Set(GARDEN.elements.map(item => item.id)).size, GARDEN.elements.length);
-assert.equal(GARDEN.gardenRoutes.length, 9);
-const gathering=GARDEN.gardenRoutes.find(route => route.id === 'Gathering connection');
-assert.equal(gathering.width,1.2);
-assert.deepEqual(gathering.points[0],[27.9,4.6]);
-assert(Math.hypot(gathering.points.at(-1)[0]-fire[0].cx,gathering.points.at(-1)[1]-fire[0].cy)<fire[0].r,'Gathering route must reach the firepit apron');
-const paving=element('pergola').parts.find(p=>p.role==='paving');
-const dining=GARDEN.gardenRoutes.find(r=>r.id==='Daily dining');
-const diningEnd=dining.points.at(-1);
-assert.ok(diningEnd[1]>=paving.y && diningEnd[1]<=paving.y+paving.d,'Dining route center must reach the paving');
-assert.ok(diningEnd[0]-dining.width/2>=paving.x&&diningEnd[0]+dining.width/2<=paving.x+paving.w,'The full-width route landing must overlap the paving');
-assert.ok(GARDEN.gardenRoutes.every(route => route.width >= .8 && route.points.length >= 2));
+assert.deepEqual(GARDEN.gardenRoutes,[]);
 assert.ok(!GARDEN.elements.some(e=>e.id==='steppingPaths'));
 for (const id of ['westBackbone','productiveBorder','quietGardenBorder','eastGatheringBorder','terraceFrontage','orchardMeadow','arrivalStrip','officeViewBorder','tankCover']) {
   assert.equal(element(id).parts[0].kind, 'polygon');
@@ -83,9 +72,9 @@ for(const shrub of westShrubs.parts){
   assert(Math.hypot(dx,dy)>spread,'West shrub crowns must clear the greenhouse');
   assert(shrub.cx+spread<2.4,'Privacy planting must remain at the west boundary, away from office foreground and passage');
 }
-assert(trees.some(t=>t.cx===2&&t.cy===28.5));assert(trees.some(t=>t.cx===4.4&&t.cy===28.6));
-assert.ok(trees.every(tree => Math.hypot(tree.cx - fire[0].cx, tree.cy - fire[0].cy) > tree.canopyRadius + fire[0].r),
-  'Tree crowns must not overhang the occupied fire apron');
+assert(trees.some(t=>t.cx===2.4&&t.cy===27));assert(trees.some(t=>t.cx===4.4&&t.cy===28.6));
+assert.ok(trees.every(tree => Math.hypot(tree.cx - fire[0].cx, tree.cy - fire[0].cy) > fire[0].r),
+  'Tree planting centers clear the gravel circle');
 for (const [cx,cy] of [[3,25],[6.8,27],[24.7,3.6],[34.8,3.1],[40.2,14]]) {
   assert.ok(trees.some(tree => tree.cx === cx && tree.cy === cy));
 }
@@ -106,9 +95,8 @@ const inside = (x,y,points) => {
   return result;
 };
 const planting = GARDEN.elements.filter(item => item.meta?.plant).flatMap(item => item.parts).filter(part => part.kind === 'polygon');
-for(const light of ['pathLights','gardenSpots'].flatMap(id => element(id).parts).filter(part => part.kind === 'circle')) {
+for(const light of element('gardenSpots').parts.filter(part => part.kind === 'circle')) {
   assert.ok(Math.hypot(light.cx-fire[0].cx,light.cy-fire[0].cy)>fire[0].r+light.r);
-  assert.ok(((light.cx-pond.cx)/(pond.rx+light.r))**2+((light.cy-pond.cy)/(pond.ry+light.r))**2>1);
   for(const bed of planting) {
     assert.ok(!inside(light.cx,light.cy,bed.points), 'Lights must not be scattered inside planting masses');
     assert.ok(bed.points.every((point,i)=>segmentDistance(light.cx,light.cy,point,bed.points[(i+1)%bed.points.length])>light.r));

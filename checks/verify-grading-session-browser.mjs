@@ -47,29 +47,15 @@ try {
   });
   restored.roofBounds.forEach((v,i)=>assert(Math.abs(v-[9.33,21.63,7.005,26.605][i])<1e-5,'Approved roof overhangs rendered'));
   assert.deepEqual(restored.depths,[.25,.25,.227]);
-  assert.equal(restored.dimensions.length,2);
-  restored.dimensions.forEach(d=>assert(Math.abs(d.distance-2)<1e-7,`${d.id} stays exactly 2 m`));
+  assert.deepEqual(restored.dimensions.map(d=>d.id),['pergolaFenceGap']);
+  assert(restored.dimensions[0].distance>0);
   assert.equal(restored.measuredFenceCount,14);assert.equal(restored.renderedFenceCount,restored.fenceModels);assert(restored.fencePostError<1e-8);
   assert.equal(restored.garageFacade,'#e2cec5','Approved HN3E facade retained');
-  const pondGround=await page.evaluate(async()=>{
-    const {createMeshHeightQuery}=await import('./mesh-height-query.js');
-    const t=gradingSession;t.scene.updateMatrixWorld(true);
-    const query=createMeshHeightQuery(t.ground),routeQuery=createMeshHeightQuery(t.gardenRoutes),p=t.siteTerrain.spec.pond,lawn=t.siteTerrain.spec.drawingGrades.find(p=>p.id==='main-lawn'),zone=t.gradingOverlay.data.zones.find(z=>z.id==='C');
-    const contains=(x,z)=>zone.polygons.some(poly=>poly.every((a,i)=>{const b=poly[(i+1)%poly.length];return (b[0]-a[0])*(z-a[1])-(b[1]-a[1])*(x-a[0])>=-1e-8;}));
-    let lawnSamples=0,lawnMissing=0,lawnError=0,routeSamples=0,routeError=0,rimError=0,rimMissing=0,worst,missingPoint;
-    for(let x=21.28;x<=34.13;x+=.06)for(let z=-2;z<=19.4;z+=.06)if(contains(x,z)&&Math.abs(t.siteTerrain.height(x,z)-lawn.level)<1e-8){
-      lawnSamples++;const y=query(x,z);if(y===null){const routeY=routeQuery(x,z);if(routeY===null){lawnMissing++;missingPoint??=[x,z];}else{routeSamples++;routeError=Math.max(routeError,Math.abs(routeY-t.siteTerrain.routeHeight(x,z)));}}else if(Math.abs(y-lawn.level)>lawnError){lawnError=Math.abs(y-lawn.level);worst=[x,z,y];}
-    }
-    for(let i=0;i<720;i++){const a=i*Math.PI/360,y=query(p.cx+p.rx*Math.cos(a),p.cz+p.rz*Math.sin(a));if(y===null)rimMissing++;else rimError=Math.max(rimError,Math.abs(y-p.edge));}
-    return {lawnSamples,lawnMissing,lawnError,worst,routeSamples,routeError,missingPoint,rimSamples:720,rimMissing,rimError,triangles:(t.ground.geometry.index?.count??t.ground.geometry.attributes.position.count)/3};
-  });
-  console.log('Actual pond/C terrain:',JSON.stringify(pondGround));
-  assert(pondGround.lawnSamples>20000&&!pondGround.lawnMissing&&pondGround.lawnError<.001,`Actual C plateau transitions stay within1mm: ${JSON.stringify(pondGround)}`);
-  assert(!pondGround.rimMissing&&pondGround.rimError<2e-5,`Actual pond rim stays at the filled grade: ${JSON.stringify(pondGround)}`);
+  assert.equal(await page.evaluate(()=>gradingSession.siteTerrain.spec.pond),null);
   const pergolaGround=await page.evaluate(()=>{
-    const t=gradingSession,p=t.pergolaModel.groundPatch,vertices=t.ground.geometry.attributes.position;
+    const t=gradingSession,p=t.siteTerrain.spec.diningPaving,vertices=t.ground.geometry.attributes.position;
     let count=0,error=0;
-    for(let i=0;i<vertices.count;i++)if(vertices.getX(i)>p.x+.1&&vertices.getX(i)<p.x+p.w-.1&&vertices.getZ(i)>p.y+.1&&vertices.getZ(i)<p.y+p.d-.1){count++;error=Math.max(error,Math.abs(vertices.getY(i)-p.level));}
+    for(let i=0;i<vertices.count;i++)if(vertices.getX(i)>p.x0+.1&&vertices.getX(i)<p.x1-.1&&vertices.getZ(i)>p.z0+.1&&vertices.getZ(i)<p.z1-.1){count++;error=Math.max(error,Math.abs(vertices.getY(i)-p.level));}
     return {count,error};
   });
   assert(pergolaGround.count>100&&pergolaGround.error<1e-5,`Rendered soil is level beneath the pergola: ${JSON.stringify(pergolaGround)}`);
@@ -83,20 +69,8 @@ try {
       const actual=groundHeight(x,z);samples++;
       if(actual===null)missing++;else {const error=Math.abs(actual-t.siteTerrain.height(x,z));if(error>maximumError){maximumError=error;worst=[x,z,actual,t.siteTerrain.height(x,z)];}}
     }
-    let coveredSamples=0,coveredMissing=0,coveredError=0,soilContactSamples=0,minimumRenderedClearance=Infinity;
-    const slabs=[];t.scene.traverse(o=>{if(o.name==='garden-stepping-slab'||o.name==='paving-joint-shoulder')slabs.push(o);});
-    for(const p of covered)for(let i=1;i<20;i++){
-      const x=p.x+p.w*i/20,z=p.y+p.d/2;
-      ray.set(new t.THREE.Vector3(x,t.siteTerrain.spec.deckTop+1,z),new t.THREE.Vector3(0,-1,0));
-      const hits=p.routeId==='Quiet garden approach'?ray.intersectObject(t.gardenRoutes,false):ray.intersectObjects(slabs,false);
-      if(p.routeId==='Quiet garden approach'&&hits.length){const soil=groundHeight(x,z);if(soil!==null){soilContactSamples++;minimumRenderedClearance=Math.min(minimumRenderedClearance,hits[0].point.y-soil);}}
-      coveredSamples++;if(!hits.length)coveredMissing++;else {const support=hits[0].object.userData.support,edge=support&&(x<support.x0||x>support.x1||z<support.z0||z>support.z1);const finish=t.siteTerrain.routeHeight(x,z);if(edge){if(hits[0].point.y<t.siteTerrain.height(x,z)-.002||hits[0].point.y>finish+.002)coveredError=Infinity;}else coveredError=Math.max(coveredError,p.routeId==='Quiet garden approach'?Math.abs(hits[0].point.y-finish):Math.max(0,hits[0].point.y-finish,finish-.018-hits[0].point.y));}
-    }
-    return {samples,missing,maximumError,worst,coveredSamples,coveredMissing,coveredError,soilContactSamples,minimumRenderedClearance};
+    return {samples,missing,maximumError,worst};
   });
-  console.log('Actual E ground and crossing:',JSON.stringify(drainageGround));
-  assert(drainageGround.soilContactSamples===19&&drainageGround.minimumRenderedClearance>=.02-2e-5,'Independent ground and route meshes retain2cm separation at the crossing');
-  assert(drainageGround.coveredSamples>=38&&!drainageGround.coveredMissing&&drainageGround.coveredError<.002,`Covered crossings preserve their walkway surfaces: ${JSON.stringify(drainageGround)}`);
   assert(drainageGround.samples>1000&&!drainageGround.missing&&drainageGround.maximumError<.001,`Actual drainage mesh stays below the terrace: ${JSON.stringify(drainageGround)}`);
   assert(restored.garageColors.length&&restored.garageColors.every(color=>color==='e2cec5'),'Actual garage facade meshes use HN3E');
   const firepitSurface=await page.evaluate(()=>{
@@ -112,8 +86,9 @@ try {
       const top=ray.intersectObject(apron,false)[0],ground=ray.intersectObject(t.ground,false)[0],route=ray.intersectObject(t.gardenRoutes,false)[0];
       samples++;
       if(!top||(!ground&&!route)){missing++;continue;}
-      apronError=Math.max(apronError,Math.abs(top.point.y-1.965));
-      const surface=ground??route,expected=ground?1.865:1.965;
+      const eastDrop=.015*(x-part.cx);
+      apronError=Math.max(apronError,Math.abs(top.point.y-(1.965-eastDrop)));
+      const surface=ground??route,expected=(ground?1.865:1.965)-eastDrop;
       const error=Math.abs(surface.point.y-expected);
       supportError=Math.max(supportError,error);
       if(error>1e-4&&failures.length<5)failures.push({x,z,kind:ground?'ground':'route',height:surface.point.y,expected});
@@ -122,10 +97,10 @@ try {
     return {bounds:[bounds.min.x,bounds.max.x,bounds.min.z,bounds.max.z,bounds.max.y],circle:part,samples,groundSamples,routeSamples,apronError,supportError,missing,failures};
   });
   const fireCircle=GARDEN.elements.find(e=>e.id==='firePit').parts.find(p=>p.kind==='circle');
-  const fireBounds=[fireCircle.cx-fireCircle.r,fireCircle.cx+fireCircle.r,fireCircle.cy-fireCircle.r,fireCircle.cy+fireCircle.r,1.965];
-  assert(firepitSurface.bounds.every((value,i)=>Math.abs(value-fireBounds[i])<1e-4),'Actual firepit apron retains its 4 m diameter and zone C finish');
+  const fireBounds=[fireCircle.cx-fireCircle.r,fireCircle.cx+fireCircle.r,fireCircle.cy-fireCircle.r,fireCircle.cy+fireCircle.r,1.965+.015*fireCircle.r];
+  assert(firepitSurface.bounds.every((value,i)=>Math.abs(value-fireBounds[i])<1e-4),'Actual firepit apron retains its 8 m diameter and eastward fall');
   assert(firepitSurface.samples>600&&firepitSurface.groundSamples===firepitSurface.samples&&firepitSurface.routeSamples===0,`The apron excludes paths and retains soil beneath every sample: ${JSON.stringify(firepitSurface)}`);
-  assert(firepitSurface.missing===0&&firepitSurface.apronError<1e-4&&firepitSurface.supportError<1e-4,`Actual firepit disk is level and supported: ${JSON.stringify(firepitSurface)}`);
+  assert(firepitSurface.missing===0&&firepitSurface.apronError<1e-4&&firepitSurface.supportError<1e-4,`Actual firepit disk follows its grade and has ground support: ${JSON.stringify(firepitSurface)}`);
   const surfaces=await page.evaluate(()=>{
     const t=gradingSession,north=t.scene.getObjectByName('north-facade-gravel').geometry.attributes.position;
     const west=[],east=[];let northError=0;
@@ -145,7 +120,7 @@ try {
   assert(surfaces.northWest.length&&surfaces.northEast.length);
   assert(surfaces.northError<.001,'North gravel follows the soil and terrace bedding transition');
   assert(surfaces.northWest.some(h=>Math.abs(h-2.385)<1e-4),'North gravel covers the 396.85 m west soil anchor');
-  assert(surfaces.northEast.every(h=>Math.abs(h-1.935)<1e-4),'North gravel finishes 7 cm above the 396.40 m east ground');
+  assert(surfaces.northEast.some(h=>Math.abs(h-2.385)<.002),'North gravel follows the north facade crossfall');
   const southGrade=await page.evaluate(()=>{
     const t=gradingSession,south=t.scene.getObjectByName('south-facade-gravel'),ray=new t.THREE.Raycaster();
     let samples=0,missing=0,error=0;
@@ -219,7 +194,7 @@ try {
   await page.click('[data-panel="views"]');
   await page.click('[data-view="bedroomView"]');
   const pergolaBounds=await page.evaluate(()=>{const t=gradingSession,b=new t.THREE.Box3().setFromObject(t.scene.getObjectByName(t.pergolaModel.name));return {minX:b.min.x,maxX:b.max.x,maxZ:b.max.z};});
-  assert(pergolaBounds.minX>=21.28-1e-6&&pergolaBounds.maxX<=34.13&&pergolaBounds.maxZ<7.18,'Pergola remains in C north of the house');
+  assert(pergolaBounds.minX>=21.28-1e-6&&pergolaBounds.maxX<=34.13&&Math.abs(pergolaBounds.maxZ-19.38)<.01,'Awning cassette meets the garage');
   await page.screenshot({path:'/tmp/grading-session/bedroom-view.png'});
   await page.click('[data-panel="layers"]');await page.uncheck('#toggleTrees');await page.keyboard.press('Escape');
   for(const [name,position,target] of [

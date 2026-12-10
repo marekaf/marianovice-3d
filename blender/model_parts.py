@@ -38,10 +38,11 @@ def material(name, spec):
         grain.inputs["Roughness"].default_value = 0.65
         links.new(mapping.outputs["Vector"], grain.inputs["Vector"])
         ramp = nodes.new("ShaderNodeValToRGB")
+        low, high = (0.94, 1.03) if spec.get("finish") == "solid-oak" else (0.72, 1.18)
         ramp.color_ramp.elements[0].position = 0.18
-        ramp.color_ramp.elements[0].color = (*(c * 0.72 for c in color), 1)
+        ramp.color_ramp.elements[0].color = (*(c * low for c in color), 1)
         ramp.color_ramp.elements[1].position = 0.82
-        ramp.color_ramp.elements[1].color = (*(min(c * 1.18, 1) for c in color), 1)
+        ramp.color_ramp.elements[1].color = (*(min(c * high, 1) for c in color), 1)
         links.new(grain.outputs["Fac"], ramp.inputs["Fac"])
         links.new(ramp.outputs["Color"], shader.inputs["Base Color"])
         bump = nodes.new("ShaderNodeBump")

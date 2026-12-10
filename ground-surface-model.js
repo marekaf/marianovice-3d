@@ -82,12 +82,12 @@ export const GroundSurfaceModel = {
     grain.wrapS = grain.wrapT = THREE.RepeatWrapping;
     grain.minFilter = grain.magFilter = THREE.LinearFilter;
     grain.needsUpdate = true;
-    const material = new THREE.MeshStandardMaterial({ color: 0xdfe6d8, map: grassTexture, roughness: 1 });
+    const material = new THREE.MeshStandardMaterial({ color: 0xf4f1ea, map: grassTexture, roughness: 1 });
     material.onBeforeCompile = shader => {
       shader.uniforms.bedMask = { value: mask };
       shader.uniforms.soilGrain = { value: grain };
       shader.uniforms.groundBounds = { value: new THREE.Vector4(x0, z0, width, depth) };
-      shader.uniforms.soilColor = { value: new THREE.Color('#766b55') };
+      shader.uniforms.soilColor = { value: new THREE.Color('#9b927f') };
       shader.vertexShader = 'varying vec2 vGroundXZ;\n' + shader.vertexShader;
       shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvGroundXZ = position.xz;');
       shader.fragmentShader = 'uniform sampler2D bedMask;\nuniform sampler2D soilGrain;\nuniform vec4 groundBounds;\nuniform vec3 soilColor;\nvarying vec2 vGroundXZ;\n' + shader.fragmentShader;

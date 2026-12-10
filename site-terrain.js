@@ -81,6 +81,7 @@ const SiteTerrain = (() => {
       const easing=Math.min(p.easing??0,length/2),area=v=>v/2-easing*Math.sin(Math.PI*v/easing)/(2*Math.PI);
       const progress=easing?(u<easing?area(u):u>length-easing?length-easing-area(length-u):u-easing/2)/(length-easing):u/length;
       level=route.levels[0]+(route.levels.at(-1)-route.levels[0])*progress;
+      if(p.steps)level=route.levels[0]+(route.levels.at(-1)-route.levels[0])*Math.floor(u/length*p.steps+1e-9)/p.steps;
     }
     if(route.startRect){const d=rectDistance(route.startRect,x,z);level=route.levels[0]+(level-route.levels[0])*smoothstep(d/(route.startBlend??.6));}
     if(route.endCircle){const p=route.endCircle,d=Math.max(0,Math.hypot(x-p.cx,z-p.cz)-p.radius);level=route.levels.at(-1)+(level-route.levels.at(-1))*smoothstep(d/(route.endBlend??.6));}
@@ -136,10 +137,15 @@ const SiteTerrain = (() => {
   }
   function drawingHeight(spec,x,z,skipBank=false) {
     let h=naturalHeight(spec,x,z);
-    const apply=(p,level)=>{const d=rectDistance(p,x,z);if(p.gradingMode==='blend'){if(d<p.blend)h=level+(h-level)*smoothstep(d/p.blend);}else h=gradeEnvelope(h,level,p.bankSlope??.4,d);};
+    const apply=(p,level)=>{const d=rectDistance(p,x,z);if(p.gradingMode==='blend'){if(d<p.blend)h=level+(h-level)*smoothstep(d/p.blend);}else if(p.gradingMode==='cut')h=Math.min(h,gradeEnvelope(h,level,p.bankSlope??.4,d));else h=gradeEnvelope(h,level,p.bankSlope??.4,d);};
     for(const p of spec.drawingGrades){const dx=Math.max(0,Math.min(p.x1-p.x0,x-p.x0));let level=p.level+(p.fallX??0)*dx;if(p.southLevel!==undefined)level+=(p.southLevel+(p.southFallX??0)*dx-level)*Math.max(0,Math.min(1,(z-p.z0)/(p.z1-p.z0)));apply(p,level);}
     if(spec.drivewayProfile){const p=spec.drivewayProfile,d=polygonDistance(p.points,x,z);h=gradeEnvelope(h,drivewayFinish(spec,x,z)-p.surfaceOffset,.4,d);}
-    for(const p of spec.gatheringPads??[]){const d=p.radius===undefined?rectDistance(p,x,z):Math.max(0,Math.hypot(x-p.cx,z-p.cz)-p.radius);h=gradeEnvelope(h,p.level,.4,d);}
+    for (const p of spec.gatheringPads ?? []) {
+      const circular = p.radius !== undefined;
+      const distance = circular ? Math.max(0, Math.hypot(x-p.cx, z-p.cz)-p.radius) : rectDistance(p,x,z);
+      const level = circular ? p.level + (p.fallX ?? 0)*(x-p.cx) : p.level;
+      h = gradeEnvelope(h,level,.4,distance);
+    }
     for(const p of spec.protectedPads??[])apply(p,p.level+(p.fallX??0)*Math.max(0,Math.min(p.x1-p.x0,x-p.x0)),p.blend??1);
     for(const p of spec.finishPads)if(!outsideEastDeck(spec,p,x,z))apply(p,p.level,p.blend);
     for(const strip of [...spec.drainageStrips.slice(1),spec.drainageStrips[0]]){const d=rectDistance(strip,x,z),slope=.4+.8*(1-smoothstep(Math.max(0,z-(spec.westBank.endZ??spec.westPlatform.z1))/2))*(1-smoothstep((x-strip.x0)/.5));h=gradeEnvelope(h,drainageLevel(strip,x,z),slope,d);}
@@ -149,22 +155,93 @@ const SiteTerrain = (() => {
     for(const p of spec.gatheringPads??[]){if(p.radius===undefined)apply(p,p.level,.3);}
     for(const strip of spec.drainageStrips){const d=rectDistance(strip,x,z);if(d<.2){let clear=minRectDistance(spec.finishPads,x,z);for(const route of spec.routeProfiles){const sample=routeSample(route,x,z);clear=Math.min(clear,Math.max(0,sample.distance-route.width/2));}h+=(drainageLevel(strip,x,z)-h)*(1-smoothstep(d/.2))*smoothstep(clear/.5);}}
     for(const p of spec.protectedPads.filter(p=>['north-facade','south-facade','heat-pump-service'].includes(p.id)).sort((a,b)=>(a.id==='heat-pump-service')-(b.id==='heat-pump-service'))){const d=rectDistance(p,x,z);if(d<p.blend){const level=p.level+(p.fallX??0)*Math.max(0,Math.min(p.x1-p.x0,x-p.x0));h+=(gradeEnvelope(h,level,p.bankSlope??.4,d)-h)*(1-smoothstep(d/p.blend));}}
-    const pond=spec.pond,r=Math.hypot((x-pond.cx)/pond.rx,(z-pond.cz)/pond.rz);
+    const pond=spec.pond;
+    if(pond){const r=Math.hypot((x-pond.cx)/pond.rx,(z-pond.cz)/pond.rz);
     if(r<1)h=Math.min(h,pond.edge-pond.depth*.5*(1+Math.cos(r*Math.PI)));
-    else if(r<1.5)h=Math.min(h,pond.edge+(h-pond.edge)*smoothstep((r-1)/.5));
-    if(spec.benchPad){const p=spec.benchPad,d=Math.hypot(Math.max(p.x0-x,0,x-p.x1)/p.blend,Math.max(p.z0-z,0)/p.blend,Math.max(z-p.z1,0)/p.southBlend);if(d<1)h=p.level+(h-p.level)*smoothstep(d);}
+    else if(r<1.5)h=Math.min(h,pond.edge+(h-pond.edge)*smoothstep((r-1)/.5));}
+    if(spec.benchPad){const p=spec.benchPad,d=Math.hypot(Math.max(p.x0-x,0,x-p.x1)/p.blend,Math.max(p.z0-z,0)/p.blend,Math.max(z-p.z1,0)/p.southBlend);if(p.bankSlope)h=gradeEnvelope(h,p.level,p.bankSlope,rectDistance(p,x,z));else if(d<1)h=p.level+(h-p.level)*smoothstep(d);}
     if(spec.houseExcavation){const p=spec.houseExcavation,d=polygonDistance(p.points,x,z);if(d<p.blend)h=Math.min(h,p.level+(h-p.level)*smoothstep(d/p.blend));}
     if(spec.drivewayProfile){const p=spec.drivewayProfile,d=polygonDistance(p.points,x,z),level=drivewayFinish(spec,x,z)-p.surfaceOffset;h=Math.min(h,gradeEnvelope(h,level,.4,d));}
     const c=spec.carportSurface;if(c)apply(c,c.finishNorth+(c.finishSouth-c.finishNorth)*Math.max(0,Math.min(1,(z-c.z0)/(c.z1-c.z0)))-.04,.3);
     h=retainedSoilHeight(spec,h,x,z);
     for(const p of [spec.gateRunback,spec.wicketLanding].filter(Boolean)){const d=polygonDistance(p.points,x,z);if(d<p.blend)h=p.level+(h-p.level)*smoothstep(d/p.blend);}
+    if(skipBank)return h;
     const west=spec.westPlatform;
     const endBlend=(1-smoothstep(Math.max(west.z0-z,0,z-(spec.westBank.endZ??west.z1))/1.5));
-    if(!skipBank&&x>=west.x1&&x<west.x1+spec.westBank.width){const bank=spec.westBank,foot=drawingHeight(spec,west.x1+bank.width,z,true),crest=drawingHeight(spec,west.x1,z,true),target=crest+(foot-crest)*(x-west.x1)/bank.width;h+=(target-h)*endBlend;}
-    if(skipBank)return h;
+    if(x>=west.x1&&x<west.x1+spec.westBank.width){const bank=spec.westBank,foot=drawingHeight(spec,west.x1+bank.width,z,true),crest=drawingHeight(spec,west.x1,z,true),target=crest+(foot-crest)*(x-west.x1)/bank.width;h+=(target-h)*endBlend;}
+    const approach = spec.saunaApproach;
+    if (approach) {
+      const distance = rectDistance(approach, x, z);
+      if (distance < approach.blend) {
+        const level = Math.max(approach.outletLevel, approach.level + Math.max(0, x - approach.x0) * approach.fallX + (z - approach.z0) * approach.fallZ);
+        h += (level - h) * (1 - smoothstep(distance / approach.blend));
+      }
+    }
+    const band = spec.northBand;
+    if (band && z > .4 && z < band.z1 + .6 && x > band.x0 - 3 && x < band.x1 + 1) {
+      const outletX = Math.max(band.x0, Math.min(band.outletEastX ?? band.x0, (band.outletDiagonal ?? band.x0 + z) - z));
+      const fallToOutlet = band.outletDepth * (1 - smoothstep((x - outletX) / (band.facadeX - outletX)));
+      const level = band.level + band.fallNorth * (Math.min(z, band.z1) - band.z1) - fallToOutlet;
+      const side = Math.max(outletX - x, 0, x - band.x1);
+      const shoulder = .26 - .17 * smoothstep((z - 6.1) / .95);
+      const distance = Math.hypot(side, Math.max(0, z - band.z1));
+      const target = z < band.z0 ? Math.min(h, level + shoulder * side)
+        : gradeEnvelope(h, level, shoulder, distance);
+      const blend = smoothstep((z - .4) / .6) * (1 - smoothstep(Math.max(0, z - band.z1) / .6))
+        * (1 - smoothstep(Math.max(0, x - band.x1))) * (1 - smoothstep(Math.max(0, outletX - x - 1) / 2));
+      h += (target - h) * blend;
+    }
+    const east = spec.eastBand;
+    if (east) {
+      const distance = rectDistance(east, x, z);
+      if (distance < .6) {
+        const eastLevel = east.level - east.fallEast * Math.max(0, x - east.x0);
+        const northLevel = east.level + band.fallNorth * Math.min(0, z - east.z0);
+        const target = Math.min(eastLevel, northLevel);
+        h += (target - h) * (1 - smoothstep(distance / .6));
+      }
+    }
+    const flank = spec.diningBank;
+    if (flank && x >= flank.x0 && x < flank.x1+1.1) {
+      const along = Math.min(1,(x-flank.x0)/(flank.x1-flank.x0));
+      const distance = Math.hypot(Math.max(flank.z0-z,0,z-flank.z1), Math.max(0,x-flank.x1));
+      const grade = flank.top + (flank.bottom-flank.top)*along - .04;
+      const soil = spec.eastTerraceRetainedSoil;
+      const clearance = soil && z>flank.z1 ? smoothstep((soil.z0-.04-z)/(soil.z0-.04-flank.z1)) : 1;
+      h += Math.min(0,grade-h)*(1-smoothstep(distance/1.1))*clearance;
+    }
+    for (const landing of [spec.diningLanding,spec.atriumLanding]) {
+      if (!landing) continue;
+      const distance = rectDistance(landing,x,z);
+      if (distance < .25) h += (landing.level-h)*(1-smoothstep(distance/.25));
+    }
+    if (spec.diningPaving) {
+      const p = spec.diningPaving;
+      const inside = Math.min(x-p.x0,p.x1-x,z-p.z0,p.z1-z);
+      if (inside>0) h += (p.level-h)*smoothstep(inside/.06);
+    }
+    for (const bank of spec.atriumBanks ?? []) {
+      const along = Math.max(bank.z0-z, 0, z-bank.z1);
+      const across = Math.max(bank.x0-.65-x,0,x-bank.x0);
+      if (along < .60 && across < (x < bank.x0 ? 1.4 : bank.x1-bank.x0)) {
+        const courtWeight = spec.productiveCourt ? smoothstep(rectDistance(spec.productiveCourt,x,z)/.3) : 1;
+        const weight = courtWeight*(1-smoothstep(along/.60))*(1-smoothstep(across/(x < bank.x0 ? 1.4 : bank.x1-bank.x0)));
+        h += Math.max(0,bank.level-h)*weight;
+      }
+    }
+    for(const p of spec.stepCuts??[]){const d=rectDistance(p,x,z);h=Math.min(h,p.level+p.bankSlope*d);}
     let fenceWeight=0,fenceLevel=0,fenceDistance=1;
-    for(const segment of spec.fixedFences?.segments??[]){const a=segment.start,b=segment.end,dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz))),bx=a[0]+dx*t,bz=a[1]+dz*t,d=Math.hypot(x-bx,z-bz),width=Math.max(.1,Math.min(spec.boundaryBankWidth,minRectDistance(spec.boundaryGradePads??[spec.westPlatform],bx,bz)));if(d<1e-9)return naturalHeight(spec,x,z);if(d<width){const w=(1-d/width)/(d*d);fenceLevel+=naturalHeight(spec,bx,bz)*w;fenceWeight+=w;fenceDistance=Math.min(fenceDistance,d/width);}}
+    const westFenceBanks=[];
+    for(const segment of spec.fixedFences?.segments??[]){
+      const a=segment.start,b=segment.end,dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz))),bx=a[0]+dx*t,bz=a[1]+dz*t,d=Math.hypot(x-bx,z-bz);
+      if(d<1e-9)return naturalHeight(spec,x,z);
+      const level=naturalHeight(spec,bx,bz);
+      if(segment.earthBank || (a[0]<west.x0&&b[0]<west.x0)){westFenceBanks.push({level,d});continue;}
+      const width=Math.max(.1,Math.min(spec.boundaryBankWidth,minRectDistance(spec.boundaryGradePads??[west],bx,bz)));
+      if(d<width){const w=(1-d/width)/(d*d);fenceLevel+=level*w;fenceWeight+=w;fenceDistance=Math.min(fenceDistance,d/width);}
+    }
     if(fenceWeight)h=fenceLevel/fenceWeight+(h-fenceLevel/fenceWeight)*fenceDistance;
+    for(const {level,d} of westFenceBanks)h=gradeEnvelope(h,level,.5,d);
     return h;
   }
   function routeHeight(spec,x,z) {
@@ -232,8 +309,8 @@ const SiteTerrain = (() => {
       const d = rectDistance(p, x, z);
       if (d < p.blend) h = Math.min(h, p.level + (h - p.level) * smoothstep(d / p.blend));
     }
-    const pond = spec.pond;
-    const prr = Math.sqrt(((x - pond.cx) / pond.rx) ** 2 + ((z - pond.cz) / pond.rz) ** 2);
+    const pond = spec.pond ?? {cx:0,cz:0,rx:1,rz:1,edge:Infinity,depth:0,absent:true};
+    const prr = pond.absent ? Infinity : Math.sqrt(((x - pond.cx) / pond.rx) ** 2 + ((z - pond.cz) / pond.rz) ** 2);
     if (!spec.continuousGrading && prr < 1.3) {
       if (prr <= 1) h = Math.min(h, pond.edge - pond.depth * 0.5 * (1 + Math.cos(prr * Math.PI)));
       else h = Math.min(h, pond.edge + ((spec.continuousGrading ? h : base) - pond.edge) * smoothstep((prr - 1) / 0.3));
@@ -307,16 +384,16 @@ const SiteTerrain = (() => {
     }
     for(const strip of spec.drainageStrips??[])h=Math.min(h,drainageLevel(strip,x,z)+(strip.bankSlope??.45)*rectDistance(strip,x,z));
     const outer=pond.bankOuter??1.3;
-    if(spec.regionalGrades)h=Math.max(h,pond.edge-.4*Math.max(0,Math.hypot(x-pond.cx,z-pond.cz)-Math.max(pond.rx,pond.rz)));
+    if(spec.regionalGrades&&!pond.absent)h=Math.max(h,pond.edge-.4*Math.max(0,Math.hypot(x-pond.cx,z-pond.cz)-Math.max(pond.rx,pond.rz)));
     const pondOuter=spec.continuousGrading&&z<pond.cz?outer+((pond.northBankOuter??outer)-outer)*Math.max(0,(pond.cz-z)/(pond.rz*prr||1))**16:outer;
-    if(spec.regionalGrades && prr>1)h=Math.min(h,pond.edge+.4*(prr-1)*Math.min(pond.rx,pond.rz));
+    if(spec.regionalGrades && prr>1 && !pond.absent)h=Math.min(h,pond.edge+.4*(prr-1)*Math.min(pond.rx,pond.rz));
     else if(spec.continuousGrading&&prr<pondOuter) {
       if(prr<=1)h=Math.min(h,pond.edge-pond.depth*.5*(1+Math.cos(prr*Math.PI)));
       else h=Math.min(h,pond.edge+(h-pond.edge)*smoothstep((prr-1)/(pondOuter-1)));
     }
     if(spec.gateRunback&&rectDistance(polygonBounds(spec.gateRunback.points),x,z)<spec.gateRunback.blend){const p=spec.gateRunback,d=polygonDistance(p.points,x,z);if(d<p.blend)h=p.level+(h-p.level)*smoothstep(d/p.blend);}
     if(spec.wicketLanding&&rectDistance(polygonBounds(spec.wicketLanding.points),x,z)<spec.wicketLanding.blend){const p=spec.wicketLanding,d=Math.hypot(polygonDistance(p.points,x,z),polygonDistance(p.boundary,x,z));if(d<p.blend)h=p.level+(h-p.level)*smoothstep(d/p.blend);}
-    if(spec.benchPad){const p=spec.benchPad,d=Math.hypot(Math.max(p.x0-x,0,x-p.x1)/p.blend,Math.max(p.z0-z,0)/p.blend,Math.max(z-p.z1,0)/p.southBlend);if(d<1)h=p.level+(h-p.level)*smoothstep(d);}
+    if(spec.benchPad){const p=spec.benchPad,d=Math.hypot(Math.max(p.x0-x,0,x-p.x1)/p.blend,Math.max(p.z0-z,0)/p.blend,Math.max(z-p.z1,0)/p.southBlend);if(p.bankSlope)h=gradeEnvelope(h,p.level,p.bankSlope,rectDistance(p,x,z));else if(d<1)h=p.level+(h-p.level)*smoothstep(d);}
     if(spec.productiveCourt&&spec.productiveCourt.mode!=='level') {
       const p=spec.productiveCourt,weight=productiveInfluence(p,x,z);
       if(weight) {
@@ -364,12 +441,12 @@ const SiteTerrain = (() => {
       ...[groundPatches.pergola, groundPatches.greenhouse, groundPatches.raisedBeds].map(patchRect),
     ];
     // Pond basin — smooth bowl carved to the pond's downhill edge level.
-    const ellipse = garden.elements.find(e => e.id === 'pond').parts.find(p => p.kind === 'ellipse');
-    const edge = Math.min(...Array.from({ length: 16 }, (_, i) => {
+    const ellipse = garden.elements.find(e => e.id === 'pond')?.parts.find(p => p.kind === 'ellipse');
+    const edge = !ellipse ? null : Math.min(...Array.from({ length: 16 }, (_, i) => {
       const a = i / 16 * Math.PI * 2;
       return naturalHeight({ plane, surveySurface: options.surveySurface }, ellipse.cx + Math.cos(a) * ellipse.rx, ellipse.cy + Math.sin(a) * ellipse.ry);
     }));
-    const pond = { cx: ellipse.cx, cz: ellipse.cy, rx: ellipse.rx, rz: ellipse.ry, edge, depth: 0.55 };
+    const pond = ellipse ? { cx: ellipse.cx, cz: ellipse.cy, rx: ellipse.rx, rz: ellipse.ry, edge, depth: 0.55 } : null;
     // Fill pads — excess site soil placed FLAT under a structure. Flat over the whole footprint,
     // sloping down only on the +x (garden) side; nothing on the other sides so it never bleeds into
     // the carport. Applied AFTER the cuts so an adjacent cut's blend can't clip the flat pad (no gaps).
@@ -394,7 +471,9 @@ const SiteTerrain = (() => {
     const addBenchPad=()=>{
       const model=typeof module!=='undefined'?require('./hidden-bench-model.js').HiddenBenchModel:HiddenBenchModel;
       const patch=model.groundPatch(garden,(x,z)=>height(spec,x,z));
-      spec.benchPad={...patchRect(patch),southBlend:patch.southBlend};
+      const padBpv = garden.elements.find(e => e.id === 'zasivarna').meta?.padBpv;
+      if (Number.isFinite(padBpv) && Number.isFinite(options.houseFFL)) patch.level = options.houseFFL + padBpv - 397;
+      spec.benchPad={...patchRect(patch),southBlend:patch.southBlend,bankSlope:.45};
     };
     if (options.surveySurface || Number.isFinite(options.houseFFL)) {
       if (!Number.isFinite(options.houseFFL)) throw new Error('Survey grading requires a finite house finished-floor datum');
@@ -438,6 +517,9 @@ const SiteTerrain = (() => {
           id:e.id,bankSlope:e.id==='eastTerrace'?.48:e.id==='westTerrace'?.45:.4,finish:['sauna','saunaShelter','saunaPath'].includes(e.id)?spec.saunaFinish:options.houseFFL,level:(['sauna','saunaShelter','saunaPath'].includes(e.id)?spec.saunaFinish:options.houseFFL)-.12,
           x0: p.x, z0: p.y, x1: p.x + p.w, z1: p.y + p.d, blend: e.id==='eastTerrace'?1:.5,
         })));
+      const approach = garden.elements.find(e => e.id === 'saunaPath')?.meta?.grading;
+      if (approach) spec.saunaApproach = { ...approach, level: spec.saunaFinish + approach.landingOffset,
+        outletLevel: options.houseFFL + garden.gradingPlan.northLink.bpv - 397 };
       spec.protectedPads = [{ ...patchRect(groundPatches.garage), bankSlope: .4 }];
       const greenhouse=patchRect(groundPatches.greenhouse),beds=patchRect(groundPatches.raisedBeds);
       spec.productiveCourt={...beds,mode:'level',finish:groundPatches.raisedBeds.level+.06,greenhouseFinish:groundPatches.greenhouse.level+.04,aisles:[],greenhouse};
@@ -446,19 +528,19 @@ const SiteTerrain = (() => {
       spec.southGravel={x0:10.48,x1:21.28,startDepth:.07,endDepth:.04,service:service?patchRect(service):null,serviceBlend:.15};
       spec.protectedPads.push({id:'south-facade',x0:10.48,z0:26.43,x1:21.28,z1:27.45,level:options.houseFFL-.15,fallX:-.40/10.8,blend:1,bankSlope:.4});
       if(service)spec.protectedPads.push({...patchRect({...service,level:options.houseFFL-.55}),id:'heat-pump-service',blend:1.2,bankSlope:.4});
-      spec.protectedPads.push({id:'north-facade',x0:10.48,z0:6.43,x1:21.28,z1:7.18,level:options.houseFFL-.15,fallX:-.45/10.8,blend:1,bankSlope:.4});
+      spec.protectedPads.push({id:'north-facade',x0:10.48,z0:6.43,x1:21.28,z1:7.18,level:options.houseFFL-.15,fallX:garden.gradingPlan?.northLink?0:-.45/10.8,blend:1,bankSlope:.4});
       const fireElement=garden.elements.find(e=>e.id==='firePit');
       const fire=fireElement.parts.find(p=>p.kind==='circle');
       const gathering=groundPatches.pergola;
       if(spec.fixedFences&&gathering.fenceBankSlope)spec.fixedFences.levelPads=[{...patchRect(gathering),bankSlope:gathering.fenceBankSlope}];
       const fireLevel=fireElement.meta?.grading?.level??gathering.level;
       const fireFinished=fireLevel+(fireElement.meta?.grading?.surfaceOffset??0)+.008;
-      spec.pond.northBankOuter=Math.max(1.3,(pond.cz-fire.cy-fire.r)/pond.rz);
+      if(pond){spec.pond.northBankOuter=Math.max(1.3,(pond.cz-fire.cy-fire.r)/pond.rz);
       spec.pond.bankOuter=3;
-      spec.pond.edge=garden.gradingPlan?options.houseFFL+garden.gradingPlan.mainLawnBpv-397:groundPatches.garage.level;
+      spec.pond.edge=garden.gradingPlan?options.houseFFL+garden.gradingPlan.mainLawnBpv-397:groundPatches.garage.level;}
       const gatheringLink=(garden.gardenRoutes??[]).find(r=>r.id==='Gathering connection');
       spec.gatheringPads=[{...patchRect(gathering),blend:4},
-        {cx:fire.cx,cz:fire.cy,radius:fire.r,level:fireLevel,blend:2.4}];
+        {cx:fire.cx,cz:fire.cy,radius:fire.r,level:fireLevel,fallX:garden.gradingPlan ? fireElement.meta?.grading?.fallX ?? 0 : 0,blend:2.4}];
       const dining=(garden.gardenRoutes??[]).find(r=>r.id==='Daily dining');
       if(dining)spec.bankReview.push({id:'dining-corner',label:'Terrace-to-pergola planted approach bank',
         bounds:[Math.min(...dining.points.map(p=>p[0]))-1.3,Math.max(...dining.points.map(p=>p[0]))+1.3,Math.min(...dining.points.map(p=>p[1]))-1.3,Math.max(...dining.points.map(p=>p[1]))+1.3],
@@ -542,6 +624,12 @@ const SiteTerrain = (() => {
       spec.carportSurface={x0:21.28,x1:27.63,z0:19.4,z1:26.45,finishNorth:options.houseFFL-.51,finishSouth:options.houseFFL-.52};
       if(garden.gradingPlan){
       const plan=garden.gradingPlan,platform=plan.westPlatform;
+      const diningRun = garden.elements.find(e => e.id === 'diningSteps').parts.find(p => !p.role);
+      const pergolaPaving = garden.elements.find(e => e.id === 'pergola').parts.find(p => p.role === 'paving');
+      spec.diningPaving = {...patchRect(pergolaPaving),level:gathering.level};
+      spec.diningLanding = { x0:diningRun.x+diningRun.w, x1:pergolaPaving.x, z0:diningRun.y, z1:diningRun.y+diningRun.d,
+        level:gathering.level+.085 };
+
       const eastApron=plan.eastTerraceApron,eastDeck=spec.finishPads.find(p=>p.id==="eastTerrace");
       if(eastApron&&eastDeck){
         spec.eastTerraceApron={id:"east-terrace-apron",x0:eastDeck.x1,x1:eastDeck.x1+eastApron.width,z0:eastDeck.z0,z1:eastDeck.z1,level:options.houseFFL+eastApron.levelOffset,bankSlope:eastApron.bankSlope};
@@ -561,7 +649,30 @@ const SiteTerrain = (() => {
         {id:'west-counterfall-transition',x0:platform.x,x1:platform.x+platform.w,z0:westEnd,z1:westEnd+counterfall.transitionDepth,level:spec.westPlatform.level,southLevel:westLow,southFallX:counterfallSlope},
         {id:'west-counterfall-strip',x0:platform.x,x1:platform.x+platform.w,z0:westEnd+counterfall.transitionDepth,z1:westEnd+counterfall.transitionDepth+counterfall.stripDepth,level:westLow,fallX:counterfallSlope},
         ...spec.protectedPads.filter(p=>['north-facade','south-facade'].includes(p.id)),
+        ...(plan.northLink?.rects??[]).map((r,i)=>({...patchRect(r),id:`north-link-${i}`,level:options.houseFFL+plan.northLink.bpv-397})),
+        ...(plan.southwestCut?[{...patchRect(plan.southwestCut),id:'southwest-cut',gradingMode:'cut',level:options.houseFFL+plan.southwestCut.bpv-397,bankSlope:plan.southwestCut.bankSlope}]:[]),
+        {...spec.diningLanding,id:'dining-lower-landing',bankSlope:.4},
       ];
+      const parking=garden.elements.find(e=>e.id==='eastParking')?.parts.find(p=>p.kind==='polygon');
+      if(parking){const xs=parking.points.map(p=>p[0]),zs=parking.points.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.min(Math.max(...parking.points.filter(p=>p[0]===x1).map(p=>p[1])),Math.max(...parking.points.filter(p=>p[0]===x0).map(p=>p[1])));
+        spec.drawingGrades.push({id:'east-parking',x0,x1,z0,z1,level:drivewayFinish(spec,(x0+x1)/2,z1)-spec.drivewayProfile.surfaceOffset,bankSlope:.4});}
+      spec.diningBank = { ...patchRect(diningRun), top:options.houseFFL, bottom:spec.diningLanding.level };
+      const oak = garden.elements.find(e => e.id === 'atriumSteps');
+      const oakRun = oak.parts.find(p => p.kind === 'rect' && !p.role);
+      const westLevel = options.houseFFL + oak.meta.topBpv - 397;
+      spec.atriumBanks = oak.parts.filter(p => p.role === 'cheekWall' && p.d > p.w)
+        .map(p => ({...patchRect(p), level:westLevel}));
+      spec.atriumLanding = {x0:oakRun.x+oakRun.w,x1:oakRun.x+oakRun.w+.35,z0:oakRun.y,z1:oakRun.y+oakRun.d,level:westLevel-oak.meta.steps*oak.meta.rise};
+      spec.atriumBanks.push({x0:oakRun.x,x1:oakRun.x+.05,z0:oakRun.y,z1:oakRun.y+oakRun.d,level:westLevel});
+      spec.stepCuts=garden.elements.filter(e=>['atriumSteps','diningSteps'].includes(e.id)).map(steps=>{const r=steps.parts.find(p=>p.kind==='rect'&&!p.role),inset=(steps.meta.steps*steps.meta.rise+.05)/4+.01;
+        return {id:steps.id,x0:r.x+inset,x1:r.x+r.w-.02,z0:r.y+inset,z1:r.y+r.d-inset,level:options.houseFFL+steps.meta.topBpv-397-steps.meta.steps*steps.meta.rise-.05,bankSlope:4};});
+      if (plan.northLink?.fallNorth) {
+        const link = plan.northLink;
+        const facade = spec.protectedPads.find(p => p.id === 'north-facade');
+        spec.northBand = { ...patchRect(link.rects[0]), x0: link.outletX, outletEastX:link.outletEastX, outletDiagonal:link.outletDiagonal, facadeX: facade.x0,
+          level: options.houseFFL + link.bpv - 397, fallNorth: link.fallNorth, outletDepth: link.outletDepth };
+        if (link.rects[1] && link.fallEast) spec.eastBand = { ...patchRect(link.rects[1]), level: spec.northBand.level, fallEast: link.fallEast };
+      }
       spec.boundaryGradePads=spec.drawingGrades.filter(p=>p.id.startsWith('west-'));
       }
       const pondProfile=spec.routeProfiles.find(r=>r.id==='Pond approach');
