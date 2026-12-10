@@ -5,8 +5,8 @@ The two eye-level pictures use the same camera at the northeast corner. The revi
 | Picture | Drawing and visual check |
 | --- | --- |
 | [North side before](north-eye-before.png) | C.4 and D.1.1b_202. The original pergola partly obscures the north wall. The exposed northeast plinth is visible. |
-| [North side after](north-eye-after-v7.png) | D.1.1b_202. The northeast plinth and the offset gable openings match the capture. Gravel reaches the far corner at the proposed level. |
-| [North side from above](north-side-v10.png) | D.1.1b_101 and D.1.1b_202. The house corner, gable openings and sauna position match. Planting partly obscures the planks. |
+| [North side after](north-eye-after-v8.png) | D.1.1b_202. A narrow strip of Marmolit is visible below the white plaster. Its top follows the finished floor at the far opening. |
+| [North side from above](north-side-v11.png) | D.1.1b_101 and D.1.1b_202. The Marmolit meets the threshold at the base of the gable. The lower side window, upper gable window and sauna follow the capture. |
 | [Sauna walk](sauna-walk-v7.png) | C.4. The 80 × 20 cm light grey concrete planks are set across the walk, with 15 mm gravel joints. The planks fan around a 1.30 m radius bend and meet the timber landing. Dimensions are estimated from the reference photograph. |
 | [West atrium](atrium-steps-v7.png) | D.1.1b_101. Two single-piece oak timbers cross the atrium opening between stone cheeks. The terrace boards at both lower corners sit at ground level. |
 | [North retaining wall at the atrium](atrium-north-wall-v2.png) | C.4 and D.1.1b_101. The upper garden meets the cap at 397.50 m along the 7.9 m run. The lower gravel reveals the masonry face on the house side. |
@@ -17,9 +17,9 @@ The two eye-level pictures use the same camera at the northeast corner. The revi
 | [Garage awning retracted](garage-awning-closed-v1.png) | Same camera and plan. The wall cassette closes above the open dining area. |
 | [Dining steps](dining-steps-v9.png) | D.1.1b_101. Two single-piece oak steps, each 3.9 m long, meet the east deck flush at 397.000 m Bpv, with exposed timber ends facing the gravel. They descend toward the dining terrace. The entry and living-room portal stay on their drawing walls. |
 | [East terrace joint](east-deck-joint-v1.png) | D.1.1b_101. Looking along the terrace edge, the top face of the oak continues the deck plane. The lower tread is 25 cm below. |
-| [Dry wood near the entrance](dry-wood-v2.png) | D.1.1b_101 and lobby 1.01 plan. The 1.35 × 0.45 × 1.55 m rack sits on the upper paved recess between the east portal and the main door. Both openings and the entrance stairs are clear. |
+| [Dry wood near the entrance](dry-wood-v3.png) | D.1.1b_101 and lobby 1.01 plan. The rack stands on the upper landing between the portal and main door. The Marmolit ends at the entrance threshold. |
 | [Fresh wood screen at the firepit](fresh-wood-v2.png) | C.4 and D.1.1b_101. The open-sided 2.40 × 0.85 × 1.75 m rack faces the seats from just beyond the north edge of the mlat. The approach from the dining terrace is open. |
 | [East parking](parking-east-v6.png) | C.4 and D.1.1b_101. Gravel lies east of the garage, with its blank east wall and the utility covers visible. The roofed log screen is visible beyond the dining terrace. |
 | [Overhead](top-v9.png) | C.4 and D.1.1b_101. The house, garage, atrium, sauna, awning and beds match the model footprints. Doors are out of frame. |
-| [Southeast overview](aerial-se-v10.png) | C.4 and D.1.1b_101. The east deck meets the house at one level, with the separate dining steps toward the dining terrace. |
-| [Northwest overview](aerial-nw-v13.png) | C.4 and D.1.1b_101. A continuous low stone wall meets each end of the oak flight. Gravel separates the steps from the atrium deck and extends around the dining terrace. |
+| [Southeast overview](aerial-se-v11.png) | C.4 and D.1.1b_101. Plain gravel separates the east terrace steps, garage dining court and circular firepit area. |
+| [Northwest overview](aerial-nw-v17.png) | C.4 and D.1.1b_101. The two wall runs end at opposite ends of one oak flight. Gravel and low planting separate the stonework from the west deck. |

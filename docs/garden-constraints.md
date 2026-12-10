@@ -18,7 +18,7 @@
 - The north-side terrain connects the east and west terraces without the intervening dip. The proposed gravel grade falls 2% north along the north facade and 2% east beside window W8. The west swale turns north through the gravel beside the sauna walk.
 
 - Lower the southwest high ground and place the iron-red HAY Palissade dining bench on the remaining mound. Preserve its 1.28 × 0.70 m footprint and level mineral pad beneath all four feet.
-- Each oak step in both atriums is one solid piece across its full 3.9 m length and 70 cm depth.
+- Each oak step at the east terrace and west atrium is one solid piece across its full 3.9 m length and 70 cm depth.
 - Two 3.9 m long oak sitting steps with 70 cm treads and 25 cm rises meet the east terrace deck directly and descend toward the dining terrace. The deck boards and the upper oak tread share the 397.00 m Bpv finished level across the full joint. Grade gravel around the exposed ends.
 - Two oak sitting steps connect the west atrium to the upper garden. Each has a 30 cm rise, a 70 cm going and a length of 3.9 m. Marek approved these dimensions on 9 December 2026. The stonework extending north of the west atrium steps retains the upper garden. Grade the soil to the wall cap at 397.50 m Bpv.
 - The parking and car-washing space east of the garage uses gravel reinforced with geocells, clear of the rain tank and water-supply chamber.
