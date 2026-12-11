@@ -1,1 +1,8 @@
 Render the attached previous view as a finished architectural photograph. Match its camera, crop, geometry, openings and ground levels exactly. Look south along the west wing, with white plaster and two tall dark-framed openings on the left above a flush narrow deck. Keep the low gravel planting strip and continuous 7.9 m dry stone wall on the right, with a shaded masonry face toward the house, cap level with the upper garden at 397.50 m. End it at the two oak steps. Keep the raised beds, birch and wire fence. Natural summer daylight, detailed materials and soft contact shadows. Retain the plain blue background through the fence. No extra objects, people, lettering, logos or overlays.
+
+For this re-render the attached prior final supplies all geometry and camera references described above. Keep its exact crop, improve natural light, contact shadows, foliage and realistic material detail. Return one finished photograph without text.
+
+Use the preceding result as the reference for this edit.
+
+Edit only the two short visible oak step tops in the gap in the middle distance of the stone wall. Remove the plank lines, making each a smooth single solid oak surface with no grooves or cuts. Preserve wall, deck and gravel exactly.
+For this re-render the attached prior final supplies all geometry and camera references described above. Keep its exact crop, preserve lighting and textures. Return one finished photograph without text.
