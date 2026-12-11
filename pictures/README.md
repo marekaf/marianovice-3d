@@ -43,7 +43,7 @@ Photoreal pictures made from model views with `scripts/pictures`. Camera, sizes 
 - `bathroom-v1-shower.jpg`: the walk-in shower: glass screen, black concealed mixer and hand shower, linear drain.
 - `bedroom-v1-eye.jpg`: main bedroom: upholstered headboard with a hidden light line, sage-green linen.
 - `bedroom-v1-windowseat.jpg`: the bedroom window seat between tall wardrobes.
-- `office-v1-acoustics-door.jpg`: office 1.05 from the door toward the window: desk with a 49" monitor, sim rig beside it, wall cubes, three LEGO glass cabinets, green armchair and footstool in the window corner, with acoustic treatment: a white 1.2 x 1.2 m ceiling cloud over the desk, a 60 x 120 cm panel on the window wall, four 120 x 60 cm panels above the cabinets and one behind the armchair, a 170 x 240 cm wool rug.
+- `office-v1-acoustics-door.jpg`: office 1.05 from the door toward the window: desk with a 49" monitor, sim rig beside it, wall cubes, three LEGO glass cabinets, green armchair and footstool in the window corner, with acoustic treatment: a white 1.2 x 1.2 m ceiling cloud over the desk, a narrow panel behind the armchair to the left of the window, a 60 x 120 cm panel to its right, four 120 x 60 cm panels above the cabinets, a 170 x 240 cm wool rug.
 - `office-v1-acoustics-window.jpg`: office 1.05 from the window toward the door: panels either side of the door, corner bass traps, the cloud, the rug.
 - `office108-v2-door.jpg`: office 1.08 from the door toward the garden window: oak-top adjustable desk at 66 cm with the four-compartment shelf above, the 2.1 m beige linen sofa with the cat, reading lamp, vegetable beds and greenhouse outside.
 - `office108-v1-sofa.jpg`: office 1.08, the sofa corner with the cat, the reading lamp and the window.
@@ -84,7 +84,7 @@ Each matching `.prompt.txt` describes the candidate. Use the previous picture as
 | `living-v1-cathedral.jpg` | 102 | Open roof over living area. Doors and furniture outside view. Rafter spacing cannot be scaled. |
 | `living-v3-overview.jpg` | 101, TV table | East slider, sofa facing south, four cabinet columns in two rows, stove beside lobby door. |
 | `living-v3-seated.jpg` | 101, TV table | Four equal columns in two rows, TV centered, stove right. Glazing at left. Door outside view. |
-| `office-v1-acoustics-door.jpg` | 101, study 1.05 | West glazing about 54% of wall against 52% drawn. Chair and footstool left, simulator right, four panels over cases. |
+| `office-v1-acoustics-door.jpg` | 101, study 1.05 | OK. Facing west, the chair side, O3a and desk side span about 15%, 53% and 32% of the wall against 50, 160 and 100 cm on the plan. One panel on each side of O3a and four above the cases. |
 | `office-v1-acoustics-window.jpg` | 101, study 1.05 | D04 on east wall between absorbers. Frame appears wider than 80 cm leaf. Simulator hides left floor line. |
 | `office108-v1-desk.jpg` | 101, office 1.08 | Desk on south wall, four cubbies, O3b to right. Desk masks near corner. |
 | `office108-v1-sofa.jpg` | 101, office 1.08 | Sofa fills about three quarters of north wall, lamp at west end. Door outside view. |
