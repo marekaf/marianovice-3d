@@ -11,3 +11,5 @@ Natural summer daylight, realistic material texture, restrained architectural ph
 The gravel band maintains its height along the white wall and falls gently toward the garden. Keep the entire foreground clear gravel. The short curved walk in the distance connects only the house corner and the timber sauna landing. Match its width, the smooth bend and the close-set narrow pale concrete planks laid across each leg. Thin fine-gravel joints run between the planks. Preserve the north plinth, openings and planting.
 
 Treat the exact white-to-dark boundary at the foot of the facade as a surveyed line. A thin dark mineral plinth ends flush with interior finished floor 397.000, at threshold height. Copy the tiny exposed strip pixel for pixel. Preserve white plaster directly above thresholds and the low exposed base against gravel.
+
+For this re-render the attached prior final supplies all geometry and camera references described above. Keep its exact crop, improve natural light, contact shadows, foliage and realistic material detail. Return one finished photograph without text.
