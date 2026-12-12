@@ -93,7 +93,7 @@ try{
     h.frame();
     const rig=r.scene.getObjectByName('VR player');
     return {head:h.head(),scale:rig.scale.toArray(),floor:rig.position.y,
-      spawn:[r.localHouseData.originPlot.x+6,r.houseTerrainY+1.65,r.localHouseData.originPlot.z+10.3],
+      spawn:[r.localHouseData.originPlot.x+5.30,r.houseTerrainY+1.65,r.localHouseData.originPlot.z+10.3],
       hidden:r.hidden.every(object=>!object.visible),shown:r.shown.every(object=>object.visible),shadows:r.renderer.shadowMap.enabled,controls:r.controls.enabled,renderCalls:h.renderCalls};
   });
   assert.deepEqual(entry.scale,[1,1,1],'VR retains metre scale');
@@ -129,9 +129,9 @@ try{
       h.frame();
       return marker.visible;
     }
-    const spawnClear=aim(6,10.3);
+    const spawnClear=aim(5.30,10.3),sideTable=aim(6,10.3);
     let destination=null;const probes=[];
-    for(const [x,z]of [[6,10.8],[5.5,10.8],[5.5,10.3],[6,10.3]]){
+    for(const [x,z]of [[6,10.8],[5.5,10.8],[5.3,11.1]]){
       if(aim(x,z)){destination=marker.position.clone();break;}
       const ray=new r.THREE.Raycaster(new r.THREE.Vector3(o.x+x,r.houseTerrainY+1.8,o.z+z),new r.THREE.Vector3(0,-1,0),0,2);
       const meshes=[];r.scene.traverseVisible(object=>{if(object.isMesh)meshes.push(object);});
@@ -143,10 +143,11 @@ try{
     const landed=h.head(),wall=r.localHouseData.intWalls[0];
     const wallTarget=aim((wall.a[0]+wall.b[0])/2,(wall.a[1]+wall.b[1])/2,3.5);
     const beforeBlocked=h.head();controller.dispatchEvent({type:'select'});h.frame();
-    return {found:true,spawnClear,destination:destination.toArray(),landed,wallTarget,beforeBlocked,afterBlocked:h.head()};
+    return {found:true,spawnClear,sideTable,destination:destination.toArray(),landed,wallTarget,beforeBlocked,afterBlocked:h.head()};
   });
   assert(teleport.found,`Controller ray finds a clear landing on actual furnished-house floor geometry: ${JSON.stringify(teleport)}`);
   console.log(JSON.stringify({teleport}));
+  assert.equal(teleport.sideTable,false,'The side table blocks the old landing point');
   assert(teleport.spawnClear,'Initial living-room spawn has clear standing space on the actual floor geometry');
   assert(Math.hypot(teleport.landed[0]-entry.head[0],teleport.landed[2]-entry.head[2])>=.49,'Teleport changes tracked head position rather than accepting a no-op');
   for(const axis of [0,2])assert(Math.abs(teleport.landed[axis]-teleport.destination[axis])<1e-7,'Trigger places tracked head above the chosen floor point');

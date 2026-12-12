@@ -48,9 +48,11 @@ export function loftInteriorModel(data) {
       tube(`${name}_${i}`, start, end, diameter / 2, material);
     }
   };
-  const rack = { x0: 5.72, z0: 16.95, x1: 6.95, z1: 18.54, height: 2.17375 };
+  const gym = data.rooms.find(room => room.id === '2.02');
+  const cx = (gym.x0 + gym.x1) / 2;
+  const rack = { x0: cx - .615, z0: gym.z1 - 1.59, x1: cx + .615, z1: gym.z1, height: 2.17375 };
   footprints.push({ name: 'ATX PRX-720', ...rack, source: 'Owned rack, documented 123 × 159 × 215 cm', provisional: false });
-  box('rack_rubber_mat', 5.18, 16.83, .00375, 2.35, 1.83, .02, 'rubber');
+  box('rack_rubber_mat', cx - 1.175, gym.z1 - 1.83, .00375, 2.35, 1.83, .02, 'rubber');
   const rackFloor = .02375;
   for (const [i, x] of [rack.x0, rack.x1 - .07].entries()) for (const [j, z] of [rack.z0, rack.z1 - .07].entries()) {
     box(`rack_upright_${i}_${j}`, x, z, rackFloor, .07, .07, 2.15, 'equipment');
@@ -64,18 +66,18 @@ export function loftInteriorModel(data) {
     box(`rack_side_base_${i}`, x, rack.z0, rackFloor + .035, .07, 1.59, .07, 'equipment');
     box(`rack_side_top_${i}`, x, rack.z0, rackFloor + 2.08, .07, 1.59, .07, 'equipment');
     box(`rack_safety_${i}`, x + (i ? -.065 : .065), rack.z0 + .07, rackFloor + .64, .05, 1.45, .05, 'steel');
-    box(`rack_jcup_back_${i}`, x + (i ? -.016 : .016), rack.z0 - .018, 1.235, .055, .035, .18, 'equipment');
-    box(`rack_jcup_saddle_${i}`, x + (i ? -.016 : .016), rack.z0 - .105, 1.30, .055, .12, .028, 'rubber');
-    box(`rack_jcup_lip_${i}`, x + (i ? -.016 : .016), rack.z0 - .105, 1.30, .055, .018, .06, 'equipment');
+    box(`rack_jcup_back_${i}`, x + (i ? -.016 : .016), rack.z1 - .088, 1.235, .055, .035, .18, 'equipment');
+    box(`rack_jcup_saddle_${i}`, x + (i ? -.016 : .016), rack.z1 - .175, 1.30, .055, .12, .028, 'rubber');
+    box(`rack_jcup_lip_${i}`, x + (i ? -.016 : .016), rack.z1 - .175, 1.30, .055, .018, .06, 'equipment');
   }
-  box('rack_rear_brace', rack.x0, rack.z1 - .07, rackFloor + .045, 1.23, .07, .07, 'equipment');
-  cylinder('rack_pullup_bar', [6.335, 17.12, rackFloor + 2.1], .0135, 1.16, 'equipment', 'x');
-  for (let i = 0; i < 2; i++) beam(`rack_neutral_grip_${i}`, [6.1 + i * .47, 17.02, rackFloor + 2.1], [6.1 + i * .47, 17.27, rackFloor + 2.1], .027, .027);
-  cylinder('rack_barbell_shaft', [6.335, 16.90, 1.345], .014, 2.2, 'steel', 'x');
+  box('rack_rear_brace', rack.x0, rack.z0, rackFloor + .045, 1.23, .07, .07, 'equipment');
+  cylinder('rack_pullup_bar', [cx, rack.z1 - .17, rackFloor + 2.1], .0135, 1.16, 'equipment', 'x');
+  for (let i = 0; i < 2; i++) beam(`rack_neutral_grip_${i}`, [cx - .235 + i * .47, rack.z1 - .07, rackFloor + 2.1], [cx - .235 + i * .47, rack.z1 - .32, rackFloor + 2.1], .027, .027);
+  cylinder('rack_barbell_shaft', [cx, rack.z1 - .285, rackFloor + .677], .014, 2.2, 'steel', 'x');
   for (const sign of [-1, 1]) {
-    cylinder(`rack_barbell_sleeve_${sign}`, [6.335 + sign * .88, 16.90, 1.345], .025, .40, 'steel', 'x');
-    for (let plate = 0; plate < 2; plate++) cylinder(`rack_plate_${sign}_${plate}`, [6.335 + sign * (.74 + plate * .038), 16.90, 1.345], plate ? .18 : .225, .032, 'rubber', 'x');
-    cylinder(`rack_collar_${sign}`, [6.335 + sign * .84, 16.90, 1.345], .044, .045, 'accent', 'x');
+    cylinder(`rack_barbell_sleeve_${sign}`, [cx + sign * .88, rack.z1 - .285, rackFloor + .677], .025, .40, 'steel', 'x');
+    for (let plate = 0; plate < 2; plate++) cylinder(`rack_plate_${sign}_${plate}`, [cx + sign * (.74 + plate * .038), rack.z1 - .285, rackFloor + .677], plate ? .18 : .225, .032, 'rubber', 'x');
+    cylinder(`rack_collar_${sign}`, [cx + sign * .84, rack.z1 - .285, rackFloor + .677], .044, .045, 'accent', 'x');
   }
   const bike = { x0: 8.22, z0: 16.52, x1: 9.10, z1: 18.48, height: 1.15 };
   footprints.push({ name: 'Bike and smart trainer', ...bike, provisional: true, source: 'Generic direct-drive trainer and road bike; owned models not found in notes' });
@@ -121,9 +123,9 @@ export function loftInteriorModel(data) {
     box(`attic_concrete_${xi}_${zi}`, xs[xi], zs[zi], attic.floorY - data.floorY - .0025, xs[xi + 1] - xs[xi], zs[zi + 1] - zs[zi], .0025, 'concrete', 'floorFinish');
   }
   const clearances = [
-    { name: 'Door approach', x0: 6.5, z0: 14.18, x1: 7.65, z1: 15.1, height: 2 },
+    { name: 'Door approach', x0: 6.5, z0: 14.18, x1: 7.85, z1: 15.1, height: 2 },
     { name: 'Main access', x0: 6.78, z0: 15.1, x1: 7.60, z1: 16.78, height: 2 },
-    { name: 'Rack loading and exercise', x0: 5.10, z0: 16.10, x1: 7.56, z1: 18.68, height: 2.17, sharedUse: true },
+    { name: 'Rack loading and exercise', x0: cx - 1.23, z0: 16.10, x1: cx + 1.23, z1: rack.z1, height: 2.17, sharedUse: true },
     { name: 'Bike mounting', x0: 7.8, z0: 16.4, x1: 9.3, z1: 18.65, height: 1.8, sharedUse: true },
   ];
   return { name: 'Loft room details', floorHeight: 0, parts, materials, footprints, clearances, lights: [],

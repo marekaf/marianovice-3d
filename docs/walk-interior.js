@@ -33,8 +33,8 @@ function insetFacade(mesh,wall,outline) {
 export async function buildWalkInterior(THREE,data,{buildModel,renderer,floorY,exteriorWallHeight=data.clearH,roofWallProfile,loftData,loftRoof,loftWindows}) {
   const {capRoofWall}=await import('./roof-wall-cap.js?v=0ed105086bfd');
   const [officeModule,living,bathroom,utility,stairs,led,entrance,kitchen,cathedral,electrical,records,electricalView,{RoomEnvironment}]=await Promise.all([
-    import('./office-integration.js?v=6470d827342a'),import('./living-interior.js?v=f94564ba25b4'),import('./bathroom-finishes.js?v=c47c5a356d8f'),
-    import('./utility-equipment.js?v=784544ed6b5f'),import('./stair-finishes.js?v=d0b41ddd3d2f'),import('./interior-led.js?v=e3bb81bf1b5d'),
+    import('./office-integration.js?v=6470d827342a'),import('./living-interior.js?v=b803a750047d'),import('./bathroom-finishes.js?v=c47c5a356d8f'),
+    import('./utility-equipment.js?v=675496e18ae2'),import('./stair-finishes.js?v=d0b41ddd3d2f'),import('./interior-led.js?v=e3bb81bf1b5d'),
     import('./entrance-interior.js?v=950d15af1135'),import('./kitchen-window-worktop.js?v=a0228501ff54'),import('./cathedral-interior.js?v=fec7a14e6f2f'),
     import('./electrical-model.js?v=bd3cbdabcce7'),import('./electrical-points.js?v=49df79822d9c'),import('./electrical-view.js?v=c0cc914aa8c5'),
     import('three/addons/environments/RoomEnvironment.js'),
@@ -90,7 +90,7 @@ export async function buildWalkInterior(THREE,data,{buildModel,renderer,floorY,e
       .filter(point=>point.building==='house'&&point.resolved&&!point.occupiedBy)
       .map(point=>electricalView.outletOnFinishedSurface(point,panels)));
     if(loftData){
-      const {attachWalkLoft}=await import('./walk-loft.js?v=6dd1e198592b');
+      const {attachWalkLoft}=await import('./walk-loft.js?v=97018ad0c5ec');
       const groundDoorCount=doors.length;
       house.loftFitout=await attachWalkLoft(THREE,house,loftData,{buildModel:trackedBuild,renderer,applyChampagneFloor:officeModule.applyChampagneFloor,roof:loftRoof,windowModel:loftWindows});
       house.loft=house.loftFitout.loft;

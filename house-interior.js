@@ -54,24 +54,24 @@ const HOUSE_INTERIOR = {
     { id: 'W11', face: 'court', a: [10.1, 3.95], b: [10.35, 4.40], openings: [] },                       // notch north return wall
   ],
   intWalls: [
-    { id: 'W12', a: [3.25, 0.45], b: [3.40, 3.95], openings: [{ at: 2.00, w: 0.80, h: 2.10 }] },   // 1.10 | šatna col, D09 z 2.45–3.25
-    { id: 'W13', a: [5.70, 0.45], b: [5.85, 4.20], openings: [{ at: 2.05, w: 0.90, h: 2.10 }] },   // col | 1.12, D11 z 2.50–3.40
-    { id: 'W14', a: [3.40, 2.15], b: [5.70, 2.30], openings: [{ at: 0.75, w: 0.80, h: 2.10 }] },   // 1.11 | 1.09, D10 x 4.15–4.95
-    { id: 'W15', a: [3.40, 3.45], b: [5.70, 3.55], openings: [{ at: 1.35, w: 0.90, h: 2.10 }] },   // 1.09 south, D08 x 4.75–5.65
+    { id: 'W12', a: [3.25, 0.45], b: [3.40, 3.95], openings: [{ at: 2.00, w: 0.80, h: 2.15 }] },   // 1.10 | šatna col, D09 z 2.45–3.25
+    { id: 'W13', a: [5.70, 0.45], b: [5.85, 4.20], openings: [{ at: 2.05, w: 0.90, h: 2.15 }] },   // col | 1.12, D11 z 2.50–3.40
+    { id: 'W14', a: [3.40, 2.15], b: [5.70, 2.30], openings: [{ at: 0.75, w: 0.80, h: 2.15 }] },   // 1.11 | 1.09, D10 x 4.15–4.95
+    { id: 'W15', a: [3.40, 3.45], b: [5.70, 3.55], openings: [{ at: 1.30, w: 1.00, h: 2.20 }] },   // 1.09 south, D08 x 4.70 to 5.70
     { id: 'W16', a: [0.45, 3.95], b: [3.25, 4.30], openings: [] },                                  // row wall west (350)
     { id: 'W17', a: [5.85, 3.95], b: [10.10, 4.20], openings: [] },                                  // kitchen back wall (250)
     { id: 'W18', a: [5.70, 4.20], b: [5.75, 4.80], block: true, openings: [] },                       // pillar stub at the kitchen run's west end
     { id: 'W19', a: [3.25, 3.95], b: [3.40, 5.50], openings: [] },                                  // spíž west
     { id: 'W20', a: [3.40, 5.35], b: [4.45, 5.50], openings: [] },                                  // spíž south
-    { id: 'W21', a: [4.45, 3.55], b: [4.70, 5.675], openings: [{ at: 0.50, w: 0.80, h: 2.10 }] },  // spíž east, D07 z 4.05–4.85
-    { id: 'W22', a: [4.45, 5.675], b: [4.70, 7.10], openings: [{ at: 0.175, w: 0.90, h: 2.10 }] }, // D06 z 5.85–6.75
+    { id: 'W21', a: [4.45, 3.55], b: [4.70, 5.50], openings: [{ at: 0.50, w: 0.70, h: 2.15 }] },  // spíž east, D07 z 4.05 to 4.75
+    { id: 'W22', a: [4.45, 5.50], b: [4.70, 7.10], openings: [{ at: 0.15, w: 0.90, h: 2.15 }] }, // D06 z 5.65 to 6.55
     { id: 'W23', a: [3.95, 7.10], b: [4.10, 8.30], openings: [] },                                 // nika casing, back
     { id: 'W23b', a: [3.95, 6.95], b: [4.45, 7.10], openings: [] },                                // nika casing, north band
     { id: 'W24', a: [4.70, 12.80], b: [5.70, 13.05], openings: [{ at: 0.00, w: 1.00, h: 2.20 }] }, // D05 passage under the průvlak
     { id: 'W25', a: [5.70, 12.80], b: [9.65, 13.05], openings: [] },
-    { id: 'W26', a: [4.45, 12.45], b: [4.70, 15.55], openings: [{ at: 1.20, w: 0.90, h: 2.10 }] }, // D04 z 13.65–14.55
+    { id: 'W26', a: [4.45, 12.45], b: [4.70, 15.55], openings: [{ at: 1.20, w: 0.90, h: 2.15 }] }, // D04 z 13.65–14.55
     { id: 'W27', a: [0.45, 15.55], b: [9.65, 15.80],
-      openings: [{ at: 4.35, w: 0.90, h: 2.10 }, { at: 5.50, w: 0.90, h: 2.10 }, { at: 7.60, w: 0.90, h: 2.10 }] }, // D03, D02, D01
+      openings: [{ at: 4.35, w: 0.90, h: 2.15 }, { at: 5.50, w: 0.90, h: 2.15 }, { at: 7.60, w: 0.90, h: 2.15 }] }, // D03, D02, D01
     { id: 'W28', a: [9.65, 15.35], b: [10.35, 15.80], openings: [] },                              // zádveří NE corner block
     { id: 'W29', a: [4.45, 17.00], b: [4.70, 18.80], openings: [] },
     { id: 'W30', a: [5.75, 15.80], b: [5.90, 17.15], openings: [] },                                // corridor | 1.03
@@ -106,7 +106,7 @@ const HOUSE_INTERIOR = {
     { kind: 'slab', room: 'nika', label: 'nika back panel', mat: 'carc', x0: 4.10, z0: 7.10, x1: 4.125, z1: 8.30, y0: 0.948, h: 0.54 },
     { kind: 'cab', room: 'nika', label: 'nika uppers', x0: 4.10, z0: 7.10, x1: 4.70, z1: 8.30, y0: 1.460, h: 1.040, front: 'E', modules: [0.6, 0.6], tags: ['d', 'd'], fmat: 'green' },
     { kind: 'cab', room: '1.06', label: 'TV stolek 4×650', x0: 7.05, z0: 12.38, x1: 9.65, z1: 12.80, h: 0.42, front: 'N', modules: [0.65, 0.65, 0.65, 0.65], tags: ['d', 'd', 'd', 'd'] },
-    { kind: 'slab', room: '1.06', label: 'TV', mat: 'appliance', x0: 7.62, z0: 12.75, x1: 9.08, z1: 12.80, y0: 0.72, h: 0.82 },
+    { kind: 'slab', room: '1.06', label: 'TV', mat: 'appliance', x0: 7.611, z0: 12.74, x1: 9.050, z1: 12.80, y0: 0.72, h: 0.82 },
     { kind: 'bed', room: '1.12', label: 'CORONA 2100×2130', x0: 6.47, z0: 0.45, x1: 8.57, z1: 2.58, h: 0.68 },
     { kind: 'slab', room: '1.12', label: 'noční stolek W', mat: 'wood', x0: 5.87, z0: 0.45, x1: 6.47, z1: 0.85, y0: 0.15, h: 0.35 },
     { kind: 'slab', room: '1.12', label: 'noční stolek E', mat: 'wood', x0: 8.57, z0: 0.45, x1: 9.17, z1: 0.85, y0: 0.15, h: 0.35 },
@@ -125,17 +125,18 @@ const HOUSE_INTERIOR = {
     { kind: 'cab', room: '1.01', label: 'vstup skříň 470+750', x0: 8.43, z0: 13.05, x1: 9.65, z1: 13.65, h: 2.50, front: 'S', modules: [0.47, 0.75], tags: ['d', 'd'] },
     { kind: 'slab', room: '1.01', label: 'zrcadlo vstup', mat: 'mirror', x0: 8.95, z0: 13.663, x1: 9.55, z1: 13.683, y0: 0.40, h: 1.50 },
     { kind: 'glass', room: '1.10', label: 'walk-in 980 (1.10)', x0: 0.60, z0: 1.45, x1: 1.58, z1: 1.458, h: 2.00 },  // E–W on the shower's south line, anchored to the předstěna; entry from the east
-    { kind: 'fix', type: 'bath', room: '1.10', label: 'vana Ravak FREEDOM W', x0: 2.35, z0: 0.55, x1: 3.15, z1: 2.21, h: 0.58 },
-    { kind: 'fix', type: 'wc', room: '1.10', label: 'WC 1.10', x0: 0.90, z0: 3.42, x1: 1.27, z1: 3.95, y0: 0.25, h: 0.17 },
+    { kind: 'fix', type: 'bath', room: '1.10', label: 'vana Ravak FREEDOM W', x0: 2.45, z0: 0.55, x1: 3.25, z1: 2.21, h: 0.58 },
+    { kind: 'fix', type: 'wc', room: '1.10', label: 'WC 1.10', x0: 0.715, z0: 3.42, x1: 1.085, z1: 3.95, y0: 0.25, h: 0.17 },
     { kind: 'cab', room: '1.10', label: 'umyvadlová skříň 1650', x0: 1.35, z0: 3.47, x1: 3.00, z1: 3.95, y0: 0.30, h: 0.50, front: 'N', modules: [0.825, 0.825], tags: ['d', 'd'], drawerRows: [.25, .25], handle: 'gola-c', worktop: 0.038 },
     { kind: 'fix', type: 'basin', room: '1.10', label: 'umyvadlo Vitra Geo', x0: 1.90, z0: 3.50, x1: 2.45, z1: 3.90, y0: 0.838, h: 0.13, tap: {mount:'wall',wall:'S',wallAt:3.95,height:1.05,reach:.23} },
+    { kind: 'slab', room: '1.10', label: 'radiátor 1.10', mat: 'appliance', x0: 0.46, z0: 2.752, x1: 0.515, z1: 3.172, y0: 0.30, h: 1.20 },
     { kind: 'slab', room: '1.10', label: 'zrcadlo 1.10', mat: 'mirror', x0: 1.375, z0: 3.92, x1: 2.975, z1: 3.94, y0: 1.20, h: 0.80 },
     { kind: 'glass', room: 'sprcha', label: 'walk-in 800 (sprcha)', x0: 5.70, z0: 17.85, x1: 5.708, z1: 18.65, h: 2.00 },  // across the niche mouth, anchored to W32; entry from the north
-    { kind: 'cab', room: '1.03', label: 'umyvadlová skříň', x0: 6.70, z0: 17.025, x1: 7.20, z1: 18.025, y0: 0.30, h: 0.50, front: 'W', modules: [1], tags: ['d'], drawerRows: [.25, .25], handle: 'gola-c', worktop: 0.038 },
-    { kind: 'fix', type: 'basin', room: '1.03', label: 'umyvadlo 1.03', x0: 6.75, z0: 17.25, x1: 7.15, z1: 17.80, y0: 0.838, h: 0.13, tap: {mount:'wall',wall:'E',wallAt:7.20,height:1.05,reach:.23} },
+    { kind: 'cab', room: '1.03', label: 'umyvadlová skříň', x0: 6.70, z0: 16.90, x1: 7.20, z1: 17.90, y0: 0.30, h: 0.50, front: 'W', modules: [1], tags: ['d'], drawerRows: [.25, .25], handle: 'gola-c', worktop: 0.038 },
+    { kind: 'fix', type: 'basin', room: '1.03', label: 'umyvadlo 1.03', x0: 6.75, z0: 17.125, x1: 7.15, z1: 17.675, y0: 0.838, h: 0.13, tap: {mount:'wall',wall:'E',wallAt:7.20,height:1.05,reach:.23} },
     { kind: 'fix', type: 'wc', room: '1.03', label: 'WC 1.03', x0: 6.67, z0: 18.165, x1: 7.20, z1: 18.535, y0: 0.25, h: 0.17 },
-    { kind: 'slab', room: '1.03', label: 'zrcadlo 1.03', mat: 'mirror', x0: 7.16, z0: 17.025, x1: 7.18, z1: 18.025, y0: 1.20, h: 0.80 },
-    { kind: 'slab', room: '1.03', label: 'radiátor 1.03', mat: 'appliance', x0: 7.15, z0: 16.35, x1: 7.19, z1: 16.85, y0: 0.30, h: 1.20 },  // towel ladder north of the vanity
+    { kind: 'slab', room: '1.03', label: 'zrcadlo 1.03', mat: 'mirror', x0: 7.16, z0: 16.90, x1: 7.18, z1: 17.90, y0: 1.20, h: 0.80 },
+    { kind: 'slab', room: '1.03', label: 'radiátor 1.03', mat: 'appliance', x0: 7.135, z0: 16.25, x1: 7.19, z1: 16.60, y0: 0.30, h: 1.20 },  // towel ladder north of the vanity
     { kind: 'cab', room: 'chod04', label: 'hosté L skříň — rameno na D', x0: 4.45, z0: 16.63, x1: 5.75, z1: 17.00, h: 2.50, front: 'N', modules: [0.65, 0.65], tags: ['d', 'd'], handle: 'push' },
     { kind: 'cab', room: '1.04', label: 'hosté L skříň — rameno na E', x0: 3.85, z0: 16.63, x1: 4.45, z1: 18.80, h: 2.50, front: 'W', modules: [0.5425, 0.5425, 0.5425, 0.5425], tags: ['d', 'd', 'd', 'd'], handle: 'push' },  // extends to the bar's face — the two legs share a full edge, one continuous L
     { kind: 'bed', room: '1.04', label: 'postel hosté IDANÄS 1600', model: 'idanaes', x0: 1.35, z0: 16.51, x1: 3.05, z1: 18.75, h: 1.20, head: 'S' },
@@ -181,12 +182,13 @@ HOUSE_INTERIOR.buildOpening = function (wall, opening, index, { doorOpen = false
   const internalDoors = { 'W12:0':'D09', 'W13:0':'D11', 'W14:0':'D10', 'W15:0':'D08', 'W21:0':'D07',
     'W24:0':'D05', 'W27:0':'D03', 'W27:1':'D02', 'W27:2':'D01', 'P10:0':'loft-D01' };
   const key = `${wall.id}:${index}`, doorId = internalDoors[key];
+  const pocket = doorId==='D05'||doorId==='D08';
   const fallback = doorId ? { kind:'door', doorId, width:opening.w, height:opening.h,
-    leafWidth:opening.w-.1, leafHeight:opening.h-.06,
-    hinge:key==='W13:0'?'south':wall.b[0]-wall.a[0]>wall.b[1]-wall.a[1]?'west':'north',
-    reverseSwing:key==='W13:0',
-    pocket:['W15:0','W24:0'].includes(key),pocketDirection:key==='W15:0'?-1:1,
-    provisional:true, bottomGap:key==='W27:2'?.002:.01, acousticThreshold:key==='W27:2',
+    leafWidth:pocket ? .80 : opening.w-.1, leafHeight:pocket?2.085:doorId==='loft-D01'?1.97:2.10,
+    hinge:({D09:'south',D11:'south',D10:'west',D07:'north',D03:'east',D02:'west',D01:'west','loft-D01':'north'})[doorId],
+    reverseSwing:['D11','D03','D02','D01'].includes(doorId),
+    pocket,pocketDirection:doorId==='D08'?-1:1,
+    provisional:pocket, bottomGap:key==='W27:2'?.002:.01, acousticThreshold:key==='W27:2',
     doorModel:key==='W27:2'?'Superior M10':'Elegant Komfort M10' } : null;
   const spec = specification||HOUSE_OPENINGS[key]||fallback;
   if (!spec) return null;
@@ -205,7 +207,7 @@ HOUSE_INTERIOR.buildOpening = function (wall, opening, index, { doorOpen = false
   const center = wall.a[axis] + opening.at + opening.w / 2;
   const start = center - spec.width / 2, end = center + spec.width / 2;
   const sill = opening.sill || 0;
-  const depth = spec.kind === 'window'||spec.provisional ? (wall.a[cross]+wall.b[cross])/2 : wall.a[0] + (spec.depthOffset ?? 0.08);
+  const depth = spec.kind === 'window'||doorId ? (wall.a[cross]+wall.b[cross])/2 : wall.a[0] + (spec.depthOffset ?? 0.08);
   const hingeAtStart = spec.hinge === 'north' || spec.hinge === 'west';
   const doorEdge = spec.leafInset ?? (spec.width - (spec.leafWidth ?? spec.width - .2)) / 2;
   const prefix = `opening_${wall.id}_${index}`;
@@ -328,6 +330,12 @@ HOUSE_INTERIOR.buildOpening = function (wall, opening, index, { doorOpen = false
       leafThickness = frame.leafThickness;
       leafDepth = pivotDepth = spec.pocket ? wallCentre : wallCentre + openSide * (wallThickness / 2 + frame.casingProjection - leafThickness / 2);
       const pocketAtStart = spec.pocket && spec.pocketDirection < 0, pocketAtEnd = spec.pocket && spec.pocketDirection > 0;
+      if (spec.pocket) {
+        const jamb = doorEdge - frame.leafGap - frame.liningThickness;
+        if (!pocketAtStart) rail('pocket_liner_start', start, start+jamb, 0, innerTop, 'casing', wallThickness, wallCentre);
+        if (!pocketAtEnd) rail('pocket_liner_end', end-jamb, end, 0, innerTop, 'casing', wallThickness, wallCentre);
+        rail('pocket_liner_top', start, end, innerTop+frame.liningThickness, opening.h, 'casing', wallThickness, wallCentre);
+      }
       if (!pocketAtStart) rail('jamb_north', innerStart - frame.liningThickness, innerStart, 0, innerTop, 'casing', wallThickness, wallCentre);
       if (!pocketAtEnd) rail('jamb_south', innerEnd, innerEnd + frame.liningThickness, 0, innerTop, 'casing', wallThickness, wallCentre);
       rail('head', innerStart - frame.liningThickness, innerEnd + frame.liningThickness, innerTop, innerTop + frame.liningThickness, 'casing', wallThickness, wallCentre);
@@ -386,7 +394,7 @@ HOUSE_INTERIOR.buildOpening = function (wall, opening, index, { doorOpen = false
   return { name: prefix, floorHeight: 0, materials, parts, lights: [], ...(doorMotion?{doorMotion}:{}),
     opening: { ...spec, x: alongX?center:depth, z: alongX?depth:center, axis:alongX?'x':'z', center, sill, leafWidth, leafHeight, doorOpen: spec.kind !== 'window' && doorOpen,
       notes: ['Frame profiles and hardware dimensions are visualization approximations.',
-        ...(spec.provisional ? [spec.pocket?'Pocket-door operation is confirmed; leaf and frame dimensions remain provisional within the measured opening, not a fabrication specification.':'Measured wall openings are preserved. Leaf size, hinge hand and hinged versus pocket assignment await the door schedule; the displayed leaf and optional swing are visualization assumptions, not a fabrication specification.'] : []),
+        ...(spec.pocket ? ['The pocket lining and travel are approximate.'] : []),
         ...(spec.kind === 'window' ? ['Pane divisions are approximate proportions read from the interior-view supplier drawings.'] : []),
         ...(spec.kind === 'entrance' ? ['Sidelight division is approximately 28%; its exact width is not dimensioned.'] : [])] } };
 };
@@ -555,9 +563,9 @@ const HOUSE_LOFT = {
   entryRooms: ['2.01', '2.03'],  // reached from below: stairs into 2.01, vlez ladder into 2.03
   rooms: [
     { id: '2.03', name: 'Půdní sklad', ...HOUSE_ATTIC_BOUNDS, floorY: HOUSE_ATTIC_FLOOR, area: 41.2 },
-    { id: '2.01', name: 'Hala',        x0: 7.80, z0: 12.88, x1: 9.55, z1: 15.50, area: 4.1 },
-    { id: '2.02', name: 'Pokoj',       x0: 3.60, z0: 15.65, x1: 9.55, z1: 18.80, area: 30.7 },
-    { id: '2.02b', name: '', x0: 3.60, z0: 12.88, x1: 7.65, z1: 15.65, noLabel: true },  // 2.02's L-arm west of the hala
+    { id: '2.01', name: 'Hala',        x0: 8.00, z0: 12.88, x1: 9.55, z1: 15.65, area: 4.1 },
+    { id: '2.02', name: 'Pokoj',       x0: 3.50, z0: 15.80, x1: 10.35, z1: 18.80, area: 30.7 },
+    { id: '2.02b', name: '', x0: 3.50, z0: 12.88, x1: 7.85, z1: 15.80, noLabel: true },  // 2.02's L-arm west of the hala
   ],
   extWalls: [
     { id: 'P1', face: 'N', a: [0, 0],     b: [10.8, 0.45], openings: [],
@@ -573,17 +581,17 @@ const HOUSE_LOFT = {
   ],
   intWalls: [
     { id: 'P3', a: [3.50, 0.45],  b: [3.60, 8.30],  h: 0.20, block: true, openings: [] },  // west upstand at the gable/lean-to junction
-    { id: 'P4', a: [3.50, 12.45], b: [3.60, 18.80], h: 0.20, block: true, openings: [] },  // west upstand (south run)
+    { id: 'P4', a: [3.40, 12.45], b: [3.50, 18.80], h: 0.20, block: true, openings: [] },  // west upstand (south run)
     { id: 'P5', a: [9.55, 0.45],  b: [9.65, 7.00],  h: 2.10, block: true, openings: [] },  // east boundary wall (north run)
     { id: 'P7', a: [5.59, 6.75],  b: [9.55, 7.00],  profile: [[5.59, 2.27], [7.55, 4.23], [9.55, 2.23]], openings: [] },  // 2.03 south wall — up to the ridge
     { id: 'P8', a: [3.60, 6.75],  b: [5.59, 7.00],  profile: [[3.60, 0.27], [5.59, 2.27]], openings: [] },  // 2.03 south wall under the west slope
     { id: 'P9', a: [5.59, 12.80], b: [9.55, 12.88], profile: [[5.59, 2.27], [7.55, 4.23], [9.55, 2.23]], block: true, openings: [] },  // gallery wall — up to the ridge
     { id: 'P14', a: [3.60, 12.80], b: [5.59, 12.88], profile: [[3.60, 0.27], [5.59, 2.27]], block: true, openings: [] },  // gallery wall under the west slope
     { id: 'P15', a: [5.62, 12.88], b: [5.70, 13.95], h: 2.27, block: true, openings: [] },   // stairwell railing, west side
-    { id: 'P16', a: [5.70, 13.95], b: [7.65, 14.03], h: 2.27, block: true, openings: [] },   // stairwell railing, south side
-    { id: 'P10', a: [7.65, 13.95], b: [7.80, 15.65], h: 2.27, openings: [{ at: 0.25, w: 0.80, h: 1.97 }] }, // 2.01 west partition (south of the stair band), D01
-    { id: 'P11', a: [7.80, 15.50], b: [9.55, 15.65], h: 2.27, openings: [] },  // 2.01 south partition
-    { id: 'P12', a: [6.55, 15.50], b: [6.70, 15.65], h: 2.27, block: true, openings: [] },  // fire-cased JACKEL 100×100 post, in the P11 wall line
+    { id: 'P16', a: [5.70, 13.95], b: [7.85, 14.03], h: 2.27, block: true, openings: [] },   // stairwell railing, south side
+    { id: 'P10', a: [7.85, 13.95], b: [8.00, 15.80], h: 2.27, openings: [{ at: 0.20, w: 0.90, h: 2.02 }] }, // 2.01 west partition (south of the stair band), D01
+    { id: 'P11', a: [8.00, 15.65], b: [9.55, 15.80], h: 2.27, openings: [] },  // 2.01 south partition
+    { id: 'P12', a: [5.7625, 15.6625], b: [5.8875, 15.7875], h: 2.27, block: true, openings: [] },  // fire-cased JACKEL 100×100 post, in the P11 wall line
     { id: 'P13', a: [5.80, 12.20], b: [6.65, 12.80], h: 2.27, block: true, openings: [] },  // komín rising from the fireplace below
   ],
   slopes: [
@@ -593,10 +601,10 @@ const HOUSE_LOFT = {
     { x0: 9.51, x1: 10.8, z0: 12.80, z1: 18.80, y0: 2.27, y1: 0.98 },// east 45° slope, south run — down to the eave
   ],
   ceilings: [
-    { x0: 5.59, z0: 12.88, x1: 7.65, z1: 18.80 }, // flat SDK west of the hala partition
-    { x0: 7.65, z0: 12.88, x1: 7.80, z1: 13.95 },
-    { x0: 7.80, z0: 12.88, x1: 9.51, z1: 15.50 }, // flat SDK over 2.01
-    { x0: 7.65, z0: 15.65, x1: 9.51, z1: 18.80 }, // flat SDK over 2.02 SE part
+    { x0: 5.59, z0: 12.88, x1: 7.85, z1: 18.80 }, // flat SDK west of the hala partition
+    { x0: 7.85, z0: 12.88, x1: 8.00, z1: 13.95 },
+    { x0: 8.00, z0: 12.88, x1: 9.51, z1: 15.65 }, // flat SDK over 2.01
+    { x0: 7.85, z0: 15.80, x1: 9.51, z1: 18.80 }, // flat SDK over 2.02 SE part
   ],
 };
 HOUSE_LOFT.buildOpening=function(wall,opening,index,options){return wall.id==='P1'?HOUSE_INTERIOR.gableOpening(HOUSE_ATTIC_FLOOR-HOUSE_LOFT_FLOOR):HOUSE_INTERIOR.buildOpening(wall,opening,index,options);};
