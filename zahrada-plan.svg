@@ -2514,7 +2514,7 @@
     <g class="el" data-id="garage"><title>Garáž 6,50 × 7,05 m</title>
       <rect x="497.34" y="348.84" width="117" height="126.9" fill="#888" opacity="0.88" stroke="#3a3a3a" stroke-width="2"/>
       <rect x="510.84" y="472.68" width="90" height="5.94" fill="#222"/>
-      <rect x="495" y="380.34" width="4.68" height="25.65" fill="#222"/>
+      <rect x="495" y="380.34" width="4.68" height="16.2" fill="#222"/>
       <text x="555.84" y="408.06" class="lbl-w" font-size="14" font-weight="700">GARÁŽ</text>
       <text x="555.84" y="426.06" class="dim" fill="#fff">6.50 × 7.05 m</text>
     </g>

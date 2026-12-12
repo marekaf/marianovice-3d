@@ -101,7 +101,7 @@ const HOUSE_INTERIOR = {
     { kind: 'cab', room: '1.06', label: 'kuchyň L-leg 2×960 (W9)', x0: 9.05, z0: 4.88, x1: 9.65, z1: 6.80, h: 0.91, plinth: 0.10, front: 'W', modules: [0.96, 0.96], tags: ['d', 'd'], fmat: 'green', wmat: 'stone', worktop: { th: 0.038, x0: 9.03, z0: 4.84, x1: 9.65, z1: 6.82 } },
     { kind: 'cab', room: '1.06', label: 'kuchyň roh filler E', x0: 9.12, z0: 4.20, x1: 9.15, z1: 4.80, h: 0.91, plinth: 0.10, front: 'S', modules: [0.03], tags: ['f'], cmat: 'green' },
     { kind: 'cab', room: '1.06', label: 'kuchyň roh filler S', x0: 9.05, z0: 4.80, x1: 9.65, z1: 4.88, h: 0.91, plinth: 0.10, front: 'W', modules: [0.08], tags: ['f'], cmat: 'green' },
-    { kind: 'cab', room: '1.06', label: 'ostrov 2×960', x0: 6.01, z0: 5.95, x1: 8.01, z1: 6.55, h: 0.91, plinth: 0.10, front: 'N', modules: [0.02, 0.96, 0.96, 0.06], tags: ['f', 'd', 'd', 'f'], fmat: 'green', wmat: 'stone', cmat: 'green', worktop: { th: 0.038, x0: 5.99, z0: 5.93, x1: 8.03, z1: 6.85 } },
+    { kind: 'cab', room: '1.06', label: 'ostrov 2×960', x0: 6.01, z0: 5.95, x1: 8.01, z1: 6.55, h: 0.91, plinth: 0.10, front: 'N', modules: [0.02, 0.96, 0.96, 0.06], tags: ['f', 'd', 'd', 'f'], fmat: 'green', wmat: 'stone', cmat: 'green', worktop: { th: 0.038, x0: 6.01, z0: 5.95, x1: 8.01, z1: 6.85 } },
     { kind: 'cab', room: 'nika', label: 'nika base', x0: 4.10, z0: 7.10, x1: 4.70, z1: 8.30, h: 0.91, plinth: 0.10, front: 'E', modules: [0.6, 0.6], tags: ['d', 'd'], fmat: 'green', wmat: 'stone', worktop: 0.038 },
     { kind: 'slab', room: 'nika', label: 'nika back panel', mat: 'carc', x0: 4.10, z0: 7.10, x1: 4.125, z1: 8.30, y0: 0.948, h: 0.54 },
     { kind: 'cab', room: 'nika', label: 'nika uppers', x0: 4.10, z0: 7.10, x1: 4.70, z1: 8.30, y0: 1.460, h: 1.040, front: 'E', modules: [0.6, 0.6], tags: ['d', 'd'], fmat: 'green' },
@@ -538,7 +538,7 @@ HOUSE_INTERIOR.gableOpening = function (floor=HOUSE_ATTIC_FLOOR) {
     model.parts.push({name:`gable_reveal_${name}`,type:'box',position:[x+w/2,.225,y+h/2],size:[w,.45,h],material:'reveal',category:'openings'});
   return model;
 };
-HOUSE_INTERIOR.roofWindowModelUrl='./docs/house-roof-windows.js?v=95cb79299b4c';
+HOUSE_INTERIOR.roofWindowModelUrl='./docs/house-roof-windows.js?v=7fe5ce98e8ef';
 
 const HOUSE_LOFT = {
   floorY: HOUSE_LOFT_FLOOR,
