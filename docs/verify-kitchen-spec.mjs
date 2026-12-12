@@ -49,13 +49,13 @@ if(process.env.PLAYWRIGHT_MODULE){
       const led=DEBUG.hou.root.getObjectByName('Island overhang strip');
       const stools=DEBUG.livingFitout.parts.filter(p=>/^bar_stool_\d_seat$/.test(p.name));
       return {tap:color('tap_riser'),sink:color('sink_bottom'),ledY:led.children[0].position.y,ledZ:led.children[0].position.z,
-        stoolFronts:stools.map(p=>p.position[1]-p.size[1]/2)};
+        stoolFronts:stools.map(p=>p.position[1]-p.radiusTop)};
     });
     assert.equal(actual.tap,'404746');assert.equal(actual.sink,'827565');
     assert(Math.abs(actual.ledY-.868)<1e-9,'Island LED must follow lowered underside');
     assert(Math.abs(actual.ledZ-6.805)<1e-9,'Island LED must stay attached to the unchanged seating edge');
     assert.equal(actual.stoolFronts.length,3);
-    assert(actual.stoolFronts.every(z=>Math.abs(z-6.855)<1e-9),'Bar seating must stay in place');
+    assert(actual.stoolFronts.every(z=>Math.abs(z-6.58)<1e-9),'Round stools tuck under the island');
     assert.deepEqual(errors,[]);console.log('Live kitchen: graphite tap, tartufo-like sink, lowered island LED; no browser errors.');
   }finally{await browser.close();}
 }

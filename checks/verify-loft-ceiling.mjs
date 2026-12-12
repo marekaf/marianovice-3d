@@ -30,7 +30,7 @@ const walls = [...loft.extWalls, ...loft.intWalls].map(wall => ({
   id: wall.id, x0: wall.a[0], z0: wall.a[1], x1: wall.b[0], z1: wall.b[1],
 }));
 assert.equal(loft.clearH, 2.27, 'The measured flat ceiling height remains unchanged');
-for (const [x, z] of [[7.72, 17], [7.72, 13.5]]) {
+for (const [x, z] of [[7.92, 17], [7.92, 13.5]]) {
   assert.equal(loft.ceilings.filter(panel => inside(panel, x, z)).length, 1,
     `Flat ceiling closes the unpartitioned strip at ${x}, ${z}`);
 }
@@ -57,8 +57,8 @@ for (const wall of walls.filter(wall => ['P10', 'P11'].includes(wall.id))) {
     `Ceiling panels stop at the ${wall.id} partition`);
 }
 for (const patch of [
-  { x0: 7.65, z0: 12.88, x1: 7.80, z1: 13.95 },
-  { x0: 7.65, z0: 15.65, x1: 7.80, z1: 18.80 },
+  { x0: 7.85, z0: 12.88, x1: 8.00, z1: 13.95 },
+  { x0: 7.85, z0: 15.80, x1: 8.00, z1: 18.80 },
 ]) for (const wall of walls) assert(overlap(patch, wall) < 1e-10,
   `Gap closure stays outside ${wall.id}`);
 

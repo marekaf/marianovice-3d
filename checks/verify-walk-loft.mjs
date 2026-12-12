@@ -49,10 +49,10 @@ function walk(x,z){const oldX=walker.x,oldZ=walker.z;walker.x=10.48+x;walker.z=7
 walk(8.8,13.5);assert.equal(navigation.levels.state.surface,'loft');assert(Math.abs(walker.y-7.08875)<1e-8,'Actual walls and roof-window headroom permit stair ascent');
 walk(8.5,13.5);walk(8.5,14.6);assert(Math.abs(walker.z-(7.18+14.6))<1e-8,'Landing route fits beneath the finished roof lining');
 const camera=new THREE.PerspectiveCamera(),door=doors[0];
-camera.position.copy(walker);camera.lookAt(10.48+7.725,walker.y,7.18+14.6);camera.updateMatrixWorld(true);
+camera.position.copy(walker);camera.lookAt(10.48+7.925,walker.y,7.18+14.6);camera.updateMatrixWorld(true);
 assert(navigation.aimedDoor(camera)===door,'Loft eye-level aiming finds the actual door leaf');
 walk(7.2,14.6);
-assert(walker.x>10.48+7.8&&navigation.levels.state.surface==='loft','Closed loft door blocks entry to the room');
+assert(walker.x>10.48+8&&navigation.levels.state.surface==='loft','Closed loft door blocks entry to the room');
 walk(8.5,14.6);camera.position.copy(walker);camera.updateMatrixWorld(true);
 assert(navigation.toggle(door,camera),'Loft door opens without hitting the walker in the hall');
 assert(door.userData.walkDoor.open);
@@ -71,8 +71,8 @@ const openLeaf=new THREE.Box3().setFromObject(door.userData.walkDoor.leaf).getCe
 camera.lookAt(openLeaf);camera.updateMatrixWorld(true);
 assert(navigation.aimedDoor(camera)===door,'The opened leaf remains targetable at loft height');
 assert(navigation.toggle(door,camera));assert(!door.userData.walkDoor.open);
-walk(7.375,14.6);walk(8.5,14.6);assert(walker.x<10.48+7.65,'Closing the loft door restores its passage collision');
-walk(6.7,14.6);camera.position.copy(walker);camera.lookAt(10.48+7.725,walker.y,7.18+14.6);camera.updateMatrixWorld(true);
+walk(7.375,14.6);walk(8.5,14.6);assert(walker.x<10.48+7.85,'Closing the loft door restores its passage collision');
+walk(6.7,14.6);camera.position.copy(walker);camera.lookAt(10.48+7.925,walker.y,7.18+14.6);camera.updateMatrixWorld(true);
 assert(navigation.aimedDoor(camera)===door,'The closed door is targetable from the room too');
 assert(navigation.toggle(door,camera));
 walk(8.5,14.6);
