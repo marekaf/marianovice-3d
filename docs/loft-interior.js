@@ -20,7 +20,7 @@ export function loftInteriorModel(data) {
     position: [x + w / 2, z + d / 2, y + h / 2], size: [w, d, h], material, category,
     bevel: category === 'floorFinish' ? 0 : material === 'upholstery' ? .03 : .003 });
   const flueHeight = HOUSE_FLUE_INTERIOR_TOP - data.floorY;
-  parts.push({ name: 'loft_black_flue', type: 'cylinder', position: [6.32, 12.59, flueHeight / 2],
+  parts.push({ name: 'loft_black_flue', type: 'cylinder', position: [6.225, 12.59, flueHeight / 2],
     radiusTop: .09, radiusBottom: .09, height: flueHeight, axis: 'z', segments: 40, material: 'flue', category: 'structure' });
   const cylinder = (name, position, radius, height, material = 'equipment', axis = 'z') => parts.push({ name, type: 'cylinder', position,
     radiusTop: radius, radiusBottom: radius, height, axis, segments: 28, material, category: 'furniture' });

@@ -12,6 +12,7 @@ import {buildShowerFittings} from './shower-fittings.js?v=fa5e15e0e5cd';
 import {buildCoffeeNicheUpper} from './coffee-niche.js?v=02b8ccf440df';
 import {buildBedroomWindowReveal} from './bedroom-window-reveal.js?v=05f3d8bdd1ff';
 
+const stoveCenterX=6.32;
 export const finishColors={wall:'#ddd1be',ceiling:'#ddd1be'};
 
 function kitchenRun(data) {
@@ -40,7 +41,7 @@ export function prepareLivingData(data) {
   }
   return {...data,coffeeNicheUpper:data.furniture.find(f=>f.label==='nika uppers'),bedroomBed:data.furniture.find(f=>f.kind==='bed'&&f.room==='1.12'),buildStairs:()=>buildStairFlight(data.stairs),buildFireplace:()=>{
     const model=buildHoxterH60(),f=data.fireplace,flue=houseFlue(data),cx=flue.x;
-    const place=([x,z,y])=>[x+cx,z+f.z0,y+.007];
+    const place=([x,z,y])=>[x+stoveCenterX,z+f.z0,y+.007];
     const chimney=[
       {name:'visible_flue',type:'cylinder',position:[cx,flue.z,(flue.bottom+flue.interiorTop)/2],radiusTop:flue.radius,radiusBottom:flue.radius,height:flue.interiorTop-flue.bottom,axis:'z',segments:48,material:'steel',category:'structure'},
       {name:'flue_collar',type:'cylinder',position:[cx,f.z1-.21,1.990],radiusTop:.099,radiusBottom:.099,height:.03,axis:'z',segments:48,material:'steel',category:'structure'},
@@ -181,7 +182,7 @@ export function attachLivingInterior(THREE,house,data,{buildModel,applyChampagne
   house.furniture.add(showers);
   group.userData.proposal='Copenhagen corner sofa and two Cocoon poufs follow the order dimensions; copper fabric and upholstery shapes are approximations. Fireplace clearances need verification. The ordered dining table measures 220 × 100 cm. Leg profiles and six proposed chairs are approximate. Joinery follows the selected U665/U702 palette; screen colours and surface textures are approximations. Vanity tops provisionally match their fronts. Cathedral ceiling is a section-based provisional volume, not an as-built survey.';
   const flooring=attachHouseFlooring(THREE,house,data,{buildModel,renderer,applyChampagneFloor});
-  const hearthCenter=(data.fireplace.x0+data.fireplace.x1)/2,hearthBack=data.fireplace.z1;
+  const hearthCenter=stoveCenterX,hearthBack=data.fireplace.z1;
   const hearthShape=new THREE.Shape();
   hearthShape.moveTo(hearthCenter-.5,-hearthBack);hearthShape.lineTo(hearthCenter+.5,-hearthBack);
   hearthShape.lineTo(hearthCenter+.5,-hearthBack+1.15);hearthShape.lineTo(hearthCenter-.5,-hearthBack+1.15);hearthShape.closePath();
