@@ -63,7 +63,15 @@ try{
 
   git(dir,'checkout','-q','-b','unknown','fresh');
   commit(dir,{'pictures/sauna-v2.jpg':'jpg','pictures/sauna-v2.model':`${'1'.repeat(40)}\n`},'add picture from a lost commit');
-  assert.match(checkPictures({repo:dir,base:'main'}).problems[0],/is not on the model's history/);
+  assert.match(checkPictures({repo:dir,base:'main'}).problems[0],/is not in the history/);
+
+  git(dir,'checkout','-q','-b','sibling','fresh');
+  const sibling=commit(dir,{'layout.js':'pond 5\n'},'move the pond on another branch');
+  git(dir,'checkout','-q','-b','from-sibling','fresh');
+  commit(dir,{'pictures/jezírko.jpg':'jpg','pictures/jezírko.model':`${sibling}\n`},'add picture rendered on another branch');
+  const fromSibling=checkPictures({repo:dir,base:'main'});
+  assert.equal(fromSibling.checked,1,'A non-ASCII picture name is checked');
+  assert.match(fromSibling.problems[0],/jezírko\.jpg: model commit .* is not in the history/,'A render from a branch the picture branch does not hold is not current');
 
   git(dir,'checkout','-q','-b','own-change','fresh');
   commit(dir,{'pictures/pond-v2.jpg':'jpg','pictures/pond-v2.model':`${first}\n`},'add picture');

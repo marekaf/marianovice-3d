@@ -8,15 +8,15 @@ import {git,newerModelCommits,sidecar} from './model-commit.mjs';
 const IMAGE=/\.(png|jpe?g|webp)$/i;
 
 export function checkPictures({repo,base,head='HEAD',pictures='pictures',modelRepo=repo,modelRefs=[head,base]}){
-  const changed=git(repo,'diff','--name-only','--diff-filter=AMR',`${base}...${head}`,'--',pictures).split('\n').filter(path=>IMAGE.test(path));
+  const changed=git(repo,'diff','-z','--name-only','--diff-filter=AMR',`${base}...${head}`,'--',pictures).split('\0').filter(path=>IMAGE.test(path));
   const problems=[];
   for(const picture of changed){
     let commit;
     try{commit=git(repo,'show',`${head}:${sidecar(picture)}`);}
-    catch{problems.push(`${picture}: no ${sidecar(picture)}. Make the picture with gen.mjs from a render of the current model.`);continue;}
+    catch{problems.push(`${picture}: no ${sidecar(picture)}. Commit the marianovice-3d model commit the picture was rendered from there; gen.mjs writes it.`);continue;}
     if(!/^[0-9a-f]{40}$/.test(commit)){problems.push(`${picture}: ${sidecar(picture)} does not hold a full commit hash.`);continue;}
     const newer=newerModelCommits(modelRepo,commit,modelRefs);
-    if(newer===null)problems.push(`${picture}: model commit ${commit} is not on the model's history. Render again from main.`);
+    if(newer===null)problems.push(`${picture}: model commit ${commit} is not in the history of the branch or of main. Render again from main.`);
     else if(newer.length)problems.push(`${picture}: rendered from model ${commit.slice(0,9)}, and main changed the model since:\n${newer.map(line=>`  ${line}`).join('\n')}\n  Rebase on main and render the picture again.`);
   }
   return {checked:changed.length,problems};

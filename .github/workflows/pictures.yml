@@ -45,7 +45,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh pr list --state open --base main --json number,headRefOid,files --jq '.[] | select(any(.files[].path; startswith("pictures/"))) | "\(.number) \(.headRefOid)"' | while read -r number head; do
+          gh pr list --state open --base main --limit 500 --json number,headRefOid,files --jq '.[] | select(any(.files[].path; startswith("pictures/"))) | "\(.number) \(.headRefOid)"' | while read -r number head; do
             git fetch -q origin "pull/$number/head"
             if ! node scripts/pictures/check-model.mjs --base origin/main --head "$head"; then
               gh api "repos/$GITHUB_REPOSITORY/statuses/$head" -f state=failure -f context="picture model" -f description="Main changed the model since these pictures were rendered. Rebase and render again." >/dev/null

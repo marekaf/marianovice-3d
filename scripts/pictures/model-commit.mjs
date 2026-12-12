@@ -28,9 +28,9 @@ export function renderCommit(files){
   return [...commits][0];
 }
 
-// Model commits reachable from refs but not from commit; null when commit is unknown here.
+// Model commits reachable from refs but not from commit; null when commit is not in the history of refs[0].
 export function newerModelCommits(repo,commit,refs){
-  try{git(repo,'cat-file','-e',`${commit}^{commit}`);}catch{return null;}
+  try{git(repo,'merge-base','--is-ancestor',commit,refs[0]);}catch{return null;}
   return git(repo,'log','--format=%h %s',...refs,`^${commit}`,'--',...MODEL_PATHS).split('\n').filter(Boolean);
 }
 
