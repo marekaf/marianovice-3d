@@ -23,7 +23,7 @@ node scripts/pictures/render-view.mjs views.json out/ [name ...]
 - `pos` instead of `eye` takes an absolute `[x, y, z]`, and `look` is then absolute too.
 - `fov` is the vertical field of view in degrees (default 50), `hour` and `day` set the sun (defaults 14 and day 172).
 
-The output line of each view prints the camera position used. Chrome without a GPU renders on the CPU and needs about two minutes to load the garden; `CHROME_PATH` points the script at another Chrome binary.
+Next to each render the script writes `<name>.model`, the last commit that changed the model, and it refuses to render while model files have uncommitted changes. The output line of each view prints the camera position used. Chrome without a GPU renders on the CPU and needs about two minutes to load the garden; `CHROME_PATH` points the script at another Chrome binary.
 
 ## 2. Make the picture
 
@@ -31,7 +31,7 @@ The output line of each view prints the camera position used. Chrome without a G
 node scripts/pictures/gen.mjs out/ sauna-v1-house out/sauna-model-house.png place.txt variant.txt tail.txt
 ```
 
-The prompt files are joined in order and every `NAME` in them becomes the picture name. Codex gets the render with `-i` and writes `out/<name>.png`. The plain model render and the joined text prompt are sent to the Codex service; nothing else is. Several renders are joined with commas and all go to Codex. The script refuses a name that already exists, so a new variant needs a new name. It prints the Codex tokens used. The prompt, log and Codex reply go to `$PICTURE_WORK/<name>` (default `model-pictures` in the system temp directory).
+The prompt files are joined in order and every `NAME` in them becomes the picture name. Codex gets the render with `-i` and writes `out/<name>.png`. The plain model render and the joined text prompt are sent to the Codex service; nothing else is. Several renders are joined with commas and all go to Codex. The script refuses a name that already exists, so a new variant needs a new name. It prints the Codex tokens used. The prompt, log and Codex reply go to `$PICTURE_WORK/<name>` (default `model-pictures` in the system temp directory). Every input needs its `.model` file, and the script writes `<name>.model` next to the picture; commit it with the picture. The `picture model` check fails a pull request whose picture comes from an older model than main's, so when main changes the model before the merge, rebase and render again.
 
 A prompt in three parts kept the geometry in earlier runs:
 

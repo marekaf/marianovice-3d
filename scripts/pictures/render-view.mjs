@@ -1,13 +1,15 @@
 // Renders camera views of the garden model (index.html) to PNG in headless Chrome.
 // usage: node scripts/pictures/render-view.mjs <views.json> <outdir> [name ...]
-import {launchChrome,serveRepo} from '../browser.mjs';
+import {ROOT,launchChrome,serveRepo} from '../browser.mjs';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
+import {modelCommit,sidecar} from './model-commit.mjs';
 
 const [viewsFile,outDir,...only]=process.argv.slice(2);
 if(!viewsFile||!outDir){console.error('usage: render-view.mjs <views.json> <outdir> [name ...]');process.exit(2);}
 const views=Object.entries(JSON.parse(await readFile(viewsFile,'utf8'))).filter(([name])=>!only.length||only.includes(name));
 if(!views.length){console.error('no matching view');process.exit(2);}
+const model=modelCommit(ROOT);
 await mkdir(outDir,{recursive:true});
 const width=1536,height=1024;
 
@@ -47,6 +49,7 @@ try{
     const r=await page.evaluate(v=>{const p=window.pictureView;p.setDay(v.day??172);p.setHour(v.hour??14);return p.shot(v);},v);
     const file=resolve(outDir,`${name}.png`);
     await writeFile(file,Buffer.from(r.png.split(',')[1],'base64'));
+    await writeFile(sidecar(file),model+'\n');
     console.log(JSON.stringify({file,camera:r.pos.map(n=>+n.toFixed(3))}));
   }
 }finally{
