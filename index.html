@@ -227,7 +227,7 @@ import { buildWalkingDoor, createWalkDoors } from './walk-doors.js?v=e80df7b1a1c
 await ViewerLoading.stage('Reading the house and garden drawings…');
 await new Promise(resolve => {
   const script = document.createElement('script');
-  script.src = './house-interior.js?v=a31a5ef23c22';
+  script.src = './house-interior.js?v=3f7f37997bd4';
   script.dataset.loadingOptional='true';
   script.onload = script.onerror = resolve;
   document.head.appendChild(script);
@@ -1613,9 +1613,8 @@ const exteriorWalkingDoors=[];
     scene.add(g);
   };
   // East notch: kitchen window 2300×1350 north, HS portal 5160×2270 to the floor — both clear of the carport line z<19.4.
-  // FFL = ty (±0.000): portal sill on the floor, kitchen sill raised so its head shares the portal lintel (ty+2.27).
   if(!exteriorOpenings.length){
-  winX(EN[0], 1, 12.9, 2.3, 1.35, ty + 0.92);
+  winX(EN[0], 1, 12.9, 2.3, 1.35, ty + 0.88);
   winX(EN[0], 1, 16.78, 5.16, 2.27, ty);
   // HS2 portal split in the middle — only the northern half is the opening sash
   const hsMull = new THREE.Mesh(new THREE.BoxGeometry(0.11, 2.27, 0.12), frameA);
@@ -2297,7 +2296,7 @@ document.addEventListener('keydown',event=>{
 const loadWalkInterior=createWalkInteriorLoader({
   build:async()=>{
     if(!localHouseData)throw new Error('House drawings unavailable');
-    const {buildWalkInterior}=await import('./docs/walk-interior.js?v=b0542000fffa');
+    const {buildWalkInterior}=await import('./docs/walk-interior.js?v=0227ea2c5b82');
     const loftData=typeof HOUSE_LOFT==='undefined'?null:HOUSE_LOFT;
     const o=localHouseData.originPlot,localRect=r=>[r[0]-o.x,r[1]-o.z,r[2]-o.x,r[3]-o.z],gable=GABLE.map(x=>x-o.x);
     const loftRoof=loftData?HouseRoof.describe({bbox:localRect(HB),atrium:localRect(HA),gable}):null;

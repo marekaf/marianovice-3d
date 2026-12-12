@@ -6,7 +6,9 @@
 const HOUSE_LOFT_FLOOR = 2.92;
 const HOUSE_ATTIC_FLOOR = 2.77;
 const HOUSE_ATTIC_BOUNDS = { x0: 3.60, z0: 0.45, x1: 9.55, z1: 6.75 };
+const KITCHEN_TOP = 0.93;
 const HOUSE_INTERIOR = {
+  kitchenWorktopHeight: KITCHEN_TOP,
   wallLayerModel:'project250-200',
   originPlot: { x: 10.48, z: 7.18 },
   clearH: 2.52,
@@ -46,7 +48,7 @@ const HOUSE_INTERIOR = {
       openings: [{ at: 0.79, w: 1.92, h: 2.27 }] },                                  // ložnice east glazing
     { id: 'W9', face: 'E', a: [9.65, 4.20], b: [10.1, 15.35],
       openings: [
-        { at: 0.39, w: 2.30, h: 1.41, sill: 0.86 },                                  // kitchen window (O5), z 4.59–6.89
+        { at: 0.39, w: 2.30, h: 1.35, sill: 0.88 },                                  // kitchen window (O5), z 4.59–6.89
         { at: 2.80, w: 5.16, h: 2.27, door: true },                                              // HS2 portal, z 7.00–12.16
         { at: 9.77, w: 1.38, h: 2.27, door: true },                                              // D1 entrance, z 13.97–15.35
       ] },
@@ -94,19 +96,19 @@ const HOUSE_INTERIOR = {
   hatch: { x0: 4.10, z0: 2.45, x1: 5.10, z1: 3.15 },  // vlez lid with the loft ladder
   furniture: [
     { kind: 'cab', room: '1.06', label: 'kuchyň tall lednice/mrazák 19+670+19', x0: 5.75, z0: 4.20, x1: 6.458, z1: 4.80, h: 2.50, plinth: 0.10, front: 'S', modules: [0.019, 0.67, 0.019], tags: ['f', 'd', 'f'], fmat: 'green' },
-    { kind: 'cab', room: '1.06', label: 'kuchyň base run 4×600+262 (úložný/odpad/myčka/trouba/úložný)', x0: 6.458, z0: 4.20, x1: 9.12, z1: 4.80, h: 0.91, plinth: 0.10, front: 'S', modules: [0.6, 0.6, 0.6, 0.6, 0.262], tags: ['d', 'd', 'd', 'd', 'd'], fmat: 'green', wmat: 'stone', worktop: { th: 0.038, x0: 6.458, z0: 4.20, x1: 9.65, z1: 4.84 } },
+    { kind: 'cab', room: '1.06', label: 'kuchyň base run 4×600+262 (úložný/odpad/myčka/trouba/úložný)', x0: 6.458, z0: 4.20, x1: 9.12, z1: 4.80, h: KITCHEN_TOP - 0.038, plinth: 0.10, front: 'S', modules: [0.6, 0.6, 0.6, 0.6, 0.262], tags: ['d', 'd', 'd', 'd', 'd'], fmat: 'green', wmat: 'stone', worktop: { th: 0.038, x0: 6.458, z0: 4.20, x1: 9.65, z1: 4.84 } },
     { kind: 'cab', room: '1.06', label: 'kuchyň uppers 1050', x0: 6.458, z0: 4.20, x1: 9.458, z1: 4.55, y0: 1.45, h: 1.05, front: 'S', modules: [0.6, 0.6, 0.6, 0.6, 0.6], tags: ['d', 'd', 'd', 'd', 'd'], fmat: 'green' },  // digestor hides behind a green front (vestavěný)
-    { kind: 'slab', room: '1.06', label: 'dřez Blanco PLEON 5', mat: 'appliance', x0: 7.098, z0: 4.35, x1: 7.618, z1: 4.72, y0: 0.948, h: 0.005 },
-    { kind: 'slab', room: '1.06', label: 'varná deska Siemens', mat: 'appliance', x0: 8.278, z0: 4.32, x1: 8.838, z1: 4.75, y0: 0.948, h: 0.005 },
-    { kind: 'cab', room: '1.06', label: 'kuchyň L-leg 2×960 (W9)', x0: 9.05, z0: 4.88, x1: 9.65, z1: 6.80, h: 0.91, plinth: 0.10, front: 'W', modules: [0.96, 0.96], tags: ['d', 'd'], fmat: 'green', wmat: 'stone', worktop: { th: 0.038, x0: 9.03, z0: 4.84, x1: 9.65, z1: 6.82 } },
-    { kind: 'cab', room: '1.06', label: 'kuchyň roh filler E', x0: 9.12, z0: 4.20, x1: 9.15, z1: 4.80, h: 0.91, plinth: 0.10, front: 'S', modules: [0.03], tags: ['f'], cmat: 'green' },
-    { kind: 'cab', room: '1.06', label: 'kuchyň roh filler S', x0: 9.05, z0: 4.80, x1: 9.65, z1: 4.88, h: 0.91, plinth: 0.10, front: 'W', modules: [0.08], tags: ['f'], cmat: 'green' },
+    { kind: 'slab', room: '1.06', label: 'dřez Blanco PLEON 5', mat: 'appliance', x0: 7.098, z0: 4.35, x1: 7.618, z1: 4.72, y0: KITCHEN_TOP, h: 0.005 },
+    { kind: 'slab', room: '1.06', label: 'varná deska Siemens', mat: 'appliance', x0: 8.278, z0: 4.32, x1: 8.838, z1: 4.75, y0: KITCHEN_TOP, h: 0.005 },
+    { kind: 'cab', room: '1.06', label: 'kuchyň L-leg 2×960 (W9)', x0: 9.05, z0: 4.88, x1: 9.65, z1: 6.80, h: KITCHEN_TOP - 0.038, plinth: 0.10, front: 'W', modules: [0.96, 0.96], tags: ['d', 'd'], fmat: 'green', wmat: 'stone', worktop: { th: 0.038, x0: 9.03, z0: 4.84, x1: 9.65, z1: 6.82 } },
+    { kind: 'cab', room: '1.06', label: 'kuchyň roh filler E', x0: 9.12, z0: 4.20, x1: 9.15, z1: 4.80, h: KITCHEN_TOP - 0.038, plinth: 0.10, front: 'S', modules: [0.03], tags: ['f'], cmat: 'green' },
+    { kind: 'cab', room: '1.06', label: 'kuchyň roh filler S', x0: 9.05, z0: 4.80, x1: 9.65, z1: 4.88, h: KITCHEN_TOP - 0.038, plinth: 0.10, front: 'W', modules: [0.08], tags: ['f'], cmat: 'green' },
     { kind: 'cab', room: '1.06', label: 'ostrov 2×960', x0: 6.01, z0: 5.95, x1: 8.01, z1: 6.55, h: 0.91, plinth: 0.10, front: 'N', modules: [0.02, 0.96, 0.96, 0.06], tags: ['f', 'd', 'd', 'f'], fmat: 'green', wmat: 'stone', cmat: 'green', worktop: { th: 0.038, x0: 6.01, z0: 5.95, x1: 8.01, z1: 6.85 } },
     { kind: 'cab', room: 'nika', label: 'nika base', x0: 4.10, z0: 7.10, x1: 4.70, z1: 8.30, h: 0.91, plinth: 0.10, front: 'E', modules: [0.6, 0.6], tags: ['d', 'd'], fmat: 'green', wmat: 'stone', worktop: 0.038 },
     { kind: 'slab', room: 'nika', label: 'nika back panel', mat: 'carc', x0: 4.10, z0: 7.10, x1: 4.125, z1: 8.30, y0: 0.948, h: 0.54 },
     { kind: 'cab', room: 'nika', label: 'nika uppers', x0: 4.10, z0: 7.10, x1: 4.70, z1: 8.30, y0: 1.460, h: 1.040, front: 'E', modules: [0.6, 0.6], tags: ['d', 'd'], fmat: 'green' },
     { kind: 'cab', room: '1.06', label: 'TV stolek 4×650', x0: 7.05, z0: 12.38, x1: 9.65, z1: 12.80, h: 0.42, front: 'N', modules: [0.65, 0.65, 0.65, 0.65], tags: ['d', 'd', 'd', 'd'] },
-    { kind: 'slab', room: '1.06', label: 'TV', mat: 'appliance', x0: 7.611, z0: 12.74, x1: 9.050, z1: 12.80, y0: 0.72, h: 0.82 },
+    { kind: 'slab', room: '1.06', label: 'TV', mount: { min: 0.064, max: 0.510 }, mat: 'appliance', x0: 7.611, z0: 12.74, x1: 9.050, z1: 12.80, y0: 0.72, h: 0.82 },
     { kind: 'bed', room: '1.12', label: 'CORONA 2100×2130', x0: 6.47, z0: 0.45, x1: 8.57, z1: 2.58, h: 0.68 },
     { kind: 'slab', room: '1.12', label: 'noční stolek W', mat: 'wood', x0: 5.87, z0: 0.45, x1: 6.47, z1: 0.85, y0: 0.15, h: 0.35 },
     { kind: 'slab', room: '1.12', label: 'noční stolek E', mat: 'wood', x0: 8.57, z0: 0.45, x1: 9.17, z1: 0.85, y0: 0.15, h: 0.35 },

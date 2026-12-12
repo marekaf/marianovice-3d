@@ -95,6 +95,7 @@
   <label><input type="checkbox" id="toggleCut"> Cut open S + E walls</label>
   <label><input type="checkbox" id="toggleCeiling" checked> Ceiling</label>
   <label id="rowLabels" style="display:none"><input type="checkbox" id="toggleLabels" checked> Room labels</label>
+  <label id="rowTV" hidden>TV from wall <output id="tvGap" for="tvDistance"></output><br><input type="range" id="tvDistance" step="1"></label>
   <label id="rowJoinery" style="display:none"><input type="checkbox" id="toggleJoinery" checked> Joinery</label>
   <label id="rowWallIds" style="display:none"><input type="checkbox" id="toggleWallIds"> Wall IDs</label>
   <button class="export" id="exportBtn">⬇ Export PNG</button>
@@ -111,7 +112,7 @@
 <script src="house-wall-layers.js?v=6f5a07b8c6d3"></script>
 <script src="interiors3d.js?v=68757001ef24"></script>
 <script src="vehicle-model.js?v=839682f7868b"></script>
-<script src="house-interior.js?v=a31a5ef23c22"></script>
+<script src="house-interior.js?v=3f7f37997bd4"></script>
 <script src="house-roof.js?v=4ddba03ad9f4"></script>
 <script src="docs/house-roof-windows.js?v=7fe5ce98e8ef"></script>
 <script type="module">
@@ -182,7 +183,7 @@ if (hasHouse) {
     document.getElementById('fitoutStatus').textContent = `Office fit-out unavailable: ${error.message}`;
   }
   try {
-    livingIntegration = await import('./docs/living-interior.js?v=b803a750047d');
+    livingIntegration = await import('./docs/living-interior.js?v=14ac572ba6fc');
     const {createBathroomFinishes}=await import('./docs/bathroom-finishes.js?v=c47c5a356d8f');
     bathroomFinishes=createBathroomFinishes(THREE,HOUSE_INTERIOR);
     utilityIntegration=await import('./docs/utility-equipment.js?v=f1f15de5707d');
@@ -256,6 +257,19 @@ const ledFitout=ledIntegration?.attachInteriorLed(THREE,hou,renderedHouseData);
 const entranceFitout=entranceIntegration?.attachEntranceInterior(THREE,hou,renderedHouseData,{buildModel});
 const kitchenWindowFitout=kitchenWindowIntegration?.attachKitchenWindowWorktop(THREE,hou,renderedHouseData);
 const cathedralFitout=cathedralIntegration?.attachCathedralInterior(THREE,hou,renderedHouseData);
+if(livingFitout?.tv){
+  const {min,max,setDistance}=livingFitout.tv;
+  const slider=document.getElementById('tvDistance');
+  slider.min=min*1000;
+  slider.max=max*1000;
+  slider.value=slider.min;
+  const updateTV=()=>{
+    setDistance(slider.valueAsNumber/1000);
+    document.getElementById('tvGap').value=slider.value+' mm';
+  };
+  slider.addEventListener('input',updateTV);
+  updateTV();
+}
 if(cathedralFitout)Object.assign(livingFitout.presets,cathedralFitout.presets);
 if(entranceFitout)Object.assign(livingFitout.presets,entranceFitout.presets);
 bathroomFinishes?.attach(hou);
@@ -374,6 +388,7 @@ function applyVisibility() {
   for (const b in BUILDINGS) if (BUILDINGS[b].labels) BUILDINGS[b].labels.visible = (b === curB) && !camera.isPerspectiveCamera && document.getElementById('toggleLabels').checked;
   for (const b in BUILDINGS) if (BUILDINGS[b].wallIds) BUILDINGS[b].wallIds.visible = (b === curB) && document.getElementById('toggleWallIds').checked;
   for (const b in BUILDINGS) if (BUILDINGS[b].furniture) BUILDINGS[b].furniture.visible = BUILDINGS[b].root.visible && document.getElementById('toggleJoinery').checked;
+  document.getElementById('rowTV').hidden=curB!=='house'||!livingFitout?.tv||!document.getElementById('toggleJoinery').checked;
   document.getElementById('rowJoinery').style.display = BUILDINGS[curB].furniture ? '' : 'none';
   document.getElementById('rowWallIds').style.display = BUILDINGS[curB].wallIds ? '' : 'none';
   document.getElementById('rowGate').style.display = curB === 'garage' ? '' : 'none';
