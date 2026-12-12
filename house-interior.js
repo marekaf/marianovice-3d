@@ -80,7 +80,7 @@ const HOUSE_INTERIOR = {
     { id: 'W33', a: [0.45, 0.45], b: [0.60, 1.45], block: true, openings: [] },                                  // 1.10 installation wall (předstěna)
     { id: 'W34', a: [7.20, 15.80], b: [7.35, 18.80], openings: [] },                                // 1.03 | 1.02
   ],
-  fireplace: { x0: 6.02, z0: 12.20, x1: 6.62, z1: 12.80 },  // Hoxter BLOX H60 insert + chimney casing
+  fireplace: { x0: 5.80, z0: 12.20, x1: 6.65, z1: 12.80 },  // Hoxter BLOX H60 insert + chimney casing
   stairs: { x0: 5.70, z0: 13.05, x1: 8.43, z1: 13.95, steps: 13, rise: HOUSE_LOFT_FLOOR / 14, toward: 'E' },  // The 14th rise is the loft floor edge, not another tread.
   stairWallClosure: { x0: 5.70, x1: 8.43, z0: 12.801, z1: 12.88, y0: 2.53, y1: HOUSE_LOFT_FLOOR },
   // Ceiling = one continuous lid (the loft floor plate) RESTING ON the walls — walls stop at
@@ -592,7 +592,7 @@ const HOUSE_LOFT = {
     { id: 'P10', a: [7.85, 13.95], b: [8.00, 15.80], h: 2.27, openings: [{ at: 0.20, w: 0.90, h: 2.02 }] }, // 2.01 west partition (south of the stair band), D01
     { id: 'P11', a: [8.00, 15.65], b: [9.55, 15.80], h: 2.27, openings: [] },  // 2.01 south partition
     { id: 'P12', a: [5.7625, 15.6625], b: [5.8875, 15.7875], h: 2.27, block: true, openings: [] },  // fire-cased JACKEL 100×100 post, in the P11 wall line
-    { id: 'P13', a: [6.02, 12.20], b: [6.62, 12.80], h: 2.27, block: true, openings: [] },  // komín rising from the fireplace below
+    { id: 'P13', a: [5.80, 12.20], b: [6.65, 12.80], h: 2.27, block: true, openings: [] },  // komín rising from the fireplace below
   ],
   slopes: [
     { x0: 3.50, x1: 5.59, z0: 0.45, z1: 7.00,  y0: 0.17, y1: 2.27 },  // west 45° slope, north run
