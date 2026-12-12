@@ -84,7 +84,7 @@ export function mountVRWalk(THREE,{scene,camera,renderer,loadInterior,getContext
       for(const object of context.hidden)object.visible=false;
       for(const object of context.shown)object.visible=true;
       renderer.shadowMap.enabled=false;
-      rig.position.set(context.data.originPlot.x+6,context.floorY,context.data.originPlot.z+10.3);
+      rig.position.set(context.data.originPlot.x+5.30,context.floorY,context.data.originPlot.z+10.3);
       rig.rotation.set(0,Math.atan2(-2,-1.5),0);scene.add(rig);rig.add(camera);
       camera.position.set(0,0,0);camera.quaternion.identity();camera.near=.05;camera.updateProjectionMatrix();
       firstPose=true;
@@ -129,7 +129,7 @@ export function mountVRWalk(THREE,{scene,camera,renderer,loadInterior,getContext
     const trackedHead=()=>head.copy(pose.transform.position).applyMatrix4(rig.matrixWorld);
     rig.updateMatrixWorld(true);renderer.xr.updateCamera(camera);trackedHead();
     if(firstPose){
-      placeVRHead(THREE,rig,head,new THREE.Vector3(context.data.originPlot.x+6,context.floorY,context.data.originPlot.z+10.3));
+      placeVRHead(THREE,rig,head,rig.getWorldPosition(new THREE.Vector3()));
       firstPose=false;
       rig.updateMatrixWorld(true);renderer.xr.updateCamera(camera);
     }
