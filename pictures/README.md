@@ -11,8 +11,8 @@ No current view shows the hot tub or the former network of paths. The curved con
 | View | Plan | Visual check |
 | --- | --- | --- |
 | [aerial-v1-north](aerial-v1-north.jpg) | 101, 102, C.4 | North loft window over O6 to the right. Two rooflights east and one west. Garage dining and enclosed sauna at opposite edges. East oak edge visible. |
-| [aerial-v1-southeast](aerial-v1-southeast.jpg) | 101, 102, C.4 | G1 faces the drive. Two east rooflights above the terrace. Oak treads along the deck. Closed sauna behind the ridge. D2 hidden. |
-| [aerial-v1-winter](aerial-v1-winter.jpg) | 101, 102, C.4 | Two east rooflights, south G1 and east parking covers. Snow softens the oak step edges. Sauna roof visible beyond the house. |
+| [aerial-v1-southeast](aerial-v1-southeast.jpg) | 101, 102, C.4 | G1 south, two east rooflights and oak deck steps. Table and yellow chairs partly visible below the cantilevered awning. Sauna and glass greenhouse beyond the ridge. D2 hidden. |
+| [aerial-v1-winter](aerial-v1-winter.jpg) | 101, 102, C.4 | Two east rooflights, south G1 and east parking covers. Snow softens the oak edges. Glazed greenhouse next to the single enclosed sauna. |
 | [atrium-v1-deck](atrium-v1-deck.jpg) | 101, C.4 | Two full-width solid oak steps between stone cheeks. Both wing returns are blank. HS1 behind camera. |
 | [atrium-v1-garden](atrium-v1-garden.jpg) | 101, C.4 | HS1 faces west between blank vine-covered returns. Gravel reaches the deck. Oak steps behind camera. |
 | [bathroom-v1-main](bathroom-v1-main.jpg) | 101, 1.10 | East bath against wall with D09 at the right edge. Shower glass at left. |
@@ -21,17 +21,17 @@ No current view shows the hot tub or the former network of paths. The curved con
 | [bedroom-v1-windowseat](bedroom-v1-windowseat.jpg) | 101, 1.12 | O4 faces east between cabinets above the cushioned seat. D11 out of frame. |
 | [carport-v1-close](carport-v1-close.jpg) | 101, C.4 | South G1 beside two parked cars. D2 partly behind the estate on the west return. The cars mask the oak flight. |
 | [dining-v4-eye](dining-v4-eye.jpg) | 101, 1.06 | Six chairs along the oak table. O5 left of HS2. Island on the left with three stools. Deck edge through glass, rise hidden. |
-| [driveway-v1-gate](driveway-v1-gate.jpg) | 101, C.4 | G1 faces south. East garage wall blank beside reinforced gravel parking. One east rooflight and part of the second above the garage. D2 hidden. |
+| [driveway-v1-gate](driveway-v1-gate.jpg) | 101, C.4 | G1 faces south, garage east wall blank. The awning projects without posts. Two east rooflights partly visible. D2 hidden. |
 | [eastgarden-v1-terrace](eastgarden-v1-terrace.jpg) | 101, C.4 | Three low oak seats and a steel ring in the fines circle. Fresh wood rack at the fence. House behind camera. |
-| [eastterrace-v1-garden](eastterrace-v1-garden.jpg) | 101, C.4 | D1 and right sidelight, dry wood rack, HS2, O5 and O4 in order. Two solid oak beams below the deck. Rooflights concealed by the return. |
+| [eastterrace-v1-garden](eastterrace-v1-garden.jpg) | 101, C.4 | Two east rooflights above D1 with its right sidelight, dry rack, HS2, O5 and O4. Two solid oak beams below the deck. |
 | [entrance-v1-hall](entrance-v1-hall.jpg) | 101, 1.01 | D1 and narrow sidelight face east. Stair along north wall has pale Champagne vinyl. Hooks on the right. |
 | [firepit-v1-close](firepit-v1-close.jpg) | 101, C.4 | Corten ring with three oak seats on fines. Timber screen beyond. House out of frame. |
 | [firepit-v1-evening](firepit-v1-evening.jpg) | 101, C.4 | Light from the ring on three oak seats. Fresh wood behind, no path lighting. House out of frame. |
 | [firepit-v1-house](firepit-v1-house.jpg) | 101, C.4 | Open view across gravel to the ring, three seats and wood rack. Former pergola removed. House behind camera. |
 | [greenhouse-v1-beds](greenhouse-v1-beds.jpg) | C.4, garden brief | Glazed gable over low boarded base with closed store door to the right. House out of frame. |
 | [greenhouse-v1-close](greenhouse-v1-close.jpg) | C.4, garden brief | Glazed greenhouse corner, pots and bench beside the solid sauna door. House out of frame. |
-| [gym-v4-rack](gym-v4-rack.jpg) | 102, 2.02 | South rack centered on solid gable. One bike below the east roof window. Door out of frame. |
-| [gym-v4-trainers](gym-v4-trainers.jpg) | 102, 2.02 | One trainer under the east roof window. Rack and low bar at the south end. No second bike. |
+| [gym-v4-rack](gym-v4-rack.jpg) | 102, 2.02 | South rack centered on solid gable. One bike below the east roof window with sky visible. Door out of frame. |
+| [gym-v4-trainers](gym-v4-trainers.jpg) | 102, 2.02 | One trainer under the east roof window with sky visible. Rack and low bar at the south end. |
 | [kitchen-v1-eye](kitchen-v1-eye.jpg) | 101, 1.06 | Five upper fronts along north wall. O5 on east return. The 2000 × 900 mm island has flush ends and three round stools. Two doors left. |
 | [living-v1-cathedral](living-v1-cathedral.jpg) | 101, 1.06 | Exposed rafters follow the vault. Openings below the crop. |
 | [living-v3-overview](living-v3-overview.jpg) | 101, 1.06 | Sectional faces south toward TV and stove. HS2 left, D05 right. Separate poufs cannot be distinguished. |
@@ -39,9 +39,9 @@ No current view shows the hot tub or the former network of paths. The curved con
 | [office-v1-acoustics-door](office-v1-acoustics-door.jpg) | 101, 1.05 | O3a west with recliner beside it, desks along north wall. D04 behind camera. |
 | [office-v1-acoustics-window](office-v1-acoustics-window.jpg) | 101, 1.05 | D04 on east wall. Desks and simulator to the north. O3a behind camera. |
 | [office108-v1-desk](office108-v1-desk.jpg) | 101, 1.08 | Desk and four cubbies south. O3b west on right. D06 out of frame. |
-| [office108-v1-sofa](office108-v1-sofa.jpg) | 101, 1.08 | North sofa with O3b on left. D06 out of frame. |
+| [office108-v1-sofa](office108-v1-sofa.jpg) | 101, 1.08 | North sofa opposite the south desk and monitor. O3b west between them. D06 behind camera. |
 | [office108-v2-door](office108-v2-door.jpg) | 101, 1.08 | West O3b between south desk and north sofa. D06 behind camera. |
-| [orchard-v1-house](orchard-v1-house.jpg) | C.4, garden brief | Fruit trees and red bench on the upper gravel slope beside the mesh fence. House out of frame. |
+| [orchard-v1-house](orchard-v1-house.jpg) | C.4, garden brief | Red bench on a smooth slab between fruit trees. Planted slope without a retaining wall. House out of frame. |
 | [pergola-v1-alu-close](pergola-v1-alu-close.jpg) | 101, C.4 | Young birch among flowering perennials and grasses on the former dining site. House out of frame. |
 | [pergola-v1-alu-evening](pergola-v1-alu-evening.jpg) | 101, C.4 | Birch and perennial drifts at dusk with the mesh fence beyond. House out of frame. |
 | [pergola-v1-alu-house](pergola-v1-alu-house.jpg) | 101, C.4 | East window edge left. Open view along the wall to the birch and wood screen, fire ring on right. |
@@ -53,6 +53,6 @@ No current view shows the hot tub or the former network of paths. The curved con
 | [raisedbeds-v1-house](raisedbeds-v1-house.jpg) | C.4, garden brief | Four beds in two rows, greenhouse behind and enclosed storage beside it. House out of frame. |
 | [sauna-v1-evening](sauna-v1-evening.jpg) | C.4, garden brief | Store and anteroom doors face the deck. Right end of facade solid even at dusk. House out of frame. |
 | [sauna-v1-house](sauna-v1-house.jpg) | C.4, garden brief | Two timber doors on the front, solid right end, planks at landing. House out of frame. |
-| [sauna-v1-shelter](sauna-v1-shelter.jpg) | C.4, garden brief | Store and anteroom doors on the left part of the continuous timber facade. No glazing or open bay. House out of frame. |
+| [sauna-v1-shelter](sauna-v1-shelter.jpg) | C.4, garden brief | Clear greenhouse corner left. Two timber doors at the landing, solid end and wire mesh fence. House out of frame. |
 | [zasivarna-v2-angle](zasivarna-v2-angle.jpg) | C.4, garden brief | Red bench on slab in the southwest orchard, mesh boundary beyond. Garage out of frame. |
 | [zasivarna-v2-front](zasivarna-v2-front.jpg) | C.4, garden brief | Bench between trunks with gravel to the fence. House and garage out of frame. |
