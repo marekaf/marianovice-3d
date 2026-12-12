@@ -92,7 +92,7 @@ export function mountViewerUI({ stopTour }) {
     ['Overview',['iso','top','east','north','south','ground']],
     ['House',['garage','eastLounge','atriumLounge','cars','entranceGate']],
     ['Through the windows',['marekOfficeView','cristinaOfficeView','dressingRoomView','bedroomView']],
-    ['Garden',['sauna','tubSeat','pergola','pergolaSeat','westPath','greenhouse','raisedBeds','firepit','hiddenBench']],
+    ['Garden',['sauna','pergola','pergolaSeat','westPath','greenhouse','raisedBeds','firepit','hiddenBench']],
   ];
   presets.replaceChildren();
   for (const [title, names] of groups) {

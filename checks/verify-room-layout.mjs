@@ -18,8 +18,8 @@ assert.equal(createHash('sha256').update(JSON.stringify(fixed)).digest('hex'),
   '4a5dec5179e299f6db20465d531200a2a33fdd42e0a99b9d78cc97dc5896f61b',
   'The approved garden layout must not change buildings, terraces or the north passage');
 assert.deepEqual(footprint('pergola'), [27.88, 15.38, 6, 4]);
-assert.deepEqual(footprint('sauna'), [4.5, 1.988663694038809, 2.8, 2.5]);
-assert.deepEqual(footprint('saunaShelter'), [2.3, 1.988663694038809, 2.2, 2.5]);
+assert.deepEqual(footprint('sauna'), [4.538, 1.988663694038809, 2.762, 2.41]);
+assert.deepEqual(footprint('saunaStore'), [2.875, 1.988663694038809, 1.663, 2.41]);
 assert.deepEqual(footprint('greenhouse'), [1.5, 7.1, 2, 2]);
 const greenhouse = rect('greenhouse');
 for (const tree of ['northTrees', 'orchard'].flatMap(id => element(id).parts).filter(part => part.kind === 'circle')) {

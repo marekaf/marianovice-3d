@@ -30,7 +30,7 @@ const GradingReport = (() => {
     };
     const map = [`<svg xmlns="http://www.w3.org/2000/svg" width="900" height="650" viewBox="0 0 900 650" role="img" aria-label="Pojmenované pracovní oblasti úprav terénu"><title>Koordinační situace zemních prací</title><defs><clipPath id="plotClip"><polygon points="${polygon(garden.plot.vertices)}"/></clipPath><pattern id="unmeasured" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" stroke="#6e7772" stroke-width="1"/></pattern></defs><rect width="900" height="650" fill="#fffef9"/><g clip-path="url(#plotClip)">`];
     for(const zone of quantities.zones)map.push(`<g data-zone="${zone.id}" fill="${presentation.colorFor(zone)}" fill-opacity=".24">${zone.polygons.map(p=>`<polygon points="${polygon(p)}"/>`).join('')}</g>`);
-    const mapFeatures = new Set(['driveway','eastTerrace','westTerrace','pergola','pond','firePit','zasivarna','heatPumpService','heatPumpPad','raisedBedsPad','raisedBed1','raisedBed2','raisedBed3','raisedBed4','compost','toolStore','binStore','softub','westDrainageStrip','rainTank','waterSource','sewerInspection']);
+    const mapFeatures = new Set(['driveway','eastTerrace','westTerrace','pergola','pond','firePit','zasivarna','heatPumpService','heatPumpPad','raisedBedsPad','raisedBed1','raisedBed2','raisedBed3','raisedBed4','compost','toolStore','binStore','westDrainageStrip','rainTank','waterSource','sewerInspection']);
     for(const element of garden.elements.filter(e=>data.metadata.exclusions.includes(e.id)||mapFeatures.has(e.id))) {
       const shapes=element.parts.map(geometry).join('');
       const bed=/^raisedBed\d+$/.test(element.id);

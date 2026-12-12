@@ -437,7 +437,7 @@ const SiteTerrain = (() => {
     // slab level (cut alone can't lift it) and lifts the NW garden pads above theirs (cut alone pits them).
     const levelPads = [
       patchRect(groundPatches.garage),
-      ...garden.elements.filter(e=>['sauna','saunaShelter'].includes(e.id)).map(e=>patchRect({...e.parts.find(p=>p.kind==='rect'),level:2.45,blend:1.2})),
+      ...garden.elements.filter(e=>['sauna','saunaStore'].includes(e.id)).map(e=>patchRect({...e.parts.find(p=>p.kind==='rect'),level:2.45,blend:1.2})),
       ...[groundPatches.pergola, groundPatches.greenhouse, groundPatches.raisedBeds].map(patchRect),
     ];
     // Pond basin — smooth bowl carved to the pond's downhill edge level.
@@ -512,9 +512,9 @@ const SiteTerrain = (() => {
         {id:'south-house',label:'Jižní svah a servisní plocha',bounds:[8.3,22,26.43,31],status:'Plynulý spád od západu k východu; rovná odbočka k tepelnému čerpadlu. Ověřit povrchový odtok.'},
         {id:'north-fill',label:'Severní a východní dosypání',bounds:[24,43,0,19],status:'Dosypání s volnými svahy do stávajících hranic. Únosnost sousední zdi není započtena; konečný sklon ověřit podle zeminy.'},
       ];
-      spec.finishPads = garden.elements.filter(e => ['eastTerrace', 'westTerrace', 'sauna', 'saunaShelter', 'saunaPath'].includes(e.id))
+      spec.finishPads = garden.elements.filter(e => ['eastTerrace', 'westTerrace', 'sauna', 'saunaStore', 'saunaPath'].includes(e.id))
         .flatMap(e => e.parts.filter(p => p.kind === 'rect'&&(e.id!=='saunaPath'||p.role==='saunaLanding')).map(p => ({
-          id:e.id,bankSlope:e.id==='eastTerrace'?.48:e.id==='westTerrace'?.45:.4,finish:['sauna','saunaShelter','saunaPath'].includes(e.id)?spec.saunaFinish:options.houseFFL,level:(['sauna','saunaShelter','saunaPath'].includes(e.id)?spec.saunaFinish:options.houseFFL)-.12,
+          id:e.id,bankSlope:e.id==='eastTerrace'?.48:e.id==='westTerrace'?.45:.4,finish:['sauna','saunaStore','saunaPath'].includes(e.id)?spec.saunaFinish:options.houseFFL,level:(['sauna','saunaStore','saunaPath'].includes(e.id)?spec.saunaFinish:options.houseFFL)-.12,
           x0: p.x, z0: p.y, x1: p.x + p.w, z1: p.y + p.d, blend: e.id==='eastTerrace'?1:.5,
         })));
       const approach = garden.elements.find(e => e.id === 'saunaPath')?.meta?.grading;
@@ -693,7 +693,7 @@ const SiteTerrain = (() => {
     spec.houseBaseY = height(spec, houseX / house.length, houseZ / house.length);
     spec.deckTop = spec.houseBaseY + 0.05;
     // Keep soil below the continuous house-to-sauna finished surface and its bedding.
-    spec.postCuts.push(...garden.elements.filter(e => ['sauna', 'saunaShelter', 'saunaPath'].includes(e.id))
+    spec.postCuts.push(...garden.elements.filter(e => ['sauna', 'saunaStore', 'saunaPath'].includes(e.id))
       .flatMap(e => e.parts.filter(p => p.kind === 'rect').map(p => ({
         x0: p.x, z0: p.y, x1: p.x + p.w, z1: p.y + p.d,
         level: spec.deckTop - 0.12, blend: 0.35,

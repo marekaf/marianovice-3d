@@ -143,7 +143,7 @@ function renderDrivewayCheckSVG(garden) {
 
   // Context faint
   out.push(`    <g clip-path="url(#plot)" fill="#f1f1f1" stroke="#d6d6d6" stroke-width="0.8">`);
-  for (const id of ["house", "sauna", "saunaShelter", "pergola"]) {
+  for (const id of ["house", "sauna", "saunaStore", "pergola"]) {
     const e = EL[id]; if (!e) continue;
     for (const p of e.parts) {
       if (p.kind === "rect") out.push(`      <rect x="${px(p.x)}" y="${px(p.y)}" width="${px(p.w)}" height="${px(p.d)}"/>`);

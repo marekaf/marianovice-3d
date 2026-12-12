@@ -64,12 +64,12 @@ const {GradingZones}=require('../grading-zones.js');
 const quantities=GradingZones.create(GARDEN);
 const facility=quantities.dimensions.find(d=>d.id==='saunaFacility');
 const facilityDepth=quantities.dimensions.find(d=>d.id==='saunaFacilityDepth');
-assert(facility&&facilityDepth,'The sauna and hot-tub shelter have overall footprint dimensions');
-assert.deepEqual(facility.from,[2.3,4.488663694038809]);
-assert.deepEqual(facility.to,[7.3,4.488663694038809]);
-assert.equal(facility.value,'5,00 × 2,50 m');
+assert(facility&&facilityDepth,'The sauna and store have overall footprint dimensions');
+assert.deepEqual(facility.from,[2.875,4.398663694038809]);
+assert.deepEqual(facility.to,[7.3,4.398663694038809]);
+assert.equal(facility.value,'4,425 × 2,41 m');
 assert.deepEqual(facilityDepth.from,[7.3,1.988663694038809]);
-assert.deepEqual(facilityDepth.to,[7.3,4.488663694038809]);
+assert.deepEqual(facilityDepth.to,[7.3,4.398663694038809]);
 for(const dimension of [facility,facilityDepth])assert(result.mapSVG.includes(`data-dimension="${dimension.id}"`));
 assert.deepEqual(quantities.dimensions.filter(d=>d.id?.startsWith('sauna')).map(d=>d.id).sort(),['saunaFacility','saunaFacilityDepth','saunaFenceGap']);
 for(const id of ['sauna','saunaDepth','compost','toolStore'])assert(!quantities.dimensions.some(d=>d.id===id));
@@ -81,7 +81,7 @@ for(const [id,width,depth] of [['pergola',6,4]]) {
   }
 }
 const {GradingOverlay}=require('../grading-overlay.js');
-const featureHints={B:'Brána, revizní kanalizační šachta',C:'Pergola, ohniště, jezírko, lavička',D:'Posezení, venkovní kuchyň',G:'Dřevostavba sauny, vířivka, vyvýšené záhony, skleník',H:'Podzemní dešťová nádrž',L:'Skalník (Cotoneaster)',I:'Přístřešek na popelnice',O:'Plastový úložný box, kompostér'};
+const featureHints={B:'Brána, revizní kanalizační šachta',C:'Pergola, ohniště, jezírko, lavička',D:'Posezení, venkovní kuchyň',G:'Dřevostavba sauny, vyvýšené záhony, skleník',H:'Podzemní dešťová nádrž',L:'Skalník (Cotoneaster)',I:'Přístřešek na popelnice',O:'Plastový úložný box, kompostér'};
 assert.equal(quantities.zones.filter(zone=>zone.features.length).length,9);
 for(const [id,hint] of Object.entries(featureHints)){
   const zone=quantities.zones.find(zone=>zone.id===id);

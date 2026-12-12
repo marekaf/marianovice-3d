@@ -60,14 +60,14 @@ try {
   assert(Math.abs(result.saunaRise-.5)<1e-8,'Sauna floor is 50 cm above house floor');
   assert(result.pathSamples===25&&result.pathError<2e-6,'Rendered access slab vertices follow the graded route');
   assert(result.walkError<1e-8,'Walking support follows the access slope and raised sauna floor');
-  assert(Math.abs(result.roof[0]-5)<1e-4&&Math.abs(result.roof[1]-2.5)<1e-4,'Rendered continuous roof must be 5 × 2.5 m');
-  assert(result.minimum>=2-1e-4&&result.minimum<2.001,'Rendered roof must retain 2 m measured-fence clearance');
+  assert(Math.abs(result.roof[0]-4.425)<1e-4&&Math.abs(result.roof[1]-2.41)<1e-4,'Rendered continuous roof must be 4.425 × 2.41 m');
+  assert(result.minimum>=2-1e-4&&result.minimum<2.015,'Rendered roof must retain 2 m measured-fence clearance');
   assert(result.vertices>100&&result.hallBenchParts>0&&result.upperBenchParts>0&&result.lowerBenchParts>0,'Roof, hall bench and both sauna bench tiers must be built');
-  assert.equal(result.dimensions.find(d=>d.id==='saunaFacility').value,'5,00 × 2,50 m');
-  assert.equal(result.dimensions.find(d=>d.id==='saunaFenceGap').value,'2,00 m');
+  assert.equal(result.dimensions.find(d=>d.id==='saunaFacility').value,'4,425 × 2,41 m');
+  assert.equal(result.dimensions.find(d=>d.id==='saunaFenceGap').value,'2,01 m');
   for(const view of ['front','plan']){
     await page.evaluate(view=>{
-      const t=saunaCheck,s=GARDEN.elements.find(e=>e.id==='saunaShelter').parts.find(p=>p.kind==='rect');
+      const t=saunaCheck,s=GARDEN.elements.find(e=>e.id==='saunaStore').parts.find(p=>p.kind==='rect');
       t.saunaGroup.userData.categories.roof.visible=view!=='plan';
       t.camera.up.set(0,view==='plan'?0:1,view==='plan'?-1:0);
       t.camera.position.set(s.x+(view==='plan'?2.5:7),t.saunaModel.floorHeight+(view==='plan'?12:3.3),s.y+(view==='plan'?1.25:7.3));
@@ -86,19 +86,19 @@ try {
   });
   for (const point of hoverPoints) {
     await page.mouse.move(point.x, point.y);
-    assert.equal(await page.locator('#tooltip').textContent(), 'Sauna + Softub · 5 × 2,5 m');
+    assert.equal(await page.locator('#tooltip').textContent(), 'Sauna + storage · 4,425 × 2,41 m');
     assert.equal(await page.locator('#tooltip').evaluate(el => el.style.opacity), '1');
   }
   await page.goto(new URL('interior.html#sauna-plan',process.env.MODEL_URL||'http://127.0.0.1:8765/index.html').href);
   await orFail(page.locator('#interiorToolbar').waitFor());
-  assert.match(await page.locator('#dims').textContent(),/5\.00 × 2\.50 m overall/);
-  assert.match(await page.locator('#viewlabel').textContent(),/SAUNA \+ SOFTUB/);
+  assert.match(await page.locator('#dims').textContent(),/4\.425 × 2\.41 m overall/);
+  assert.match(await page.locator('#viewlabel').textContent(),/SAUNA \+ STORAGE/);
   await page.screenshot({path:`${output}/interior-plan.png`});
   await page.goto(new URL('grading.html', process.env.MODEL_URL || 'http://127.0.0.1:8765/index.html').href);
-  for (const id of ['sauna', 'saunaShelter', 'softub']) {
+  for (const id of ['sauna', 'saunaStore']) {
     const title = page.locator(`[data-feature="${id}"] > title`);
     await until(id => document.querySelector(`[data-feature="${id}"] > title`), id);
-    assert.equal(await title.textContent(), 'Sauna + Softub · 5 × 2,5 m');
+    assert.equal(await title.textContent(), 'Sauna + storage · 4,425 × 2,41 m');
   }
   assert.deepEqual(errors,[]);
   console.log('Actual compact sauna:',JSON.stringify(result));
