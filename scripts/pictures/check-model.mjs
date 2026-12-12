@@ -17,7 +17,7 @@ export function checkPictures({repo,base,head='HEAD',pictures='pictures',modelRe
     if(!/^[0-9a-f]{40}$/.test(commit)){problems.push(`${picture}: ${sidecar(picture)} does not hold a full commit hash.`);continue;}
     const newer=newerModelCommits(modelRepo,commit,modelRefs);
     if(newer===null)problems.push(`${picture}: model commit ${commit} is not in the history of the branch or of main. Render again from main.`);
-    else if(newer.length)problems.push(`${picture}: rendered from model ${commit.slice(0,9)}, and main changed the model since:\n${newer.map(line=>`  ${line}`).join('\n')}\n  Rebase on main and render the picture again.`);
+    else if(newer.length)problems.push(`${picture}: rendered from model ${commit.slice(0,9)}, and main changed the model since:\n${newer.map(line=>`  ${line}`).join('\n')}\n  Render the picture again from main's model; in marianovice-3d rebase on main first.`);
   }
   return {checked:changed.length,problems};
 }
