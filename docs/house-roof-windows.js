@@ -2,7 +2,7 @@ const RoofWindows = (() => {
   const faces = [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [3, 7, 6, 2], [0, 4, 7, 3], [1, 2, 6, 5]];
 
   function build({ gable, ridgeY, eaveY, eaveOverhang = 0.45, windows = [
-    { side: 'e', z: 24.76, width: 0.66, height: 1.4 },
+    { side: 'e', z: 24.76, width: 0.78, height: 1.4 },
     { side: 'e', z: 20.78, width: 0.78, height: 1.4 },
     { side: 'w', z: 20.78, width: 0.78, height: 1.4 },
   ] }) {

@@ -11,7 +11,7 @@ globalThis.document={createElement(){return{getContext(){return{fillRect(){},fil
 const {HouseRoof}=require('../house-roof.js'),RoofWindows=require('../docs/house-roof-windows.js');
 const roof=HouseRoof.describe({bbox:[0,0,10.8,19.25],atrium:[0,8.75,4.45,12],gable:[3.2,10.8],baseY:0});
 const windowModel=RoofWindows.build({gable:[3.2,10.8],ridgeY:roof.ridgeY,eaveY:roof.ridgeY-4.25,windows:[
-  {side:'e',z:17.58,width:.66,height:1.4},{side:'e',z:13.6,width:.78,height:1.4},{side:'w',z:13.6,width:.78,height:1.4}]});
+  {side:'e',z:17.58,width:.78,height:1.4},{side:'e',z:13.6,width:.78,height:1.4},{side:'w',z:13.6,width:.78,height:1.4}]});
 const before=JSON.stringify(data),windowBefore=JSON.stringify(windowModel),models=[],doors=[];
 const house={root:new THREE.Group()};house.root.position.set(10.48,2.465,7.18);
 const result=await attachWalkLoft(THREE,house,data,{roof,windowModel,buildModel:(three,m)=>{

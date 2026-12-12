@@ -184,12 +184,12 @@ const GARDEN = {
       // h = clear height above the interior floor slab
       meta: { wallT: 0.25, workbench: { d: 0.75, h: 0.9 }, openings: [
         { wall: "S", from: 28.38, w: 5, h: 2.05, kind: "gate" },
-        { wall: "W", from: 21.13, w: 1.425, h: 2.15, kind: "door" }
+        { wall: "W", from: 21.13, w: 0.9, h: 2.15, kind: "door" }
       ] },
       parts: [
         { kind: "rect", x: 27.63, y: 19.38, w: 6.5, d: 7.05, fill: "#888", opacity: 0.88, stroke: "#3a3a3a", sw: 2 },
         { kind: "rect", x: 28.38, y: 26.26, w: 5, d: 0.33, fill: "#222" },
-        { kind: "rect", x: 27.5, y: 21.13, w: 0.26, d: 1.425, fill: "#222" },
+        { kind: "rect", x: 27.5, y: 21.13, w: 0.26, d: 0.9, fill: "#222" },
         { kind: "text", x: 30.88, y: 22.67, text: "GARÁŽ", cls: "lbl-w", size: 14, weight: 700 },
         { kind: "text", x: 30.88, y: 23.67, text: "6.50 × 7.05 m", cls: "dim", fill: "#fff" }
       ]
