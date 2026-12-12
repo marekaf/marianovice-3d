@@ -7,10 +7,12 @@ const {HOUSE_INTERIOR:data}=createRequire(import.meta.url)('../house-interior.js
 globalThis.document={createElement(){return{getContext(){return{createImageData(w,h){return{data:new Uint8ClampedArray(w*h*4)};},putImageData(){}};}};}};
 for(const [id,sign,approach]of [['W15',-1,1],['W24',1,-1]]){
   const wall=data.intWalls.find(w=>w.id===id),opening=wall.openings[0];
-  assert.deepEqual([wall.a,wall.b,opening.at,opening.w,opening.h],id==='W15'?[[3.4,3.45],[5.7,3.55],1.35,.9,2.1]:[[4.7,12.8],[5.7,13.05],0,1,2.2]);
+  assert.deepEqual([wall.a,wall.b,opening.at,opening.w,opening.h],id==='W15'?[[3.4,3.45],[5.7,3.55],1.30,1,2.2]:[[4.7,12.8],[5.7,13.05],0,1,2.2]);
   const model=data.buildOpening(wall,opening,0);
   assert(model?.opening.pocket,`${id}: hallway passage is a pocket door`);
   assert.equal(model.doorMotion.kind,'slide');
+  assert(Math.abs(model.opening.leafWidth-.80)<1e-9);
+  assert.equal(model.opening.leafHeight,2.085);
   assert.equal(Math.sign(model.doorMotion.offset[0]),sign);
   assert(!model.parts.some(p=>/lever|hinge|keyhole/.test(p.name)),'Pocket doors use flush pulls, not hinged hardware');
   assert(model.parts.some(p=>p.name.includes('flush_pull')));

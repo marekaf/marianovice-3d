@@ -1,4 +1,4 @@
-import {buildLivingSeating} from '../living-seating.js?v=3a31dc56d0d1';
+import {buildLivingSeating} from '../living-seating.js?v=51c46e0db9e6';
 import {buildHoxterH60} from '../hoxter-stove-model.js?v=c7846465db83';
 import {houseFlue} from '../house-chimney.js?v=b613b8177825';
 import {buildRavakFreedomWall} from '../ravak-freedom-model.js?v=68549cdd6b43';
@@ -40,7 +40,7 @@ export function prepareLivingData(data) {
   }
   return {...data,coffeeNicheUpper:data.furniture.find(f=>f.label==='nika uppers'),bedroomBed:data.furniture.find(f=>f.kind==='bed'&&f.room==='1.12'),buildStairs:()=>buildStairFlight(data.stairs),buildFireplace:()=>{
     const model=buildHoxterH60(),f=data.fireplace,flue=houseFlue(data),cx=flue.x;
-    const place=([x,z,y])=>[x+cx,z+f.z1-.65,y+.007];
+    const place=([x,z,y])=>[x+cx,z+f.z0,y+.007];
     const chimney=[
       {name:'visible_flue',type:'cylinder',position:[cx,flue.z,(flue.bottom+flue.interiorTop)/2],radiusTop:flue.radius,radiusBottom:flue.radius,height:flue.interiorTop-flue.bottom,axis:'z',segments:48,material:'steel',category:'structure'},
       {name:'flue_collar',type:'cylinder',position:[cx,f.z1-.21,1.990],radiusTop:.099,radiusBottom:.099,height:.03,axis:'z',segments:48,material:'steel',category:'structure'},
@@ -83,7 +83,7 @@ export function prepareLivingData(data) {
   }).map(f=>f.kind==='cab'&&['1.06','nika'].includes(f.room)&&!f.y0&&!f.label.startsWith('TV')?{...f,plinth:.125}:f).map(prepareUtilityJoinery).map(joineryFinish)};
 }
 
-export function attachLivingInterior(THREE,house,data,{buildModel,applyChampagneFloor,renderer}) {
+export function buildLivingFurniture() {
   const seating=buildLivingSeating();
   const parts=[...seating.parts], materials={...seating.materials,
     upholstery:{color:'#c6b9a7',roughness:.98},piping:{color:'#ab9c89',roughness:1},
@@ -96,24 +96,31 @@ export function attachLivingInterior(THREE,house,data,{buildModel,applyChampagne
   };
   const box=(name,x,z,y,w,d,h,material,bevel=.003)=>parts.push({name,type:'box',position:[x+w/2,z+d/2,y+h/2],size:[w,d,h],material,bevel,category:'furniture'});
   const cylinder=(name,x,z,y,r,h,material,axis='z')=>parts.push({name,type:'cylinder',position:[x,z,y],radiusTop:r,radiusBottom:r,height:h,segments:32,axis,material,category:'furniture'});
-  box('coffee_table_top',6.55,10.92,.305,.88,.58,.055,'tableStone',.12);
-  box('coffee_table_base',6.72,11.04,.013,.54,.34,.292,'tableStone',.085);
+  box('coffee_table_top',6.85,10.73,.305,1.17,.60,.055,'tableStone',.12);
+  box('coffee_table_base',7.165,10.86,.013,.54,.34,.292,'tableStone',.085);
+  box('side_table_top',5.90,9.60,.48,.40,.95,.03,'oak');
+  for(const x of [5.92,6.24])for(const z of [9.62,10.49])
+    box(`side_table_leg_${x}_${z}`,x,z,.013,.04,.04,.467,'oak');
 
-
-  for(const[i,x]of[6.33,7.01,7.69].entries()){
-    box(`bar_stool_${i}_seat`,x-.22,6.855,.595,.44,.43,.065,'cushion',.065);
-    box(`bar_stool_${i}_back`,x-.22,7.22,.64,.44,.065,.24,'cushion',.05);
-    for(const[j,dx]of[-.17,.17].entries())for(const[k,z]of[6.91,7.25].entries()){
+  for(const[i,x]of[6.40,7.01,7.62].entries()){
+    cylinder(`bar_stool_${i}_seat`,x,6.78,.6275,.20,.065,'cushion');
+    for(const[j,dx]of[-.13,.13].entries())for(const[k,z]of[6.65,6.91].entries()){
       cylinder(`bar_stool_${i}_leg_${j}_${k}`,x+dx,z,.30,.012,.60,'dark');
-      cylinder(`bar_stool_${i}_glide_${j}_${k}`,x+dx,z,.006,.016,.012,'dark');
+      cylinder(`bar_stool_${i}_glide_${j}_${k}`,x+dx,z,.006,.012,.012,'dark');
     }
-    cylinder(`bar_stool_${i}_footrest`,x,6.91,.23,.010,.34,'dark','x');
-    for(const[j,dx]of[-.17,.17].entries())cylinder(`bar_stool_${i}_brace_${j}`,x+dx,7.08,.23,.010,.34,'dark','y');
+    cylinder(`bar_stool_${i}_footrest`,x,6.91,.23,.010,.26,'dark','x');
+    for(const[j,dx]of[-.13,.13].entries())cylinder(`bar_stool_${i}_brace_${j}`,x+dx,6.78,.23,.010,.26,'dark','y');
   }
 
-  box('dining_table_top',6.20,7.87,.72,1.80,.90,.035,'oak',.025);
-  for(const[i,x]of[6.32,7.82].entries())for(const[j,z]of[7.99,8.59].entries())box(`dining_table_leg_${i}_${j}`,x,z,.004,.055,.055,.716,'dark',.012);
-  const diningChairs=[6.5,7.1,7.7].flatMap(x=>[[x,7.60,Math.PI],[x,9.04,0]]);
+  box('dining_table_top',6.10,7.70,.715,2.20,1,.035,'oak',.015);
+  for(const sx of [-1,1])for(const sz of [-1,1]){
+    const x=7.20+sx*(1.77574/2+.06),z=8.20+sz*(.57574/2+.06);
+    box(`dining_table_block_${sx}_${sz}`,x-.06,z-.06,.69,.12,.12,.025,'oak');
+    parts.push({name:`dining_table_leg_${sx}_${sz}`,type:'beam',material:'oak',category:'furniture',
+      start:[7.20+sx*(2.09739/2-.0275),8.20+sz*(.89646/2-.0275),.004],
+      end:[x,z,.69],width:.055,depth:.055,bevel:.005});
+  }
+  const diningChairs=[6.59,7.20,7.81].flatMap(x=>[[x,7.785,Math.PI],[x,8.615,0]]);
   for(const[i,[cx,cz,angle]]of diningChairs.entries()){
     const first=parts.length;
     box(`dining_chair_${i}_seat`,-.22,-.225,.43,.44,.45,.055,'cushion',.07);
@@ -125,6 +132,11 @@ export function attachLivingInterior(THREE,house,data,{buildModel,applyChampagne
     }
   }
 
+  return {parts,materials,box,cylinder};
+}
+
+export function attachLivingInterior(THREE,house,data,{buildModel,applyChampagneFloor,renderer}) {
+  const {parts,materials,box,cylinder}=buildLivingFurniture();
   const {base,sinkX,hobX}=kitchenRun(data);
   box('kitchen_white_glass_backsplash',base.worktop.x0,4.200,.910,base.worktop.x1-base.worktop.x0,.006,.540,'whiteGlass',.001);
   box('niche_white_glass_backsplash',4.10,7.10,.910,.025,1.20,.550,'whiteGlass',.001);
@@ -167,7 +179,7 @@ export function attachLivingInterior(THREE,house,data,{buildModel,applyChampagne
   house.furniture.add(dressing);
   const showerModel=buildShowerFittings(data),showers=buildModel(THREE,{...showerModel,floorHeight:house.dims.floorY});
   house.furniture.add(showers);
-  group.userData.proposal='Copenhagen corner sofa and two Cocoon poufs follow the order dimensions; copper fabric and upholstery shapes are approximations. Fireplace clearances need verification. Dining table size is provisional: 180 × 90 cm. Six chairs, three per long side, no end chairs. Joinery follows the selected U665/U702 palette; screen colours and surface textures are approximations. Vanity tops provisionally match their fronts. Cathedral ceiling is a section-based provisional volume, not an as-built survey.';
+  group.userData.proposal='Copenhagen corner sofa and two Cocoon poufs follow the order dimensions; copper fabric and upholstery shapes are approximations. Fireplace clearances need verification. The ordered dining table measures 220 × 100 cm. Leg profiles and six proposed chairs are approximate. Joinery follows the selected U665/U702 palette; screen colours and surface textures are approximations. Vanity tops provisionally match their fronts. Cathedral ceiling is a section-based provisional volume, not an as-built survey.';
   const flooring=attachHouseFlooring(THREE,house,data,{buildModel,renderer,applyChampagneFloor});
   const hearthCenter=(data.fireplace.x0+data.fireplace.x1)/2,hearthBack=data.fireplace.z1;
   const hearthShape=new THREE.Shape();
@@ -216,7 +228,7 @@ export function attachLivingInterior(THREE,house,data,{buildModel,applyChampagne
     bedroom:{position:[8.8,1.65,3.2],target:[8.1,.95,1.2]},
     windowSeat:{position:[7.4,1.65,3.2],target:[10.15,1.22,2.2]},
     guest:{position:[1.5,1.7,16],target:[4.5,1.2,17.25]},
-    dining:{position:[5.25,1.65,8.45],target:[7.1,.75,8.32]},
+    dining:{position:[5.25,1.65,8.45],target:[7.2,.75,8.2]},
     stairs:{position:[9.35,1.20,15.1],target:[7.1,1.35,13.5]},
   }};
 }

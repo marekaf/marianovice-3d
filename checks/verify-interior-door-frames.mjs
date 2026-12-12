@@ -49,7 +49,9 @@ for(const {wall,opening,model}of doors){
     const outerTop=Math.max(...north.vertices.filter(v=>Math.abs(v[along]-n0)<1e-9).map(v=>v[2]));
     assert(outerCorner&&innerCorner,`${id}: mitre corners`);
     close(outerTop-innerCorner[1],n1-n0,`${id}: the head joint is a 45 degree mitre`);
-    assert(n0<openingStart-1e-9&&s1>openingEnd+1e-9&&ht>opening.h+1e-9,`${id}: casings overlap the wall around the structural opening`);
+    const inset=spec.pocket?(part('pocket_liner_start')??part('pocket_liner_end')).size[along]:0;
+    const topInset=spec.pocket?part('pocket_liner_top').size[2]:0;
+    assert(n0<openingStart+inset-1e-9&&s1>openingEnd-inset+1e-9&&ht>opening.h-topInset+1e-9,`${id}: casings overlap the wall around the structural opening`);
     for(const piece of pieces)for(const face of piece.faces){
       const [a,b,c]=face.map(i=>piece.vertices[i]),u=b.map((v,i)=>v-a[i]),w=c.map((v,i)=>v-a[i]);
       const normal=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];

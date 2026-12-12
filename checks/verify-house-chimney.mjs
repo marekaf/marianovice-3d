@@ -9,17 +9,17 @@ const chimney=createHouseChimney(THREE,data,{floorY,roofHeight:roof.heightAt});
 chimney.root.updateMatrixWorld(true);
 const near=(a,b)=>assert(Math.abs(a-b)<1e-6,`${a} != ${b}`);
 const flue=houseFlue(data),fitout=prepareLivingData(data).buildFireplace().parts.find(p=>p.name==='visible_flue');
-near(fitout.position[0]+data.originPlot.x,16.705);near(fitout.position[1]+data.originPlot.z,19.77);
+near(fitout.position[0]+data.originPlot.x,16.80);near(fitout.position[1]+data.originPlot.z,19.77);
 near(fitout.position[2]+fitout.height/2,6.95);
 for(const mesh of chimney.root.children){
-  near(mesh.position.x,16.705);near(mesh.position.z,19.77);
+  near(mesh.position.x,16.80);near(mesh.position.z,19.77);
   near(mesh.geometry.parameters.radiusTop,.09);
   near(mesh.geometry.parameters.radiusBottom,fitout.radiusBottom);
 }
 const bounds=new THREE.Box3().setFromObject(chimney.root);
 near(bounds.max.y,floorY+7.75);
 assert(bounds.min.y>floorY+3.07,'Exterior chimney stays above ground-floor rooms');
-assert(bounds.min.y<roof.heightAt(16.705,19.77),'Roof flue intersects the roof rather than floating above it');
+assert(bounds.min.y<roof.heightAt(16.80,19.77),'Roof flue intersects the roof rather than floating above it');
 const terminal=chimney.root.getObjectByName('Roof flue terminal'),terminalBounds=new THREE.Box3().setFromObject(terminal);
 near(terminalBounds.min.y,floorY+fitout.position[2]+fitout.height/2);
 const overlapBounds=new THREE.Box3().setFromObject(chimney.interiorOverlap);

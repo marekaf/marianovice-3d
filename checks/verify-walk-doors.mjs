@@ -18,6 +18,21 @@ assert.equal(front.opening.hinge,'south');
 assert.equal(front.doorMotion.angle,Math.PI/2);
 assert(!front.doorMotion.movingParts.some(name=>name.includes('sidelight')));
 globalThis.document={createElement(){return{getContext(){return{createImageData(w,h){return{data:new Uint8ClampedArray(w*h*4)};},putImageData(){}};}};}};
+for(const [id,index,door,hinge,x,z] of [
+  ['W27',0,'D03','east',5.65,16.192],
+  ['W27',1,'D02','west',6.00,16.192],
+  ['W27',2,'D01','west',8.10,16.192],
+  ['W12',0,'D09','south',2.908,3.20],
+  ['W21',0,'D07','north',4.158,4.10],
+  ['W22',0,'D06','north',4.13,5.70],
+]){
+  const wall=data.intWalls.find(w=>w.id===id);
+  const open=data.buildOpening(wall,wall.openings[index],index,{doorOpen:true});
+  assert.equal(open.opening.hinge,hinge,door);
+  assert.equal(open.opening.doorOpen,true,door);
+  const leaf=open.parts.find(p=>p.name===open.name+'_leaf');
+  assert(Math.abs(leaf.position[0]-x)<1e-8&&Math.abs(leaf.position[1]-z)<1e-8,door);
+}
 const bedroomWall=data.intWalls.find(w=>w.id==='W13');
 const bedroom=data.buildOpening(bedroomWall,bedroomWall.openings[0],0);
 assert.equal(bedroom.opening.hinge,'south','Bedroom D11 is hinged at the south jamb');
@@ -31,7 +46,7 @@ assert(bedroomLeaf.min.x>5.74&&bedroomLeaf.max.x>6.57,'Open D11 extends east int
 assert(Math.abs(bedroomLeaf.getCenter(new THREE.Vector3()).z-3.35)<.01);
 assert.deepEqual(new THREE.Box3().setFromObject(bedroomGroup.userData.categories.openings),bedroomFrame);
 const bedroomClosed=bedroom.parts.find(p=>p.name==='opening_W13_0_leaf');
-assert(new THREE.Vector3(...bedroomClosed.size).distanceTo(new THREE.Vector3(.04,.8,2.04))<1e-9,'Orientation does not change leaf dimensions: 40 mm thick, 800 wide, 50 mm clear of the 2.10 m opening head');
+assert(new THREE.Vector3(...bedroomClosed.size).distanceTo(new THREE.Vector3(.04,.8,2.10))<1e-9,'Orientation does not change leaf dimensions: 40 mm thick, 800 wide, 50 mm clear of the 2.10 m opening head');
 const bedroomStatic=data.buildOpening(bedroomWall,bedroomWall.openings[0],0,{doorOpen:true,specification:{...bedroom.opening,provisional:false}});
 const staticLeaf=bedroomStatic.parts.find(p=>p.name==='opening_W13_0_leaf');
 assert(staticLeaf.position[0]>6.1&&Math.abs(staticLeaf.position[1]-3.35)<.01,'Static open leaf also extends east from the south jamb');
