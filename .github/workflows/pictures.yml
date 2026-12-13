@@ -20,8 +20,19 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
-      - name: Check all pictures in the stack against its current model
+      - name: Check the pictures this stack changes against its current model
         run: node scripts/pictures/check-model.mjs --base origin/main
+
+  stale-on-main:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Report pictures rendered from an older model
+        run: node scripts/pictures/check-model.mjs --report | tee -a "$GITHUB_STEP_SUMMARY"
 
   # A pull request checked green before main changed the model stays green, so
   # each push to main marks the open picture pull requests it made stale.
