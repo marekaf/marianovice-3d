@@ -74,9 +74,13 @@ try{
   assert.match(fromSibling.problems[0],/jezírko\.jpg: model commit .* is not in the history/,'A render from a branch the picture branch does not hold is not current');
 
   git(dir,'checkout','-q','-b','own-change','fresh');
-  commit(dir,{'pictures/pond-v2.jpg':'jpg','pictures/pond-v2.model':`${first}\n`},'add picture');
+  const pictureHead=commit(dir,{'pictures/pond-v2.jpg':'jpg','pictures/pond-v2.model':`${first}\n`},'add picture');
+  git(dir,'checkout','-q','-b','stack-top');
   commit(dir,{'layout.js':'pond 4\n'},'move the pond after rendering');
-  assert.match(checkPictures({repo:dir,base:'fresh'}).problems[0],/move the pond after rendering/,'The branch\'s own model change after the render counts too');
+  assert.equal(checkPictures({repo:dir,base:pictureHead}).checked,0,'The immediate parent hides the picture change');
+  assert.match(checkPictures({repo:dir,base:'fresh'}).problems[0],/move the pond after rendering/,'A model change above a picture in the stack makes it stale');
+  commit(dir,{'pictures/pond-v2.jpg':'new jpg','pictures/pond-v2.model':`${modelCommit(dir)}\n`},'render the new pond');
+  assert.deepEqual(checkPictures({repo:dir,base:'fresh'}),{checked:1,problems:[]});
 
   const house=repo('house');
   commit(house,{'README.md':'house\n'},'start');

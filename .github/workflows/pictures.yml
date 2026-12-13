@@ -1,8 +1,8 @@
 name: picture model
 
 on:
+  # A model-only change can sit above a picture change in the same stack.
   pull_request:
-    paths: ['pictures/**']
   push:
     branches: [main]
 
@@ -20,10 +20,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
-      - name: Fail when a changed picture was rendered from an older model
-        env:
-          BASE_REF: ${{ github.base_ref }}
-        run: node scripts/pictures/check-model.mjs --base "origin/$BASE_REF"
+      - name: Check all pictures in the stack against its current model
+        run: node scripts/pictures/check-model.mjs --base origin/main
 
   # A pull request checked green before main changed the model stays green, so
   # each push to main marks the open picture pull requests it made stale.
@@ -45,7 +43,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh pr list --state open --base main --limit 500 --json number,headRefOid,files --jq '.[] | select(any(.files[].path; startswith("pictures/"))) | "\(.number) \(.headRefOid)"' | while read -r number head; do
+          gh pr list --state open --limit 500 --json number,headRefOid --jq '.[] | "\(.number) \(.headRefOid)"' | while read -r number head; do
             git fetch -q origin "pull/$number/head"
             if ! node scripts/pictures/check-model.mjs --base origin/main --head "$head"; then
               gh api "repos/$GITHUB_REPOSITORY/statuses/$head" -f state=failure -f context="picture model" -f description="Main changed the model since these pictures were rendered. Rebase and render again." >/dev/null
