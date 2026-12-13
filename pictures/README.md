@@ -1,6 +1,6 @@
 # Pictures
 
-Each photograph starts from a headless view of the [house and garden model](https://github.com/marekaf/marianovice-3d/commit/718ae1d3868d2c186d44dd5a99dfe5f846673d78). The matching `.model` file records the source commit. The prompts describe the materials and lighting. Older filenames still identify the views. The former pond site now holds garage dining, and planting replaces the freestanding pergola.
+Each photograph starts from a headless view of the [house and garden model](https://github.com/marekaf/marianovice-3d/commit/2c3a2809a04138d8b105592195ebfe62747db791). The matching `.model` file records the source commit. The prompts describe the materials and lighting. Older filenames still identify the views. The former pond site now holds garage dining, and planting replaces the freestanding pergola.
 
 ## Plan checks
 
@@ -11,8 +11,8 @@ No current view shows the hot tub or the former network of paths. The curved con
 | View | Plan | Visual check |
 | --- | --- | --- |
 | [aerial-v1-north](aerial-v1-north.jpg) | 101, 102, C.4 | North loft window over O6 to the right. Two rooflights east and one west. Garage dining and enclosed sauna at opposite edges. East oak edge visible. |
-| [aerial-v1-southeast](aerial-v1-southeast.jpg) | 101, 102, C.4 | G1 south, two east rooflights and oak deck steps. Table and yellow chairs partly visible below the cantilevered awning. Sauna and glass greenhouse beyond the ridge. D2 hidden. |
-| [aerial-v1-winter](aerial-v1-winter.jpg) | 101, 102, C.4 | Two east rooflights, south G1 and east parking covers. Snow softens the oak edges. Glazed greenhouse next to the single enclosed sauna. |
+| [aerial-v1-southeast](aerial-v1-southeast.jpg) | 101, 102, C.4 | G1 south, two east rooflights and oak deck steps. Table and yellow chairs partly visible below the cantilevered awning. The ridge hides most of the sauna and greenhouse. D2 hidden. |
+| [aerial-v1-winter](aerial-v1-winter.jpg) | 101, 102, C.4 | Two east rooflights, south G1 and east parking covers. Snow softens the oak edges. Only the top of the sauna and greenhouse shows over the ridge. |
 | [atrium-v1-deck](atrium-v1-deck.jpg) | 101, C.4 | Two full-width solid oak steps between stone cheeks. Both wing returns are blank. HS1 behind camera. |
 | [atrium-v1-garden](atrium-v1-garden.jpg) | 101, C.4 | HS1 faces west between blank vine-covered returns. Gravel reaches the deck. Oak steps behind camera. |
 | [bathroom-v1-main](bathroom-v1-main.jpg) | 101, 1.10 | East bath against wall with D09 at the right edge. Shower glass at left. |
@@ -32,13 +32,13 @@ No current view shows the hot tub or the former network of paths. The curved con
 | [greenhouse-v1-close](greenhouse-v1-close.jpg) | C.4, garden brief | Glazed greenhouse corner, pots and bench beside the solid sauna door. House out of frame. |
 | [gym-v4-rack](gym-v4-rack.jpg) | 102, 2.02 | South rack centered on solid gable. One bike below the east roof window with sky visible. Door out of frame. |
 | [gym-v4-trainers](gym-v4-trainers.jpg) | 102, 2.02 | One trainer under the east roof window with sky visible. Rack and low bar at the south end. |
-| [kitchen-v1-eye](kitchen-v1-eye.jpg) | 101, 1.06 | Five upper fronts along north wall. O5 on east return. The 2000 × 900 mm island has flush ends and three round stools. Two doors left. |
+| [kitchen-v1-eye](kitchen-v1-eye.jpg) | 101, 1.06 | Five upper fronts along north wall. O5 on east return. The 2000 × 900 mm island has three round stools. Two doors left. The seating overhang obscures the side alignment. |
 | [living-v1-cathedral](living-v1-cathedral.jpg) | 101, 1.06 | Exposed rafters follow the vault. Openings below the crop. |
 | [living-v3-overview](living-v3-overview.jpg) | 101, 1.06 | Sectional faces south toward TV and stove. HS2 left, D05 right. Separate poufs cannot be distinguished. |
 | [living-v3-seated](living-v3-seated.jpg) | 101, 1.06 | East glass at left. Four cabinet columns under the south TV. Stove right and D05 out of frame. |
 | [office-v1-acoustics-door](office-v1-acoustics-door.jpg) | 101, 1.05 | O3a west with recliner beside it, desks along north wall. D04 behind camera. |
 | [office-v1-acoustics-window](office-v1-acoustics-window.jpg) | 101, 1.05 | D04 on east wall. Desks and simulator to the north. O3a behind camera. |
-| [office108-v1-desk](office108-v1-desk.jpg) | 101, 1.08 | Desk and four cubbies south. O3b west on right. D06 out of frame. |
+| [office108-v1-desk](office108-v1-desk.jpg) | 101, 1.08 | The 160 × 80 cm ET1 desk and four cubbies face the south wall. O3b west on right. D06 out of frame. |
 | [office108-v1-sofa](office108-v1-sofa.jpg) | 101, 1.08 | North sofa opposite the south desk and monitor. O3b west between them. D06 behind camera. |
 | [office108-v2-door](office108-v2-door.jpg) | 101, 1.08 | West O3b between south desk and north sofa. D06 behind camera. |
 | [orchard-v1-house](orchard-v1-house.jpg) | C.4, garden brief | Red bench on a smooth slab between fruit trees. Planted slope without a retaining wall. House out of frame. |
@@ -46,7 +46,7 @@ No current view shows the hot tub or the former network of paths. The curved con
 | [pergola-v1-alu-evening](pergola-v1-alu-evening.jpg) | 101, C.4 | Birch and perennial drifts at dusk with the mesh fence beyond. House out of frame. |
 | [pergola-v1-alu-house](pergola-v1-alu-house.jpg) | 101, C.4 | East window edge left. Open view along the wall to the birch and wood screen, fire ring on right. |
 | [pergola-v1-timber-evening](pergola-v1-timber-evening.jpg) | 101, C.4 | Open sunset view across the former pergola location to the fire circle and log screen. House out of frame. |
-| [pergola-v1-timber-house](pergola-v1-timber-house.jpg) | 101, C.4 | Post-free awning and dining table on the north garage wall. Only part of D2 is visible at the west corner. |
+| [pergola-v1-timber-house](pergola-v1-timber-house.jpg) | 101, C.4 | Post-free awning and dining table on the north garage wall. A single dark D2 leaf is visible on the west return. |
 | [pond-v2-close](pond-v2-close.jpg) | 101, C.4 | Eight mustard chairs around the table on the paved pad below the north awning. D2 outside crop. |
 | [pond-v2-house](pond-v2-house.jpg) | 101, C.4 | North garage awning over the dining pad. Planted gravel extends to the fence. D2 around the corner. |
 | [raisedbeds-v1-close](raisedbeds-v1-close.jpg) | C.4, garden brief | Timber beds on fines. Greenhouse to the left of the two closed sauna doors. House out of frame. |
@@ -55,4 +55,4 @@ No current view shows the hot tub or the former network of paths. The curved con
 | [sauna-v1-house](sauna-v1-house.jpg) | C.4, garden brief | Two timber doors on the front, solid right end, planks at landing. House out of frame. |
 | [sauna-v1-shelter](sauna-v1-shelter.jpg) | C.4, garden brief | Clear greenhouse corner left. Two timber doors at the landing, solid end and wire mesh fence. House out of frame. |
 | [zasivarna-v2-angle](zasivarna-v2-angle.jpg) | C.4, garden brief | Red bench on slab in the southwest orchard, mesh boundary beyond. Garage out of frame. |
-| [zasivarna-v2-front](zasivarna-v2-front.jpg) | C.4, garden brief | Bench between trunks with gravel to the fence. House and garage out of frame. |
+| [zasivarna-v2-front](zasivarna-v2-front.jpg) | C.4, garden brief | Bench on a slab between trunks with gravel to the fence. House and garage out of frame. |
