@@ -3,7 +3,7 @@ import {mkdirSync,mkdtempSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname,join} from 'node:path';
 import {checkPictures} from '../scripts/pictures/check-model.mjs';
-import {git,currentModelTree,modelTree,renderTree} from '../scripts/pictures/model-tree.mjs';
+import {git,currentModelTree,modelTree,renderInput,renderTree} from '../scripts/pictures/model-tree.mjs';
 
 const root=mkdtempSync(join(tmpdir(),'picture-model-'));
 process.env.GIT_AUTHOR_NAME=process.env.GIT_COMMITTER_NAME='Test';
@@ -41,6 +41,14 @@ try{
   assert.throws(()=>renderTree([render]),/has no render\.model/);
   writeFileSync(join(root,'render.model'),hash+'\n');
   assert.equal(renderTree([render]),hash);
+  assert.equal(renderInput([render],dir),hash);
+  mkdirSync(join(dir,'pictures'));
+  writeFileSync(join(dir,'pictures','final.model'),hash+'\n');
+  assert.throws(()=>renderInput([join(dir,'pictures','final.png')],dir),/finished picture/);
+  rmSync(join(dir,'pictures'),{recursive:true});
+  writeFileSync(join(root,'render.model'),first+'\n');
+  assert.throws(()=>renderInput([render],dir),/another model than this checkout/);
+  writeFileSync(join(root,'render.model'),hash+'\n');
   writeFileSync(join(root,'other.model'),first+'\n');
   assert.throws(()=>renderTree([render,join(root,'other.png')]),/different model trees/);
 
@@ -81,6 +89,9 @@ try{
   const unchanged=check();
   assert.deepEqual(unchanged.problems,[],'A model change without pictures passes');
   assert.equal(unchanged.stale.length,4,'Every unchanged picture on the older model is reported stale');
+  git(dir,'checkout','-q','-b','restamp');
+  commit(dir,{'pictures/jezírko.model':modelTree(dir)+'\n'},'stamp without rendering');
+  assert.deepEqual(check().problems,['pictures/jezírko.model changed and pictures/jezírko.jpg did not. Render the view again.']);
   git(dir,'checkout','-q','main');
   assert.deepEqual(check().problems,[]);
   const invalid=checkPictures({repo:dir});
