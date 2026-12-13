@@ -16,6 +16,13 @@ for(const [id,sign,approach]of [['W15',-1,1],['W24',1,-1]]){
   assert.equal(Math.sign(model.doorMotion.offset[0]),sign);
   assert(!model.parts.some(p=>/lever|hinge|keyhole/.test(p.name)),'Pocket doors use flush pulls, not hinged hardware');
   assert(model.parts.some(p=>p.name.includes('flush_pull')));
+  const splits=model.parts.filter(p=>p.name.includes('pocket_split_jamb'));
+  assert.equal(splits.length,2,`${id}: the pocket side has a split jamb on each face`);
+  const leafPart=model.parts.find(p=>p.name===`${model.name}_leaf`),across=1,along=0;
+  for(const s of splits){
+    assert(Math.abs(s.position[across]-leafPart.position[across])-s.size[across]/2>=leafPart.size[across]/2-1e-9,`${id}: the split jamb leaves the leaf slot clear`);
+    assert(Math.abs(s.size[along]-(.1-.003))<1e-9,`${id}: the split jamb reaches from the opening edge to the leaf gap`);
+  }
   const leaf=model.parts.find(p=>p.name===`${model.name}_leaf`),pulls=model.parts.filter(p=>p.name.includes('flush_pull'));
   const pullX=leaf.position[0]+(sign<0?1:-1)*(leaf.size[0]/2-.055);
   assert(pulls.every(p=>Math.abs(p.position[0]-pullX)<1e-9),'Flush pulls stay on the trailing edge of the sliding leaf');

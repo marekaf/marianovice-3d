@@ -334,6 +334,9 @@ HOUSE_INTERIOR.buildOpening = function (wall, opening, index, { doorOpen = false
         const jamb = doorEdge - frame.leafGap - frame.liningThickness;
         if (!pocketAtStart) rail('pocket_liner_start', start, start+jamb, 0, innerTop, 'casing', wallThickness, wallCentre);
         if (!pocketAtEnd) rail('pocket_liner_end', end-jamb, end, 0, innerTop, 'casing', wallThickness, wallCentre);
+        const slot = leafThickness / 2 + frame.leafGap, split = wallThickness / 2 - slot;
+        const [splitA, splitB] = pocketAtStart ? [start, start+jamb+frame.liningThickness] : [end-jamb-frame.liningThickness, end];
+        for (const side of [-1, 1]) rail(`pocket_split_jamb_${side<0?'low':'high'}`, splitA, splitB, 0, innerTop, 'casing', split, wallCentre + side * (slot + split / 2));
         rail('pocket_liner_top', start, end, innerTop+frame.liningThickness, opening.h, 'casing', wallThickness, wallCentre);
       }
       if (!pocketAtStart) rail('jamb_north', innerStart - frame.liningThickness, innerStart, 0, innerTop, 'casing', wallThickness, wallCentre);
