@@ -41,7 +41,10 @@ for(const model of moved)for(const p of model.parts){
 }
 for(let i=0;i<moved.length;i++)for(let j=i+1;j<moved.length;j++)for(const p of moved[i].parts)for(const q of moved[j].parts)assert(!overlap(bounds(p),bounds(q)),`${p.name} intersects ${q.name}`);
 const conflicts=others.filter(m=>m.parts.some(q=>overlap({...rack.service,y0:rack.bounds.y0,y1:rack.bounds.y1},bounds(q))));
-assert.deepEqual(conflicts.map(m=>m.name),[]);
+assert.deepEqual(conflicts.map(m=>m.name),['Bosch Vent 5000 C reference'],'Only the ventilation unit reaches into the 800 mm rack service space');
+const vent=result.equipment.find(e=>e.name==='Bosch Vent 5000 C reference').bounds;
+assert(Math.abs(vent.z0-room.z0-1.315)<1e-8&&Math.abs(vent.z1-vent.z0-.785)<1e-8&&Math.abs(vent.x1-room.x1)<1e-8&&Math.abs(vent.x1-vent.x0-.595)<1e-8,'D.1.4.4b_101 puts the 785 x 595 mm unit on the east wall, 1315 mm from the north wall');
+assert(Math.abs(vent.z0-rack.bounds.z1-.695)<1e-8,'The unit starts 695 mm in front of the rack');
 const rackModel=result.models.find(m=>m.name===rack.name),glass=rackModel.parts.find(p=>p.name==='rack_door_glass');
 const rackPart=name=>bounds(rackModel.parts.find(p=>p.name===name));
 const hingeSide=rackPart('rack_door_side_0'),lockSide=rackPart('rack_door_side_1'),lock=rackPart('rack_lock');

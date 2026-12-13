@@ -36,6 +36,19 @@ export function buildUtilityEquipment(data) {
     cylinder(`heat_pump_union_${i}`,hx+.49,hz+.10+i*.12,1.84,.020,.026,'metal');
   }
 
+  const vx = room.x1-.595, vz = room.z0+1.315, vy = 1.24;
+  start('Bosch Vent 5000 C reference', {x0:vx,z0:vz,x1:vx+.595,z1:vz+.785,y0:vy,y1:vy+.84},
+    { product:'V5001C envelope; output variant to confirm', service:{x0:vx-.8,z0:vz,x1:vx,z1:vz+.785} });
+  box('ventilation_body',vx,vz,vy,.595,.785,.76,'white',.025);
+  box('ventilation_filter_joint',vx-.001,vz+.018,vy+.45,.003,.749,.002,'dark',0);
+  cylinder('ventilation_latch',vx-.003,vz+.12,vy+.21,.008,.005,'metal','x');
+  for (const [i,x] of [vx+.16,vx+.43].entries()) for (const [j,z] of [vz+.18,vz+.60].entries()) {
+    cylinder(`ventilation_neck_${i}_${j}`,x,z,vy+.80,.080,.08,'dark');
+    cylinder(`ventilation_riser_${i}_${j}`,x,z,(vy+.84+2.50)/2,.079,2.50-vy-.84,'duct');
+    for (const [k,y] of [vy+.87,2.46].entries()) cylinder(`ventilation_clamp_${i}_${j}_${k}`,x,z,y,.084,.018,'metal');
+  }
+  cylinder('ventilation_condensate_stub',vx+.52,vz+.70,vy-.08,.012,.16,'white');
+
   const rw=.600, rd=.598, rh=.639;
   const rx = 0, rz = 0, ry = 1.62;
   start('UniFi 12U wall rack', {x0:rx,z0:rz,x1:rx+rw,z1:rz+rd,y0:ry,y1:ry+rh},
@@ -122,10 +135,11 @@ export function buildUtilityEquipment(data) {
     ...(joinery?.notes ?? []),
     'Equipment positions are a coordination proposal. Laundry/tall joinery, the room footprint, window and entrance are unchanged.',
     'Bosch indoor tower includes the 170.7L cylinder. No separate hot-water tank is added. Allow 800mm front, 50mm sides/back and 400mm overhead access.',
-    'The house record puts the Bosch Vent 5000 C at the ceiling of this room without a position or size, so the model draws no ventilation unit or risers.',
+    'Drawing D.1.4.4b_101 (revision 2026-03-18) places the Bosch V5001C on the east wall, 1315 mm from the north wall, 785 × 595 mm. It gives no height; the house record calls the unit ceiling-mounted, and the 1.24 m mounting and 840 mm height here are assumptions.',
+    'The four ventilation risers only show connection space. Distribution ducts, condensate and hydraulic routes are not an installation design.',
     'Existing electrical notes place heat-pump/ventilation supplies at the bathroom wall, where the current joinery already sits. Proposed east-wall equipment therefore needs installer coordination.',
     'The rack sits 100 mm above the board on the north wall. The socket and cabinet offsets along this wall are estimates.',
-    'Jablotron sits 150 mm east of the entrance. The rack glass door hinges on its left (west) side and swings open into the room.',
+    'Jablotron sits 150 mm east of the entrance. The rack glass door hinges on its left (west) side and swings open into the room. The ventilation unit starts 695 mm in front of the rack, clear of the 554 mm door, and 105 mm inside the 800 mm rack service space.',
   ];
   return {models,equipment,notes,presets:{
     utility:{position:[room.x0+1.05,1.60,room.z0+.50],target:[room.x1-.20,1.32,room.z0+1.48]},
