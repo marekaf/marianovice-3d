@@ -1,36 +1,43 @@
-// Fails when a picture a branch adds or changes was rendered from a model older than main's.
 // usage: node scripts/pictures/check-model.mjs --base <ref> [--head <ref>] [--pictures <dir>] [--model-repo <dir>] [--model-ref <ref>]
-// With --model-repo the pictures live in another repository and the model is that checkout at --model-ref.
 import {parseArgs} from 'node:util';
 import {fileURLToPath} from 'node:url';
-import {git,newerModelCommits,sidecar} from './model-commit.mjs';
+import {git,modelTree,sidecar} from './model-tree.mjs';
 
-const IMAGE=/\.(png|jpe?g|webp)$/i;
+const IMAGE=/\.(png|jpe?g|webp|avif|gif)$/i;
+const HISTORICAL='pictures/garden-architect/north-eye-before.png';
 
-export function checkPictures({repo,base,head='HEAD',pictures='pictures',modelRepo=repo,modelRefs=[head,base]}){
-  const changed=git(repo,'diff','-z','--name-only','--diff-filter=AMR',`${base}...${head}`,'--',pictures).split('\0').filter(path=>IMAGE.test(path));
+export function checkPictures({repo,base,head='HEAD',pictures='pictures',modelRepo=repo,modelRef=head}){
+  const files=git(repo,'ls-tree','-rz','--name-only',head,'--',pictures).split('\0').filter(path=>IMAGE.test(path));
+  const expected=modelTree(modelRepo,modelRef);
   const problems=[];
-  for(const picture of changed){
-    let commit;
-    try{commit=git(repo,'show',`${head}:${sidecar(picture)}`);}
-    catch{problems.push(`${picture}: no ${sidecar(picture)}. Commit the marianovice-3d model commit the picture was rendered from there; gen.mjs writes it.`);continue;}
-    if(!/^[0-9a-f]{40}$/.test(commit)){problems.push(`${picture}: ${sidecar(picture)} does not hold a full commit hash.`);continue;}
-    const newer=newerModelCommits(modelRepo,commit,modelRefs);
-    if(newer===null)problems.push(`${picture}: model commit ${commit} is not in the history of the branch or of main. Render again from main.`);
-    else if(newer.length)problems.push(`${picture}: rendered from model ${commit.slice(0,9)}, and main changed the model since:\n${newer.map(line=>`  ${line}`).join('\n')}\n  Render the picture again from main's model; in marianovice-3d rebase on main first.`);
+  // A push to main can change the model before a branch has incorporated it.
+  if(modelRepo===repo&&base){
+    const upstream=modelTree(repo,base);
+    if(upstream!==expected&&upstream!==modelTree(repo,git(repo,'merge-base',base,head))){
+      problems.push('The base model changed. Rebase and render from the combined model.');
+    }
   }
-  return {checked:changed.length,problems};
+  for(const picture of files){
+    const path=sidecar(picture);
+    let stamp;
+    try{stamp=git(repo,'show',head+':'+path);}
+    catch{problems.push(picture+': no '+path);continue;}
+    if(picture===HISTORICAL){
+      if(stamp!=='historical')problems.push(path+' must mark the original north view as historical.');
+    }else if(stamp!==expected){
+      problems.push(picture+': expected model tree '+expected+'. Render again from the current model.');
+    }
+  }
+  return {checked:files.length,problems};
 }
 
 if(process.argv[1]===fileURLToPath(import.meta.url)){
   const {values}=parseArgs({options:{base:{type:'string'},head:{type:'string',default:'HEAD'},pictures:{type:'string',default:'pictures'},'model-repo':{type:'string'},'model-ref':{type:'string'}}});
-  if(!values.base){console.error('usage: check-model.mjs --base <ref> [--head <ref>] [--pictures <dir>] [--model-repo <dir>] [--model-ref <ref>]');process.exit(2);}
+  if(!values.base){console.error('usage: check-model.mjs --base <ref> [--head <ref>]');process.exit(2);}
   const repo=process.cwd();
-  const separate=values['model-repo']!==undefined;
   const {checked,problems}=checkPictures({repo,base:values.base,head:values.head,pictures:values.pictures,
-    modelRepo:separate?values['model-repo']:repo,
-    modelRefs:separate?[values['model-ref']??'HEAD']:[values.head,values.base]});
+    modelRepo:values['model-repo']??repo,modelRef:values['model-ref']??(values['model-repo']?'HEAD':values.head)});
   for(const problem of problems)console.error(problem);
-  console.log(`${checked} changed pictures checked, ${problems.length} stale or without a model commit.`);
+  console.log(`${checked} pictures checked, ${problems.length} problems.`);
   process.exit(problems.length?1:0);
 }

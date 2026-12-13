@@ -23,7 +23,9 @@ node scripts/pictures/render-view.mjs views.json out/ [name ...]
 - `pos` instead of `eye` takes an absolute `[x, y, z]`, and `look` is then absolute too.
 - `fov` is the vertical field of view in degrees (default 50), `hour` and `day` set the sun (defaults 14 and day 172).
 
-Next to each render the script writes `<name>.model`, the last commit that changed the model, and it refuses to render while model files have uncommitted changes. The output line of each view prints the camera position used. Chrome without a GPU renders on the CPU and needs about two minutes to load the garden; `CHROME_PATH` points the script at another Chrome binary.
+Next to each render the script writes `<name>.model`, the Git tree hash of the model inputs, and it refuses to render while model files have uncommitted changes. The output line of each view prints the camera position used. Chrome without a GPU renders on the CPU and needs about two minutes to load the garden; `CHROME_PATH` points the script at another Chrome binary.
+
+The tree contains the root JavaScript, HTML and JPG files and the JavaScript and HTML files directly in `docs/`. Git hashes their paths, file modes and contents. A squash or rebase that preserves these inputs keeps the same hash. Run `node scripts/pictures/model-tree.mjs` to print it.
 
 ## 2. Make the picture
 
@@ -31,7 +33,9 @@ Next to each render the script writes `<name>.model`, the last commit that chang
 node scripts/pictures/gen.mjs out/ sauna-v1-house out/sauna-model-house.png place.txt variant.txt tail.txt
 ```
 
-The prompt files are joined in order and every `NAME` in them becomes the picture name. Codex gets the render with `-i` and writes `out/<name>.png`. The plain model render and the joined text prompt are sent to the Codex service; nothing else is. Several renders are joined with commas and all go to Codex. The script refuses a name that already exists, so a new variant needs a new name. It prints the Codex tokens used. The prompt, log and Codex reply go to `$PICTURE_WORK/<name>` (default `model-pictures` in the system temp directory). Every input needs its `.model` file, and the script writes `<name>.model` next to the picture; commit it with the picture. The `picture model` check fails a pull request whose picture comes from an older model than main's, so when main changes the model before the merge, rebase and render again.
+The prompt files are joined in order and every `NAME` in them becomes the picture name. Codex gets the render with `-i` and writes `out/<name>.png`. The plain model render and the joined text prompt are sent to the Codex service; nothing else is. Several renders are joined with commas and all go to Codex. The script refuses a name that already exists, so a new variant needs a new name. It prints the Codex tokens used. The prompt, log and Codex reply go to `$PICTURE_WORK/<name>` (default `model-pictures` in the system temp directory). Every input needs its `.model` file, and the script writes `<name>.model` next to the picture; commit it with the picture. The `picture model` check compares every photo with the current model tree. A model change on main requires a rebase before rendering.
+
+Run `node scripts/pictures/check-model.mjs --base origin/main` after committing. The check reads every picture at the selected head, including unchanged images. Only `pictures/garden-architect/north-eye-before.png` accepts the literal stamp `historical`.
 
 A prompt in three parts kept the geometry in earlier runs:
 
