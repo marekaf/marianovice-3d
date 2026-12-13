@@ -227,7 +227,7 @@ import { buildWalkingDoor, createWalkDoors } from './walk-doors.js?v=071b8390aed
 await ViewerLoading.stage('Reading the house and garden drawings…');
 await new Promise(resolve => {
   const script = document.createElement('script');
-  script.src = './house-interior.js?v=5afb463febed';
+  script.src = './house-interior.js?v=a0b611fe9119';
   script.dataset.loadingOptional='true';
   script.onload = script.onerror = resolve;
   document.head.appendChild(script);

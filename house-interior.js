@@ -486,10 +486,10 @@ HOUSE_INTERIOR.exteriorInterior = function (exteriorWallHeight = this.clearH) {
       }
     }
     let cursor = 0, serial = 0;
-    const segment = (a, b, y0, y1) => {
+    const segment = (a, b, y0, y1, c0 = min[1 - axis], c1 = max[1 - axis]) => {
       const name=`backing_${wall.id}_${serial++}`,rect={
-        x0:alongX?Math.max(min[0],wall.a[0]+a):min[0],z0:alongX?min[1]:Math.max(min[1],wall.a[1]+a),y0,
-        x1:alongX?Math.min(max[0],wall.a[0]+b):max[0],z1:alongX?max[1]:Math.min(max[1],wall.a[1]+b),y1};
+        x0:alongX?Math.max(min[0],wall.a[0]+a):c0,z0:alongX?c0:Math.max(min[1],wall.a[1]+a),y0,
+        x1:alongX?Math.min(max[0],wall.a[0]+b):c1,z1:alongX?c1:Math.min(max[1],wall.a[1]+b),y1};
       if(rect.x1<=rect.x0||rect.z1<=rect.z0||y1<=y0)return;
       const cells=this.subtractWallRecesses(rect,recesses).flatMap(cell=>layers.split(this,wall,cell));
       for(const [i,cell]of cells.entries()){
@@ -497,12 +497,23 @@ HOUSE_INTERIOR.exteriorInterior = function (exteriorWallHeight = this.clearH) {
         else box(name,cell.x0,cell.z0,cell.y0,cell.x1,cell.z1,cell.y1,'wall');
       }
     };
-    for (const o of wall.openings) {
+    for (const [index, o] of wall.openings.entries()) {
       const width = o.reveal?.width || o.w, a = o.at + (o.w - width) / 2;
       segment(cursor, a, 0, height);
-      segment(a, a + width, 0, o.sill || 0);
-      segment(a, a + width, (o.sill || 0) + (o.reveal?.height ?? o.h), height);
       cursor = a + width;
+      // A door reveal stops short of the wall's far face; the rest of the thickness keeps the opening's own jambs and head.
+      if (HOUSE_OPENINGS[`${wall.id}:${index}`]?.kind === 'door') {
+        const { depth0, depth1 } = o.reveal, b = o.at + o.w;
+        segment(a, cursor, o.reveal.height, height, depth0, depth1);
+        for (const [c0, c1] of [[min[1 - axis], depth0], [depth1, max[1 - axis]]]) {
+          segment(a, o.at, 0, height, c0, c1);
+          segment(b, cursor, 0, height, c0, c1);
+          segment(o.at, b, o.h, height, c0, c1);
+        }
+        continue;
+      }
+      segment(a, cursor, 0, o.sill || 0);
+      segment(a, cursor, (o.sill || 0) + (o.reveal?.height ?? o.h), height);
     }
     segment(cursor, length, 0, height);
   }
