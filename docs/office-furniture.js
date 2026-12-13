@@ -226,8 +226,8 @@ const OfficeFurniture = (() => {
         ] };
     }
     const deskTop = standing ? 0.98 : 0.66;
-    const deskX = 0.55, deskZ = 7.47, direction = 1;
-    const desk = { x: deskX + 0.9, z: deskZ + 0.4, seatedTop: 0.66,
+    const deskX = 0.55, deskZ = 7.47, deskW = 1.6, direction = 1;
+    const desk = { x: deskX + deskW / 2, z: deskZ + 0.4, seatedTop: 0.66,
       standingTop: 0.98, top: deskTop, eyeSeated: 1.06,
       eyeStanding: 1.46, facing: [0, direction] };
 
@@ -255,10 +255,11 @@ const OfficeFurniture = (() => {
       }
       box(`${name}_crossbeam`, x + 0.18, z + d / 2 - 0.027, top - 0.095, w - 0.36, 0.054, 0.04, 'charcoal');
     }
-    deskFrame('work_desk', deskX, deskZ, 1.8, 0.8, deskTop, true);
+    deskFrame('work_desk', deskX, deskZ, deskW, 0.8, deskTop, true);
+    notes.push('AlzaErgo ET1 NewGen frame with a 160 × 80 cm top; frame details are approximations.');
     const shelfWidth = 1.80, shelfHeight = 0.30, shelfDepth = 0.22, shelfBoard = 0.018;
     const shelfBays = 4;
-    const shelfX = desk.x - shelfWidth / 2, shelfZ = 8.29 - shelfDepth, shelfBottom = 1.80;
+    const shelfX = deskX, shelfZ = 8.29 - shelfDepth, shelfBottom = 1.80;
     box('wall_cubby_bottom', shelfX, shelfZ, shelfBottom, shelfWidth, shelfDepth, shelfBoard);
     box('wall_cubby_top', shelfX, shelfZ, shelfBottom + shelfHeight - shelfBoard, shelfWidth, shelfDepth, shelfBoard);
     const cubbyClearWidth = (shelfWidth - shelfBoard * (shelfBays + 1)) / shelfBays;
@@ -286,7 +287,7 @@ const OfficeFurniture = (() => {
     const trayZ = direction < 0 ? deskZ + 0.12 : deskZ + 0.59;
     box('cable_tray_base', deskX + 0.4, trayZ, deskTop - 0.12, 1.0, 0.11, 0.012, 'charcoal');
     for (const [i, px] of [deskX + 0.43, deskX + 1.34].entries()) box(`cable_tray_hanger_${i}`, px, trayZ + 0.035, deskTop - 0.11, 0.02, 0.04, 0.08, 'charcoal');
-    box('desk_controller', deskX + 1.48, userEdge - (direction < 0 ? 0.035 : 0), deskTop - 0.055, 0.14, 0.035, 0.025, 'charcoal');
+    box('desk_controller', deskX + deskW - 0.32, userEdge - (direction < 0 ? 0.035 : 0), deskTop - 0.055, 0.14, 0.035, 0.025, 'charcoal');
 
     function chair(x, z) {
       const firstPart = parts.length;
