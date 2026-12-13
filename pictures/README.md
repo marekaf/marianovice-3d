@@ -1,6 +1,6 @@
 # Pictures
 
-Each photograph starts from a headless view of the [house and garden model](https://github.com/marekaf/marianovice-3d/commit/f183b9e53e21768f2a3e5da4d091a8d615601ed7). The matching `.model` file records the source commit. The prompts describe the materials and lighting. Older filenames still identify the views. The former pond site now holds garage dining, and planting replaces the freestanding pergola.
+Each photograph starts from a headless view of the [house and garden model](https://github.com/marekaf/marianovice-3d/commit/f183b9e53e21768f2a3e5da4d091a8d615601ed7). The matching `.model` file records the Git tree hash of the model inputs. The prompts describe the materials and lighting. Older filenames still identify the views. The former pond site now holds garage dining, and planting replaces the freestanding pergola.
 
 ## Plan checks
 
@@ -10,7 +10,7 @@ No current view shows the hot tub or the former network of paths. The curved con
 
 | View | Plan | Visual check |
 | --- | --- | --- |
-| [aerial-v1-north](aerial-v1-north.jpg) | 101, 102, C.4 | North loft window over O6 to the right. Two rooflights east and one west. Garage dining and enclosed sauna at opposite edges. East oak edge visible. Concrete planks curve from the west end of the north wall to the sauna landing at right. The sauna end is blank. |
+| [aerial-v1-north](aerial-v1-north.jpg) | 101, 102, C.4 | North loft window over O6 to the right. Two rooflights east and one west. Garage dining and enclosed sauna at opposite edges. East oak edge visible. Concrete planks curve from the west end of the north wall to the sauna landing at right. The sauna end is blank. Raised seams run down the roof slopes from ridge to eaves. |
 | [aerial-v1-southeast](aerial-v1-southeast.jpg) | 101, 102, C.4 | G1 south, two east rooflights and oak deck steps. Table and yellow chairs partly visible below the cantilevered awning. The ridge hides most of the sauna and greenhouse. D2 hidden. |
 | [aerial-v1-winter](aerial-v1-winter.jpg) | 101, 102, C.4 | Two east rooflights, south G1 and east parking covers. Snow softens the oak edges. Only the top of the sauna and greenhouse shows over the ridge. |
 | [atrium-v1-deck](atrium-v1-deck.jpg) | 101, C.4 | Two full-width solid oak steps between stone cheeks. Both wing returns are blank. HS1 behind camera. |
@@ -39,7 +39,7 @@ No current view shows the hot tub or the former network of paths. The curved con
 | [office-v1-acoustics-door](office-v1-acoustics-door.jpg) | 101, 1.05 | O3a west with recliner beside it, desks along north wall. D04 behind camera. |
 | [office-v1-acoustics-window](office-v1-acoustics-window.jpg) | 101, 1.05 | D04 on east wall. Desks and simulator to the north. O3a behind camera. |
 | [office108-v1-desk](office108-v1-desk.jpg) | 101, 1.08 | Black laminate top on the 160 × 80 cm ET1 desk below four cubbies on the south wall. O3b west on right. D06 out of frame. |
-| [office108-v1-sofa](office108-v1-sofa.jpg) | 101, 1.08 | North sofa opposite the black laminate desk and monitor. O3b west between them. D06 behind camera. |
+| [office108-v1-sofa](office108-v1-sofa.jpg) | 101, 1.08 | North sofa opposite the black laminate desk and monitor. Open cubbies appear at upper left. O3b west between them. D06 behind camera. |
 | [office108-v2-door](office108-v2-door.jpg) | 101, 1.08 | West O3b between black laminate desk and north sofa. D06 behind camera. |
 | [orchard-v1-house](orchard-v1-house.jpg) | C.4, garden brief | Red bench on a smooth slab between fruit trees. Planted slope without a retaining wall. House out of frame. |
 | [pergola-v1-alu-close](pergola-v1-alu-close.jpg) | 101, C.4 | Young birch among flowering perennials and grasses on the former dining site. House out of frame. |

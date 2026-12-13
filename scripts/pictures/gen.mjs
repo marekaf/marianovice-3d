@@ -5,14 +5,14 @@ import {spawn} from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {renderCommit,sidecar} from './model-commit.mjs';
+import {renderTree,sidecar} from './model-tree.mjs';
 
 const [outDir,name,renders,...promptFiles]=process.argv.slice(2);
 if(!outDir||!name||!renders||!promptFiles.length){console.error('usage: gen.mjs <outdir> <name> <render.png>[,...] <prompt.txt> ...');process.exit(2);}
 const target=path.resolve(outDir,`${name}.png`);
 if(fs.existsSync(target)){console.error(`${target} exists; pick a new name`);process.exit(1);}
 let model;
-try{model=renderCommit(renders.split(','));}catch(error){console.error(error.message);process.exit(1);}
+try{model=renderTree(renders.split(','));}catch(error){console.error(error.message);process.exit(1);}
 // Prompt, log and Codex reply stay out of the picture folder.
 const work=path.resolve(process.env.PICTURE_WORK||path.join(os.tmpdir(),'model-pictures'),name);
 fs.mkdirSync(work,{recursive:true});

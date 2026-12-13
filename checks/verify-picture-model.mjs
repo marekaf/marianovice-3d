@@ -3,7 +3,7 @@ import {mkdirSync,mkdtempSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname,join} from 'node:path';
 import {checkPictures} from '../scripts/pictures/check-model.mjs';
-import {git,modelCommit,renderCommit} from '../scripts/pictures/model-commit.mjs';
+import {git,currentModelTree,modelTree,renderTree} from '../scripts/pictures/model-tree.mjs';
 
 const root=mkdtempSync(join(tmpdir(),'picture-model-'));
 process.env.GIT_AUTHOR_NAME=process.env.GIT_COMMITTER_NAME='Test';
@@ -27,68 +27,63 @@ function commit(dir,files,message){
 
 try{
   const dir=repo('model');
-  const first=commit(dir,{'layout.js':'pond 2.4\n','README.md':'garden\n'},'model the pond');
-  assert.equal(modelCommit(dir),first);
-  commit(dir,{'README.md':'garden and house\n','package.json':'{}\n'},'docs only');
-  assert.equal(modelCommit(dir),first,'Markdown and package files are not the model');
+  const source={'layout.js':'pond 2.4\n','docs/view.html':'garden\n'};
+  const first=commit(dir,source,'model the pond');
+  const hash=currentModelTree(dir);
+  assert.equal(hash,git(dir,'rev-parse','HEAD^{tree}'),'The stamp is a real Git tree');
+  commit(dir,{'README.md':'garden\n','docs/notes.md':'notes','scripts/gen.js':'tool'},'notes and tools');
+  assert.equal(currentModelTree(dir),hash);
   writeFileSync(join(dir,'layout.js'),'pond 3\n');
-  assert.throws(()=>modelCommit(dir),/Uncommitted model files/);
+  assert.throws(()=>currentModelTree(dir),/Uncommitted model files/);
   git(dir,'checkout','-q','layout.js');
 
-  writeFileSync(join(root,'render.png'),'png');
-  assert.throws(()=>renderCommit([join(root,'render.png')]),/has no render\.model/,'An old picture without a model commit is not a render');
-  writeFileSync(join(root,'render.model'),`${first}\n`);
-  assert.equal(renderCommit([join(root,'render.png')]),first);
+  const render=join(root,'render.png');
+  assert.throws(()=>renderTree([render]),/has no render\.model/);
+  writeFileSync(join(root,'render.model'),hash+'\n');
+  assert.equal(renderTree([render]),hash);
+  writeFileSync(join(root,'other.model'),first+'\n');
+  assert.throws(()=>renderTree([render,join(root,'other.png')]),/different model trees/);
 
-  git(dir,'branch','fresh');
-  git(dir,'checkout','-q','-b','picture');
-  commit(dir,{'pictures/pond-v1.jpg':'jpg','pictures/pond-v1.model':`${first}\n`},'add pond picture');
-  assert.deepEqual(checkPictures({repo:dir,base:'main'}),{checked:1,problems:[]});
-
-  git(dir,'checkout','-q','main');
-  commit(dir,{'docs/garden-constraints.md':'notes\n'},'docs on main');
-  git(dir,'checkout','-q','picture');
-  assert.deepEqual(checkPictures({repo:dir,base:'main'}).problems,[],'A change on main outside the model keeps the picture current');
-
-  git(dir,'checkout','-q','main');
-  commit(dir,{'sauna-model.js':'no hot tub\n'},'remove the hot tub');
-  git(dir,'checkout','-q','picture');
-  const stale=checkPictures({repo:dir,base:'main'});
-  assert.equal(stale.problems.length,1);
-  assert.match(stale.problems[0],/pictures\/pond-v1\.jpg: rendered from model .* remove the hot tub/s);
-
-  git(dir,'checkout','-q','-b','no-sidecar','fresh');
-  commit(dir,{'pictures/sauna-v1.jpg':'jpg'},'add picture without model commit');
-  assert.match(checkPictures({repo:dir,base:'main'}).problems[0],/no pictures\/sauna-v1\.model/);
-
-  git(dir,'checkout','-q','-b','unknown','fresh');
-  commit(dir,{'pictures/sauna-v2.jpg':'jpg','pictures/sauna-v2.model':`${'1'.repeat(40)}\n`},'add picture from a lost commit');
-  assert.match(checkPictures({repo:dir,base:'main'}).problems[0],/is not in the history/);
-
-  git(dir,'checkout','-q','-b','sibling','fresh');
-  const sibling=commit(dir,{'layout.js':'pond 5\n'},'move the pond on another branch');
-  git(dir,'checkout','-q','-b','from-sibling','fresh');
-  commit(dir,{'pictures/jezírko.jpg':'jpg','pictures/jezírko.model':`${sibling}\n`},'add picture rendered on another branch');
-  const fromSibling=checkPictures({repo:dir,base:'main'});
-  assert.equal(fromSibling.checked,1,'A non-ASCII picture name is checked');
-  assert.match(fromSibling.problems[0],/jezírko\.jpg: model commit .* is not in the history/,'A render from a branch the picture branch does not hold is not current');
-
-  git(dir,'checkout','-q','-b','own-change','fresh');
-  const pictureHead=commit(dir,{'pictures/pond-v2.jpg':'jpg','pictures/pond-v2.model':`${first}\n`},'add picture');
+  const views={'pictures/jezírko.jpg':'jpg','pictures/jezírko.model':hash+'\n',
+    'pictures/garden-architect/north-eye-before.png':'original',
+    'pictures/garden-architect/north-eye-before.model':'historical\n'};
+  const check=(base='main')=>checkPictures({repo:dir,base});
+  git(dir,'checkout','-q','-b','pictures');
+  commit(dir,views,'add pictures');
+  assert.deepEqual(check(),{checked:2,problems:[]});
+  const parent=git(dir,'rev-parse','HEAD');
   git(dir,'checkout','-q','-b','stack-top');
-  commit(dir,{'layout.js':'pond 4\n'},'move the pond after rendering');
-  assert.equal(checkPictures({repo:dir,base:pictureHead}).checked,0,'The immediate parent hides the picture change');
-  assert.match(checkPictures({repo:dir,base:'fresh'}).problems[0],/move the pond after rendering/,'A model change above a picture in the stack makes it stale');
-  commit(dir,{'pictures/pond-v2.jpg':'new jpg','pictures/pond-v2.model':`${modelCommit(dir)}\n`},'render the new pond');
-  assert.deepEqual(checkPictures({repo:dir,base:'fresh'}),{checked:1,problems:[]});
+  commit(dir,{'docs/view.html':'different'},'change model above pictures');
+  const stale=check(parent);
+  assert.equal(stale.checked,2);
+  assert.equal(stale.problems.length,1);
+  assert.match(stale.problems[0],/jezírko.jpg: expected model tree/);
+  const updated=modelTree(dir);
+  const refreshed={'pictures/jezírko.jpg':'new','pictures/jezírko.model':updated+'\n'};
+  commit(dir,refreshed,'render from new model');
+  assert.deepEqual(check(),{checked:2,problems:[]});
+
+  git(dir,'checkout','-q','main');
+  commit(dir,{...views,...refreshed,'docs/view.html':'different'},'land as one commit');
+  assert.equal(currentModelTree(dir),updated);
+  assert.deepEqual(check('stack-top'),{checked:2,problems:[]});
+  git(dir,'checkout','-q','pictures');
+  assert.match(check().problems[0],/base model changed/);
+  git(dir,'checkout','-q','main');
+  commit(dir,{'pictures/unmarked.png':'png','pictures/false.jpg':'jpg','pictures/false.model':'historical',
+    'pictures/old.webp':'webp','pictures/old.model':first},'add missing and invalid stamps');
+  const invalid=check();
+  assert.equal(invalid.checked,5);
+  assert.equal(invalid.problems.length,3);
+  assert(invalid.problems.some(p=>p.includes('no pictures/unmarked.model')));
+  assert(invalid.problems.some(p=>p.includes('false.jpg')));
+  assert(invalid.problems.some(p=>p.includes('old.webp')));
 
   const house=repo('house');
-  commit(house,{'README.md':'house\n'},'start');
-  git(house,'checkout','-q','-b','render');
-  commit(house,{'outputs/renders/garage/north.png':'png','outputs/renders/garage/north.model':`${first}\n`,'outputs/renders/garage/README.md':'garage\n'},'add garage render');
-  const separate=pictureModel=>checkPictures({repo:house,base:'main',pictures:'outputs/renders',modelRepo:dir,modelRefs:[pictureModel]});
-  assert.deepEqual(separate('fresh').problems,[]);
-  assert.match(separate('main').problems[0],/outputs\/renders\/garage\/north\.png: .*remove the hot tub/s);
+  commit(house,{'outputs/renders/garage/north.png':'png','outputs/renders/garage/north.model':hash},'add garage render');
+  const separate=modelRef=>checkPictures({repo:house,pictures:'outputs/renders',modelRepo:dir,modelRef});
+  assert.deepEqual(separate(first).problems,[]);
+  assert.match(separate('main').problems[0],/north.png: expected model tree/);
 }finally{
   rmSync(root,{recursive:true,force:true});
 }

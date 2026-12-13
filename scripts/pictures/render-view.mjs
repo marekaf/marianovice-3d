@@ -3,13 +3,13 @@
 import {ROOT,launchChrome,serveRepo} from '../browser.mjs';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
-import {modelCommit,sidecar} from './model-commit.mjs';
+import {currentModelTree,sidecar} from './model-tree.mjs';
 
 const [viewsFile,outDir,...only]=process.argv.slice(2);
 if(!viewsFile||!outDir){console.error('usage: render-view.mjs <views.json> <outdir> [name ...]');process.exit(2);}
 const views=Object.entries(JSON.parse(await readFile(viewsFile,'utf8'))).filter(([name])=>!only.length||only.includes(name));
 if(!views.length){console.error('no matching view');process.exit(2);}
-const model=modelCommit(ROOT);
+const model=currentModelTree(ROOT);
 await mkdir(outDir,{recursive:true});
 const width=1536,height=1024;
 
