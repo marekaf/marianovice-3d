@@ -36,7 +36,7 @@ export function createWalkDoors(THREE,{data,doors,floorY,eyeHeight=1.7}) {
       cuts.push({...rect,[`${axis}0`]:start,[`${axis}1`]:start+opening.w,y0,y1});
       if(opening.reveal)cuts.push({...rect,[`${axis}0`]:start+(opening.w-opening.reveal.width)/2,
         [`${axis}1`]:start+(opening.w+opening.reveal.width)/2,
-        [`${cross}0`]:opening.reveal.depth0,[`${cross}1`]:opening.reveal.depth1,y0,y1});
+        [`${cross}0`]:opening.reveal.depth0,[`${cross}1`]:opening.reveal.depth1,y0,y1:y0+(opening.reveal.height??opening.h)});
     }
     if(wall.profile)for(const glazing of wall.glazing||[])cuts.push({...rect,x0:glazing.x0,x1:glazing.x1,y0:glazing.sill,y1:glazing.sill+glazing.h});
     const profile=wall.profile||[[rect.x0,wall.h??data.clearH],[rect.x1,wall.h??data.clearH]];

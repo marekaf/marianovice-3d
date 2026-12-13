@@ -110,9 +110,9 @@
 <script src="privacy-screen-model.js?v=b6dc9fe47a0b"></script>
 <script src="sauna-model.js?v=0601446967a1"></script>
 <script src="house-wall-layers.js?v=6f5a07b8c6d3"></script>
-<script src="interiors3d.js?v=68757001ef24"></script>
+<script src="interiors3d.js?v=d5e1a41d331e"></script>
 <script src="vehicle-model.js?v=839682f7868b"></script>
-<script src="house-interior.js?v=cecd89387a22"></script>
+<script src="house-interior.js?v=5afb463febed"></script>
 <script src="house-roof.js?v=4ddba03ad9f4"></script>
 <script src="docs/house-roof-windows.js?v=7fe5ce98e8ef"></script>
 <script type="module">
@@ -176,7 +176,7 @@ let kitchenWindowIntegration = null;
 let cathedralIntegration = null;
 if (hasHouse) {
   try {
-    const module = await import('./docs/office-integration.js?v=2fee611f072c');
+    const module = await import('./docs/office-integration.js?v=ee57dfa64a9d');
     officeIntegration = await module.loadOfficeIntegration();
     officeFloorTexture = module.applyChampagneFloor;
   } catch (error) {

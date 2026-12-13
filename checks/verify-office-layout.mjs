@@ -72,7 +72,7 @@ const room=OfficeRooms.build(house,'1.05',{doorOpen:true});
 close(room.bounds.x1-room.bounds.x0,4);close(room.bounds.z1-room.bounds.z0,3.1);close(room.clearHeight,2.52);
 close(room.window.width,1.6);close(room.window.z-room.bounds.z0,1.8);close(room.window.height,2.27);
 assert.equal(room.window.movingHalf,'north');
-close(room.door.width,.9);close(room.door.z-room.bounds.z0,1.60);
+close(room.door.width,1);close(room.door.z-room.bounds.z0,1.65);
 const leaf=room.parts.find(p=>p.name==='opening_W26_0_leaf');
 const leafBounds=local(leaf);
 close(leafBounds[0][0],320);close(leafBounds[0][1],400);close(leaf.position[1]-room.bounds.z0,1.2);

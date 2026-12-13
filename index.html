@@ -158,7 +158,7 @@ body.viewer-loading > :not(#viewerLoading):not(script):not(style):not(link) { vi
 <script src="layout.js?v=75a82ca1edf6"></script>
 <script src="garden-route-model.js?v=2dbe46a9d7aa"></script>
 <script src="house-wall-layers.js?v=6f5a07b8c6d3"></script>
-<script src="interiors3d.js?v=68757001ef24"></script>
+<script src="interiors3d.js?v=d5e1a41d331e"></script>
 <script src="vehicle-model.js?v=839682f7868b"></script>
 <script src="exterior-furniture-model.js?v=f26cc5549973"></script>
 <script src="portal-drain-model.js?v=ee065151398f"></script>
@@ -216,18 +216,18 @@ import { createAdaptiveResolution } from './adaptive-resolution.js?v=3ad4393273f
 import { createRenderScheduler } from './render-scheduler.js?v=a86851a9cb85';
 import { createWalkInteriorLoader } from './walk-interior-loading.js?v=7dc38d1519f5';
 import { removeFacadeLid } from './docs/walk-facade.js?v=ee1e7d2c256c';
-import { createWalkHouseNavigation } from './docs/walk-house-navigation.js?v=7c045f66c59e';
+import { createWalkHouseNavigation } from './docs/walk-house-navigation.js?v=417fff076af4';
 import { createHouseChimney } from './house-chimney.js?v=b613b8177825';
 import { capRoofWall } from './docs/roof-wall-cap.js?v=0ed105086bfd';
 import { moveWalker } from './walk-movement.js?v=a33f7441ff7d';
 import { mountVRWalk } from './walk-vr.js?v=35576d234851';
 import { stepSupportHeight } from './walk-step-support.js?v=76cc49110675';
-import { buildWalkingDoor, createWalkDoors } from './walk-doors.js?v=e80df7b1a1c5';
+import { buildWalkingDoor, createWalkDoors } from './walk-doors.js?v=071b8390aed5';
 
 await ViewerLoading.stage('Reading the house and garden drawings…');
 await new Promise(resolve => {
   const script = document.createElement('script');
-  script.src = './house-interior.js?v=cecd89387a22';
+  script.src = './house-interior.js?v=5afb463febed';
   script.dataset.loadingOptional='true';
   script.onload = script.onerror = resolve;
   document.head.appendChild(script);
@@ -2296,7 +2296,7 @@ document.addEventListener('keydown',event=>{
 const loadWalkInterior=createWalkInteriorLoader({
   build:async()=>{
     if(!localHouseData)throw new Error('House drawings unavailable');
-    const {buildWalkInterior}=await import('./docs/walk-interior.js?v=e0452b25a070');
+    const {buildWalkInterior}=await import('./docs/walk-interior.js?v=579b9863d846');
     const loftData=typeof HOUSE_LOFT==='undefined'?null:HOUSE_LOFT;
     const o=localHouseData.originPlot,localRect=r=>[r[0]-o.x,r[1]-o.z,r[2]-o.x,r[3]-o.z],gable=GABLE.map(x=>x-o.x);
     const loftRoof=loftData?HouseRoof.describe({bbox:localRect(HB),atrium:localRect(HA),gable}):null;

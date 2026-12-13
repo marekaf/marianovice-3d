@@ -154,13 +154,13 @@ const INTERIORS3D = (() => {
       const wh = w.h ?? wallH;   // knee walls / railings carry their own height
       const seg = (s0, s1, y0, y1) => {
         const cross0 = alongX ? az : ax, cross1 = alongX ? bz : bx;
-        const reveals = (w.openings || []).filter(o => o.reveal && y0 < floorY + (o.sill || 0) + o.h && y1 > floorY + (o.sill || 0));
+        const reveals = (w.openings || []).filter(o => o.reveal && y0 < floorY + (o.sill || 0) + (o.reveal.height ?? o.h) && y1 > floorY + (o.sill || 0));
         const starts = [s0, s1], depths = [cross0, cross1], heights = [y0, y1];
         for (const o of reveals) {
           const center = o.at + o.w / 2;
           starts.push(...[center - o.reveal.width / 2, center + o.reveal.width / 2].filter(s => s > s0 && s < s1));
           depths.push(...[o.reveal.depth0, o.reveal.depth1].filter(d => d > cross0 && d < cross1));
-          heights.push(...[floorY + (o.sill || 0), floorY + (o.sill || 0) + o.h].filter(y => y > y0 && y < y1));
+          heights.push(...[floorY + (o.sill || 0), floorY + (o.sill || 0) + (o.reveal.height ?? o.h)].filter(y => y > y0 && y < y1));
         }
         starts.sort((a, b) => a - b); depths.sort((a, b) => a - b); heights.sort((a, b) => a - b);
         for (let i = 0; i < starts.length - 1; i++) for (let j = 0; j < depths.length - 1; j++) for (let k = 0; k < heights.length - 1; k++) {
@@ -169,7 +169,7 @@ const INTERIORS3D = (() => {
           if (b - a < 1e-8 || d - c < 1e-8 || top - bottom < 1e-8) continue;
           if (reveals.some(o => Math.abs((a + b) / 2 - o.at - o.w / 2) < o.reveal.width / 2 &&
             (c + d) / 2 > o.reveal.depth0 && (c + d) / 2 < o.reveal.depth1 &&
-            (bottom + top) / 2 > floorY + (o.sill || 0) && (bottom + top) / 2 < floorY + (o.sill || 0) + o.h)) continue;
+            (bottom + top) / 2 > floorY + (o.sill || 0) && (bottom + top) / 2 < floorY + (o.sill || 0) + (o.reveal.height ?? o.h))) continue;
           const rect=alongX?{x0:ax+a,x1:ax+b,z0:c,z1:d,y0:bottom,y1:top}:{x0:c,x1:d,z0:az+a,z1:az+b,y0:bottom,y1:top};
           const cells=data.subtractWallRecesses?data.subtractWallRecesses(rect,recesses):[rect];
           for(const cell of cells.flatMap(cell=>layers.split(data,w,cell))){

@@ -10,11 +10,13 @@ for(const wall of data.intWalls)wall.openings.forEach((opening,index)=>{
   if(!model||model.opening.kind!=='door')return;
   if(opening.reveal){
     assert(!model.parts.some(p=>/casing_/.test(p.name)),`${model.name}: a door set back in a stepped reveal keeps its block frame`);
-    close(opening.h,2.15,`${model.name}: D.1.1c_005 gives the office doors a 2150 mm opening`);
-    close(opening.reveal.width,.9,`${model.name}: D.1.1c_005 gives the office doors a 900 mm opening`);
+    close(opening.w,.9,`${model.name}: D.1.1c_005 and plan 101 give a 900 mm opening`);
+    close(opening.h,2.15,`${model.name}: D.1.1c_005 and plan 101 give a 2150 mm opening`);
+    close(opening.reveal.width,1,`${model.name}: plan 101 draws a 1000 mm study-side reveal`);
+    close(opening.reveal.height,2.2,`${model.name}: plan 101 draws a 2200 mm study-side reveal`);
     const leaf=model.parts.find(p=>p.name===`${model.name}_leaf`),head=model.parts.find(p=>p.name===`${model.name}_head`);
     close(leaf.size[2],2.1,`${model.name}: 2100 mm leaf`);
-    close(head.position[2]+head.size[2]/2,opening.h,`${model.name}: the head stops at the opening top`);
+    close(head.position[2]+head.size[2]/2,opening.reveal.height,`${model.name}: the head stops at the reveal top`);
     assert(head.position[2]-head.size[2]/2>leaf.position[2]+leaf.size[2]/2,`${model.name}: the head clears the leaf`);
     return;
   }

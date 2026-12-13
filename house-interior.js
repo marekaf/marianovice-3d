@@ -71,7 +71,7 @@ const HOUSE_INTERIOR = {
     { id: 'W23b', a: [3.95, 6.95], b: [4.45, 7.10], openings: [] },                                // nika casing, north band
     { id: 'W24', a: [4.70, 12.80], b: [5.70, 13.05], openings: [{ at: 0.00, w: 1.00, h: 2.20 }] }, // D05 passage under the průvlak
     { id: 'W25', a: [5.70, 12.80], b: [9.65, 13.05], openings: [] },
-    { id: 'W26', a: [4.45, 12.45], b: [4.70, 15.55], openings: [{ at: 1.15, w: 0.90, h: 2.15 }] }, // D04 z 13.60–14.50
+    { id: 'W26', a: [4.45, 12.45], b: [4.70, 15.55], openings: [{ at: 1.20, w: 0.90, h: 2.15 }] }, // D04 z 13.65–14.55
     { id: 'W27', a: [0.45, 15.55], b: [9.65, 15.80],
       openings: [{ at: 4.35, w: 0.90, h: 2.15 }, { at: 5.50, w: 0.90, h: 2.15 }, { at: 7.60, w: 0.90, h: 2.15 }] }, // D03, D02, D01
     { id: 'W28', a: [9.65, 15.35], b: [10.35, 15.80], openings: [] },                              // zádveří NE corner block
@@ -162,18 +162,18 @@ const HOUSE_OPENINGS = {
   'W8:0': { kind: 'window', width: 2, height: 1.75, sill:.395, split: .71, movingHalf: 'south', hinge: 'south', concealedHinges: true },
   'W9:0': { kind: 'window', width: 2.3, height: 1.35, split: .74, movingHalf: 'south', hinge: 'south', concealedHinges: true },
   'W9:1': { kind: 'window', width: 5.16, height: 2.27, sliding: true, movingHalf: 'north' },
-  'W22:0': { kind: 'door', width: .9, height: 2.15, leafWidth: 0.8, leafHeight: 2.1, hinge: 'north' },
-  'W26:0': { kind: 'door', width: .9, height: 2.15, leafWidth: 0.8, leafHeight: 2.1, hinge: 'north', leafInset: .05, depthOffset: 0 },
+  'W22:0': { kind: 'door', width: 1, height: 2.2, openingHeight: 2.15, leafWidth: 0.8, leafHeight: 2.1, hinge: 'north' },
+  'W26:0': { kind: 'door', width: 1, height: 2.2, openingHeight: 2.15, leafWidth: 0.8, leafHeight: 2.1, hinge: 'north', leafInset: .05, depthOffset: 0 },
   'W9:2': { kind: 'entrance', width: 1.425, height: 2.27, hinge: 'south', sidelight: 'north' },
 };
 for (const [key, spec] of Object.entries(HOUSE_OPENINGS)) {
   const [id, index] = key.split(':');
   const wall = [...HOUSE_INTERIOR.extWalls, ...HOUSE_INTERIOR.intWalls].find(w => w.id === id);
   const opening = wall.openings[Number(index)];
-  opening.h = spec.height;
+  opening.h = spec.openingHeight ?? spec.height;
   if(spec.sill!==undefined)opening.sill=spec.sill;
   const alongX=wall.b[0]-wall.a[0]>wall.b[1]-wall.a[1],cross=alongX?1:0;
-  opening.reveal = { width: spec.width,
+  opening.reveal = { width: spec.width, height: spec.height,
     depth0: spec.kind === 'window' ? wall.a[cross] : wall.a[0],
     depth1: spec.kind === 'window' ? wall.b[cross] : wall.b[0] - 0.07 };
 }
@@ -501,7 +501,7 @@ HOUSE_INTERIOR.exteriorInterior = function (exteriorWallHeight = this.clearH) {
       const width = o.reveal?.width || o.w, a = o.at + (o.w - width) / 2;
       segment(cursor, a, 0, height);
       segment(a, a + width, 0, o.sill || 0);
-      segment(a, a + width, (o.sill || 0) + o.h, height);
+      segment(a, a + width, (o.sill || 0) + (o.reveal?.height ?? o.h), height);
       cursor = a + width;
     }
     segment(cursor, length, 0, height);
