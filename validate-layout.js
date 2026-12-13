@@ -94,12 +94,12 @@ for (const el of GARDEN.elements) {
 
 // ── Check 2: collisions between SOLID objects not expected to overlap ──────
 // Only physical objects that must not interpenetrate; planting beds/paths/lights/decor are meant to overlap.
-const SOLID = new Set(["house", "garage", "carport", "sauna", "saunaShelter", "softub", "pergola",
+const SOLID = new Set(["house", "garage", "carport", "sauna", "saunaStore", "pergola",
   "greenhouse", "compost", "binStore", "toolStore", "rainTank", "screenWest", "screenSouth",
   "raisedBed1", "raisedBed2", "raisedBed3", "raisedBed4"]);
 const key = (a, b) => [a, b].sort().join("|");
 const ALLOW = new Set([
-  key("sauna", "saunaShelter"), key("sauna", "softub"), key("saunaShelter", "softub"),
+  key("sauna", "saunaStore"),
   // The garage's west personnel door leaf is drawn 0.13 m proud of the wall, over the carport slab
   // it opens onto. The two slabs themselves are checked against each other in checks/verify-exterior.mjs.
   key("carport", "garage"),

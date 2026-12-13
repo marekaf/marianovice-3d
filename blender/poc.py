@@ -663,7 +663,7 @@ for utility_id in ('rainTank', 'waterSource', 'sewerInspection'):
 # ---------------- grass exclusion mask ----------------
 EXCL_RECTS = []
 for eid in ["dryWood", "freshWood", "westDeck", "eastTerrace", "saunaPath", "carport", "garage",
-            "sauna", "saunaShelter", "pergola", "greenhouse", "raisedBed1", "raisedBed2", "raisedBed3", "raisedBed4"]:
+            "sauna", "saunaStore", "pergola", "greenhouse", "raisedBed1", "raisedBed2", "raisedBed3", "raisedBed4"]:
     for prt in els[eid]["parts"]:
         if prt["kind"] == "rect":
             m = 0.15
@@ -1291,7 +1291,6 @@ FIRE_OBJECTS = [firepit_collection.objects[part["name"]]
                 for part in GARDEN["firepitModel"]["parts"] + GARDEN["firepitModel"]["lights"]
                 if part.get("category") == "fire"]
 
-# ---------------- rain tank, sauna, shelter, softub ----------------
 for utility_id, (cx,cy) in utility_covers.items():
     if utility_id == 'sewerInspection':
         paving = bpy.data.objects['driveway']

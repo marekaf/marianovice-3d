@@ -18,7 +18,9 @@ try {
     assert.equal(await loadError.jsonValue(), 'none');
     assert.equal(await page.locator('.viewer-panel:visible').count(), 0);
     await page.click('[data-panel="views"]');
-    assert.equal(await page.locator('#presets [data-view]').count(), 24);
+    assert.equal(await page.locator('#presets [data-view]').count(), 23);
+    assert.equal(await page.locator('[data-view="sauna"]').textContent(), 'Sauna and storage');
+    assert.equal(await page.locator('[data-view="tubSeat"]').count(), 0);
     await page.click('[data-view="marekOfficeView"]');
     assert.equal(await page.locator('.viewer-panel:visible').count(), 0);
     await page.click('[data-panel="sun"]');

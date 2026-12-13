@@ -1,11 +1,11 @@
 const PrivacyPreview = (() => {
   function create({ THREE, scene, terrainHeight, saunaModel, pergolaModel, saunaGroup, pergolaGroup }) {
-    const tub = saunaModel.parts.find(part => part.name === 'tub_water').position;
-    const northTub = saunaModel.privacyScreens.find(screen => screen.side === 'north');
-    const westTub = saunaModel.privacyScreens.find(screen => screen.side === 'west');
+    const {x, y, w, d} = saunaModel.rooms.hall;
+    const northScreen = saunaModel.privacyScreens.find(screen => screen.side === 'north');
+    const westScreen = saunaModel.privacyScreens.find(screen => screen.side === 'west');
     const probes = [
-      { id: 'tub-north', label: 'North → bathing position', screen: northTub, target: [tub[0], saunaModel.floorHeight + 0.95, tub[1]], side: 'north' },
-      { id: 'tub-west', label: 'West → bathing position', screen: westTub, target: [tub[0], saunaModel.floorHeight + 0.95, tub[1]], side: 'west' },
+      { id: 'anteroom-north', label: 'North → anteroom center', screen: northScreen, target: [x + w / 2, saunaModel.floorHeight + 0.95, y + d / 2], side: 'north' },
+      { id: 'anteroom-west', label: 'West → anteroom center', screen: westScreen, target: [x + w / 2, saunaModel.floorHeight + 0.95, y + d / 2], side: 'west' },
     ];
     const structure = [];
     for (const group of [saunaGroup, pergolaGroup]) group.traverse(object => {
@@ -22,7 +22,7 @@ const PrivacyPreview = (() => {
     const details = document.createElement('details');
     details.id = 'privacyProbes';
     details.style.cssText = 'margin-top:8px;border-top:1px solid #697369;padding-top:7px;max-width:320px';
-    details.innerHTML = '<summary style="cursor:pointer;font-weight:600">Neighbour sightline probes</summary><p style="margin:8px 0">Hypothetical observation points, not surveyed neighbour windows. Height is above the model ground at each point.</p><label>Observer eye height <output data-height-value>1.70 m</output><input aria-label="Observer eye height" data-privacy-height type="range" min="1" max="4" step="0.05" value="1.7" style="display:block;width:100%"></label><label>Distance outside screen <output data-distance-value>3.0 m</output><input aria-label="Distance outside screen" data-privacy-distance type="range" min="1" max="8" step="0.25" value="3" style="display:block;width:100%"></label><div data-probes></div><p style="margin:8px 0 0;color:#d3dfcf">Green: blocked. Orange: open. Only opaque sauna/pergola structures are tested; foliage and furniture are excluded. A single ray does not prove privacy across an entire screen. Bathing target: 0.95 m above deck.</p>';
+    details.innerHTML = '<summary style="cursor:pointer;font-weight:600">Neighbour sightline probes</summary><p style="margin:8px 0">Hypothetical observation points, not surveyed neighbour windows. Height is above the model ground at each point.</p><label>Observer eye height <output data-height-value>1.70 m</output><input aria-label="Observer eye height" data-privacy-height type="range" min="1" max="4" step="0.05" value="1.7" style="display:block;width:100%"></label><label>Distance outside screen <output data-distance-value>3.0 m</output><input aria-label="Distance outside screen" data-privacy-distance type="range" min="1" max="8" step="0.25" value="3" style="display:block;width:100%"></label><div data-probes></div><p style="margin:8px 0 0;color:#d3dfcf">Green: blocked. Orange: open. Only opaque sauna/pergola structures are tested; foliage and furniture are excluded. A single ray does not prove privacy across an entire screen. Anteroom target: 0.95 m above deck.</p>';
     document.getElementById('timeBar').append(details);
     const heightInput = details.querySelector('[data-privacy-height]');
     const distanceInput = details.querySelector('[data-privacy-distance]');

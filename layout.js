@@ -2,7 +2,7 @@
 // All coordinates in meters. Origin: fixed model datum (near the plot NW corner); the plot polygon is
 // the surveyed parcel boundary registered to the buildings. x → east, y → south (= z in the 3D viewer).
 // 2D pages render at m2px pixels per meter. Regenerate zahrada-plan.svg with: node generate-svg.js
-const SAUNA_BUILDING_NAME = "Sauna + Softub · 5 × 2,5 m";
+const SAUNA_BUILDING_NAME = "Sauna + storage · 4,425 × 2,41 m";
 const saunaBend = {x:8.82,z:6.40,radius:1.30};
 function saunaPlanks() {
   const {x,z,radius} = saunaBend, halfWidth = .4, joint = .015;
@@ -162,7 +162,7 @@ const GARDEN = {
       name: "Výškové propojení domu a sauny",
       meta: { grading: { x0: 7.3, x1: 10.8, z0: 3.3, z1: 5.7, blend: 1.35, landingOffset: -.05, fallX: -.165, fallZ: -.012 } },
       parts: [
-        {kind: "rect", role: "saunaLanding", x: 2.3, y: 4.488663694038809, w: 5, d: 1.2, fill: "#cdc1ad", opacity: 0.7},
+        {kind: "rect", role: "saunaLanding", x: 2.875, y: 4.398663694038809, w: 4.425, d: 1.29, fill: "#cdc1ad", opacity: 0.7},
         ...saunaPlanks()
       ]
     },
@@ -291,17 +291,17 @@ const GARDEN = {
       id: "sauna",
       name: SAUNA_BUILDING_NAME,
       parts: [
-        {kind: "rect", x: 4.5, y: 1.988663694038809, w: 2.8, d: 2.5, fill: "#8b6f47", opacity: 0.9, stroke: "#5a3e25", sw: 1.2},
+        {kind: "rect", x: 4.538, y: 1.988663694038809, w: 2.762, d: 2.41, fill: "#8b6f47", opacity: 0.9, stroke: "#5a3e25", sw: 1.2},
         {kind: "text", x: 5.9, y: 3.038663694038809, text: "SAUNA", cls: "lbl-w"},
       ]
     },
     {
-      id: "saunaShelter",
+      id: "saunaStore",
       name: SAUNA_BUILDING_NAME,
       parts: [
-        {kind: "rect", x: 2.3, y: 1.988663694038809, w: 2.2, d: 2.5, fill: "#cdc1ad", opacity: 0.4, stroke: "#7a5e3e", sw: 1, dash: "4, 3"},
-        {kind: "text", x: 3.4, y: 4.988663694038809, text: "krytá vířivka", cls: "lbl-sm", fill: "#5a4828"},
-        {kind: "text", x: 3.4, y: 5.488663694038809, text: "5 × 2,5 m celkem", cls: "dim"}
+        {kind: "rect", x: 2.875, y: 1.988663694038809, w: 1.663, d: 2.41, fill: "#8b6f47", opacity: 0.9, stroke: "#5a3e25", sw: 1},
+        {kind: "text", x: 3.7, y: 3.038663694038809, text: "SKLAD", cls: "lbl-w"},
+        {kind: "text", x: 5.1, y: 5.088663694038809, text: "4,425 × 2,41 m celkem", cls: "dim"}
       ]
     },
     {
@@ -311,14 +311,6 @@ const GARDEN = {
       parts: [
         { kind: "rect", x: 0.25, y: 0.7, w: 1.905, d: 1.09, clipToPlot: true, fill: "#5a5e64", opacity: 0.92, stroke: "#33363a", sw: 1 },
         { kind: "text", x: 1.2, y: 1.4, text: "sekačka", cls: "lbl-sm", fill: "#fff" }
-      ]
-    },
-    {
-      id: "softub",
-      name: SAUNA_BUILDING_NAME,
-      parts: [
-        {kind: "circle", cx: 3.34, cy: 3.028663694038809, r: 0.9, fill: "#5dade2", opacity: 0.7, stroke: "#1f618d", sw: 1.5},
-        {kind: "text", x: 3.34, y: 3.248663694038809, text: "Softub", cls: "lbl-sm", weight: 700, fill: "#1f3a5f"}
       ]
     },
     {

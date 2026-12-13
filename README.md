@@ -52,7 +52,7 @@ The viewer and gallery use the published Floorify Champagne reference by default
   - Garage interior — hollow shell with real gate + door openings, open/closed gate toggle
 - [`interior.html`](interior.html) — house, loft, garage and sauna interiors: floor plans, wall elevations, cutaway 3D, furnished eye-level views and PNG export. House cutaway is the default view
 - [`interiors3d.js`](interiors3d.js) — shared garage-interior builder consumed by both viewers
-- [`sauna-model.js`](sauna-model.js) — shared sauna, shelter, hot tub and entrance geometry; used by the browser and exported to Blender
+- [`sauna-model.js`](sauna-model.js) supplies the sauna, store and entrance geometry for the browser and Blender.
 - [`pergola-model.js`](pergola-model.js) — shared timber frame, paving, dining furniture and lighting; rendered through `model3d.js` and `blender/model_parts.py`
 - [`garage-model.js`](garage-model.js) — shared hollow garage, wall finishes, sectional-door mechanisms and workshop furniture; preserves wall and gate cutaways in the interiors viewer
 - [`furniture-model.js`](furniture-model.js) — data-driven cabinetry, sanitary fixtures and bedding; generic examples are available at [`fixtures.html`](fixtures.html)
@@ -80,9 +80,9 @@ The house roof uses a 250 mm normal depth for the main overhangs and a 227 mm no
 
 Run `node checks/verify-house-roof.mjs` and `node checks/verify-roof-wall-cap.mjs` to check depths, closed junctions, gutter clearance and wall caps. With Playwright and Chrome available, `node checks/verify-roof-browser.mjs` checks the rendered garden and furnished walk geometry. Set `PLAYWRIGHT_MODULE` to a local Playwright module path if needed, and `ROOF_SCREENSHOT_DIR` to an existing directory to save six exterior views.
 
-The browser's **Sauna and spa** view is also available at `#sauna`. The model includes timber cladding, framed openings, benches, heater, standing-seam roof, shelter framing, a hollow tub and a raised entrance landing. Door placement and architectural details are a design proposal, not construction drawings.
+The browser's **Sauna and storage** view is also available at `#sauna`. The model includes timber cladding, framed openings, benches, heater, standing-seam roof, an enclosed store and a raised entrance landing. Door placement and architectural details are a design proposal, not construction drawings.
 
-The interiors page includes a sauna floor plan, four wall elevations and a cutaway at `interior.html#sauna-cut3d`. It uses the same geometry as the garden view; the outdoor shelter and tub are hidden to keep the interior inspection focused.
+The interiors page includes a sauna floor plan, four wall elevations and a cutaway at `interior.html#sauna-cut3d`. It uses the same geometry as the garden view. The store and changing room have separate front doors.
 
 The **Pergola dining** view at `#pergola` shows connected beams, braces, roof slats, detailed dining furniture and lighting. The Roof and Furniture toggles control those parts separately. Both renderers use the pergola's grading level from `layout.js`.
 
@@ -94,7 +94,7 @@ Generate Blender input with `node generate-blender-json.js`. A standalone previe
 
 This saves `blender/pergola.blend` and day, evening and dining PNGs using the CPU. Use `--model=sauna` for sauna views, `--quick` for smaller previews, or `--only=day` for one view. The complete garden builder consumes the same geometry and supports `--only=sauna,sauna-evening,pergola,pergola-evening`, but requires the assets listed in `blender/assets/MANIFEST.md`.
 
-Run `node checks/verify-sauna.mjs` to check openings, entrance clearance, footing, roof joins and separation of the tub and log rack.
+Run `node checks/verify-sauna.mjs` to check openings, entrance clearance, footing and roof joins.
 Run `node checks/verify-pergola.mjs` to check frame connections, furniture supports, paving and lighting placement.
 
 Run `node checks/verify-pergola-view-browser.mjs` with Playwright available to capture the bedroom bed view, window-seat view and garden overview in headless Chrome. Images go to `/tmp/pergola-bedroom-review`; set `PERGOLA_SCREENSHOT_DIR` to choose another output directory. The browser closes after capture. `node checks/verify-pergola-bedroom-view.mjs` checks the north-boundary clearance and the bedroom-to-firepit sightline.

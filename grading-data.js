@@ -1,5 +1,5 @@
 const GradingData = (() => {
-const EXCLUSIONS = ['house', 'garage', 'carport', 'sauna', 'saunaShelter', 'greenhouse'];
+const EXCLUSIONS = ['house', 'garage', 'carport', 'sauna', 'saunaStore', 'greenhouse'];
 
 function inside(points, x, z) {
   let result = false;

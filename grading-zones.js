@@ -119,7 +119,7 @@ const GradingZones = (() => {
       C:['Pergola','ohniště','jezírko','lavička'],
       D:['Posezení','venkovní kuchyň'],
       N:apron?[`Rovný pás ${apron.width.toFixed(2).replace('.',',')} m před východní hranou`,`Navazující svah ${apron.bankSlope*100} %; konce navázat na cestu a přístřešek`]:[],
-      G:['Dřevostavba sauny','vířivka','vyvýšené záhony','skleník'],
+      G:['Dřevostavba sauny','vyvýšené záhony','skleník'],
       H:['Podzemní dešťová nádrž'],
       L:['Skalník (Cotoneaster)'],
       I:['Přístřešek na popelnice'],
@@ -136,7 +136,7 @@ const GradingZones = (() => {
       zones.push({id,name,features:features[id]??[],polygons:selected,boundaries:boundary(selected),area:sum(selected),label,color});
     }
     zones.sort((a,b)=>a.id.localeCompare(b.id));
-    const groups=[['buildings','Dům, garáž a ostatní stavby',['house','garage','sauna','saunaShelter','greenhouse','toolStore']],['driveway','Příjezd včetně přístřešku',['driveway','carport']],['eastTerrace','Východní terasa',['eastTerrace']],['westTerrace','Západní terasa včetně atria',['westTerrace']],['pergola','Pergola',['pergola']],['service','Servisní plocha čerpadla včetně podstavce',['heatPumpService','heatPumpPad']],['paths','Pevné pěší plochy',['saunaPath']],['productive','Plošina záhonů',['raisedBedsPad']],['drainage','Západní snížený pás',[]]];
+    const groups=[['buildings','Dům, garáž a ostatní stavby',['house','garage','sauna','saunaStore','greenhouse','toolStore']],['driveway','Příjezd včetně přístřešku',['driveway','carport']],['eastTerrace','Východní terasa',['eastTerrace']],['westTerrace','Západní terasa včetně atria',['westTerrace']],['pergola','Pergola',['pergola']],['service','Servisní plocha čerpadla včetně podstavce',['heatPumpService','heatPumpPad']],['paths','Pevné pěší plochy',['saunaPath']],['productive','Plošina záhonů',['raisedBedsPad']],['drainage','Západní snížený pás',[]]];
     remaining=plot;const surfaces=[];
     for(const [id,name,ids] of groups) {
       const clips=id==='drainage'?parts(el('westDrainageStrip')):ids.flatMap(elementId=>parts(id==='buildings'?{parts:(el(elementId)?.parts??[]).filter(p=>p.kind==='polygon'||p.kind==='rect').slice(0,1)}:el(elementId)));
@@ -157,11 +157,11 @@ const GradingZones = (() => {
       dimensions.push({id:'eastTerraceApron',name:'Rovný pás před terasou',value:apron.width.toFixed(2)+' m',from:[x,z],to:[x+apron.width,z],displayOffset:[0,-.7]});
       dimensions.push({id:'eastTerraceBank',name:'Svah před terasou',value: eastBankRun.toFixed(2)+' m / '+(apron.bankSlope*100).toFixed(0)+' %',from:[x+apron.width,z],to:[x+eastEarthworkWidth,z],displayOffset:[0,.7]});
     }
-    const sauna=r('sauna'),shelter=r('saunaShelter');
-    if(sauna&&shelter) {
-      const x0=Math.min(sauna.x,shelter.x),x1=Math.max(sauna.x+sauna.w,shelter.x+shelter.w),z0=Math.min(sauna.y,shelter.y),z1=Math.max(sauna.y+sauna.d,shelter.y+shelter.d);
-      dimensions.push({id:'saunaFacility',name:'Sauna se zádveřím a krytou vířivkou',value:`${(x1-x0).toFixed(2)} × ${(z1-z0).toFixed(2)} m`,from:[x0,z1],to:[x1,z1],displayOffset:[0,.55]});
-      dimensions.push({id:'saunaFacilityDepth',name:'Sauna s vířivkou – hloubka',value:(z1-z0).toFixed(2)+' m',from:[x1,z0],to:[x1,z1],displayOffset:[.5,0],table:false});
+    const sauna=r('sauna'),store=r('saunaStore');
+    if(sauna&&store) {
+      const x0=Math.min(sauna.x,store.x),x1=Math.max(sauna.x+sauna.w,store.x+store.w),z0=Math.min(sauna.y,store.y),z1=Math.max(sauna.y+sauna.d,store.y+store.d);
+      dimensions.push({id:'saunaFacility',name:'Sauna se zádveřím a skladem',value:`${(x1-x0).toFixed(3)} × ${(z1-z0).toFixed(2)} m`,from:[x0,z1],to:[x1,z1],displayOffset:[0,.55]});
+      dimensions.push({id:'saunaFacilityDepth',name:'Sauna se skladem – hloubka',value:(z1-z0).toFixed(2)+' m',from:[x1,z0],to:[x1,z1],displayOffset:[.5,0],table:false});
     }
     const drainage=r('westDrainageStrip');
     if(west&&drainage)dimensions.push({name:'Západní pás',value:`${drainage.w.toFixed(2)} × ${drainage.d.toFixed(2)} m`,from:[drainage.x,drainage.y+drainage.d],to:[west.x,drainage.y+drainage.d]});
@@ -178,10 +178,10 @@ const GradingZones = (() => {
     }
     const pergola=r('pergola');
     const fenceSegments=measuredFence()?.segments??[];
-    if(sauna&&shelter&&fenceSegments.length) {
+    if(sauna&&store&&fenceSegments.length) {
       const model=typeof module!=='undefined'?require('./sauna-model.js').SaunaModel:SaunaModel;
       const gap=nearestFence(model.roofFootprints(garden),fenceSegments.map(s=>[s.start,s.end]));
-      dimensions.push({id:'saunaFenceGap',name:'Sauna s vířivkou – plot',value:gap.distance.toFixed(2)+' m',from:gap.roofPoint,to:gap.fencePoint,displayOffset:[1.5,0]});
+      dimensions.push({id:'saunaFenceGap',name:'Sauna se skladem – plot',value:gap.distance.toFixed(2)+' m',from:gap.roofPoint,to:gap.fencePoint,displayOffset:[1.5,0]});
     }
     if(pergola) {
       const model=typeof module!=='undefined'?require('./pergola-model.js').PergolaModel:PergolaModel;

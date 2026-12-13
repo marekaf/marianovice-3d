@@ -85,8 +85,7 @@ body.viewer-loading > :not(#viewerLoading):not(script):not(style):not(link) { vi
   <button onclick="setPreset('south')">From south (orchard)</button>
   <button onclick="setPreset('ground')">Eye level (1.7 m)</button>
   <button onclick="setPreset('garage')">Garage interior</button>
-  <button onclick="setPreset('sauna')">Sauna and spa</button>
-  <button onclick="setPreset('tubSeat')">From the hot tub</button>
+  <button onclick="setPreset('sauna')">Sauna and storage</button>
   <button onclick="setPreset('pergola')">Garage awning</button>
   <button onclick="setPreset('pergolaSeat')">From a dining seat</button>
   <button onclick="setPreset('westPath')">House to sauna path</button>
@@ -136,8 +135,8 @@ body.viewer-loading > :not(#viewerLoading):not(script):not(style):not(link) { vi
 
 <div id="legend">
   <div><span class="swatch" style="background:#d4b896"></span>house · <span class="swatch" style="background:#888"></span>garage</div>
-  <div><span class="swatch" style="background:#8b6f47"></span>sauna · <span class="swatch" style="background:#5dade2"></span>hot tub</div>
-  <div><span class="swatch" style="background:#c4a68e"></span>decks · <span class="swatch" style="background:#cdc1ad"></span>paving, shelter</div>
+  <div><span class="swatch" style="background:#8b6f47"></span>sauna and storage</div>
+  <div><span class="swatch" style="background:#c4a68e"></span>decks · <span class="swatch" style="background:#cdc1ad"></span>paving</div>
   <div><span class="swatch" style="background:#c8a878"></span>dining terrace · <span class="swatch" style="background:#bdbdbd"></span>driveway</div>
   <div><span class="swatch" style="background:#7a5a3a"></span>raised beds · <span class="swatch" style="background:#5a8a5a"></span>trees</div>
   <div><span class="swatch" style="background:#3a7ab8"></span>rain tank · <span class="swatch" style="background:#bfe6ee"></span>greenhouse</div>
@@ -156,8 +155,8 @@ body.viewer-loading > :not(#viewerLoading):not(script):not(style):not(link) { vi
 <link rel="modulepreload" href="./node_modules/three/build/three.core.js">
 
 <script src="terrain.js?v=f11b9d65254d"></script>
-<script src="layout.js?v=3264d90ae17d"></script>
-<script src="garden-route-model.js?v=d331c2b46a9a"></script>
+<script src="layout.js?v=75a82ca1edf6"></script>
+<script src="garden-route-model.js?v=2dbe46a9d7aa"></script>
 <script src="house-wall-layers.js?v=6f5a07b8c6d3"></script>
 <script src="interiors3d.js?v=68757001ef24"></script>
 <script src="vehicle-model.js?v=839682f7868b"></script>
@@ -174,9 +173,9 @@ body.viewer-loading > :not(#viewerLoading):not(script):not(style):not(link) { vi
 <script src="planting-guide.js?v=64e2e8dcd4e7"></script>
 <script src="perennial-model.js?v=bf97f31b37d7"></script>
 <script src="seasonal-planting.js?v=73a125d14e5a"></script>
-<script src="privacy-preview.js?v=1859f1e0f895"></script>
+<script src="privacy-preview.js?v=a531aac77625"></script>
 <script src="privacy-screen-model.js?v=b6dc9fe47a0b"></script>
-<script src="sauna-model.js?v=f108c315332d"></script>
+<script src="sauna-model.js?v=0601446967a1"></script>
 <script src="pergola-model.js?v=99a03c5295c0"></script>
 <script src="woodshed-model.js?v=a41b7bc998c1"></script>
 <script src="oak-steps-model.js?v=549dfa2aaf25"></script>
@@ -192,11 +191,11 @@ body.viewer-loading > :not(#viewerLoading):not(script):not(style):not(link) { vi
 <script src="fence-model.js?v=650724c57661"></script>
 <script src="boundary-fence-model.js?v=a7e3b19c940d"></script>
 <script src="utility-pillar-model.js?v=481ff513d6b8"></script>
-<script src="site-terrain.js?v=b23cf6831460"></script>
+<script src="site-terrain.js?v=58533def5d7d"></script>
 <script src="survey-surface.js?v=ebd5edb4377f"></script>
 <script src="grading-site.js?v=655ca5c14dc8"></script>
 <script src="terrain-preview.js?v=91c05cb2d744"></script>
-<script src="grading-zones.js?v=5c8a87f92e3d"></script>
+<script src="grading-zones.js?v=05617cba407a"></script>
 <script src="grading-overlay.js?v=19ee8ce60309"></script>
 <script type="module">
 import * as THREE from 'three';
@@ -207,7 +206,7 @@ import { createMeshHeightQuery } from './mesh-height-query.js?v=468358863820';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { buildModel } from './model3d.js?v=cbcde92e985e';
 import { createMarmolitMaterial, marmolitUVs } from './marmolit-material.js?v=3854011ec235';
-import { GroundSurfaceModel } from './ground-surface-model.js?v=8f7ee5074eed';
+import { GroundSurfaceModel } from './ground-surface-model.js?v=671e3e6b407d';
 import {levelCircularGroundAsync,gradingGroundBoundaries,refinePlateauGroundAsync,gradingGroundRefinement} from "./circular-pad-ground.js?v=1558f7329f71";
 import { createTerrainSampler, TERRAIN_WORKER_SCRIPTS } from './terrain-sampler.js?v=8b4488f257e3';
 import { cutGroundUnderRoutes, routeEdgeGeometry } from './route-ground-clipping.js?v=a15eb452d53a';
@@ -1053,7 +1052,7 @@ const walkSurfaces = [
   ...[oakStepsModel,diningStepsModel].flatMap(model=>model.parts.filter(p=>p.name.includes('_step_')).map(p=>({x0:p.position[0]-p.size[0]/2,x1:p.position[0]+p.size[0]/2,z0:p.position[1]-p.size[1]/2,z1:p.position[1]+p.size[1]/2,y:model.floorHeight+p.position[2]+p.size[2]/2}))),
   { x0: GA.x, z0: GA.y, x1: GA.x + GA.w, z1: GA.y + GA.d, y: garageFloorY },
   ...['eastTerrace','westDeck'].flatMap(id=>EL[id].parts.filter(p=>p.kind==='rect').map(p=>({x0:p.x,z0:p.y,x1:p.x+p.w,z1:p.y+p.d,y:siteTerrain.spec.deckTop}))),
-  ...['sauna','saunaShelter'].flatMap(id=>EL[id].parts.filter(p=>p.kind==='rect').map(p=>({x0:p.x,z0:p.y,x1:p.x+p.w,z1:p.y+p.d,y:siteTerrain.spec.saunaFinish}))),
+  ...['sauna','saunaStore'].flatMap(id=>EL[id].parts.filter(p=>p.kind==='rect').map(p=>({x0:p.x,z0:p.y,x1:p.x+p.w,z1:p.y+p.d,y:siteTerrain.spec.saunaFinish}))),
   ...saunaModel.walkSurfaces,
   ...EL.pergola.parts.filter(p=>p.role==='paving').map(p=>({x0:p.x,z0:p.y,x1:p.x+p.w,z1:p.y+p.d,y:pergolaModel.floorHeight})),
   ...EL.greenhouse.parts.filter(p=>p.kind==='rect').map(p=>({x0:p.x,z0:p.y,x1:p.x+p.w,z1:p.y+p.d,y:greenhouseModel.floorHeight})),
@@ -1145,9 +1144,8 @@ scene.add(buildModel(THREE,buildCarportPosts(GARDEN,x=>carportWestY+(x-CP.x)*car
 
 // Parking bay is paved as part of the driveway polygon (see driveway); dashed stall on the 2D plan only
 
-// ───────────────────────── SAUNA + HOT TUB + SHELTER ─────────────────────────
 const SA = rectOf('sauna');
-const SH = rectOf('saunaShelter');
+const SH = rectOf('saunaStore');
 const saunaFloorY = saunaModel.floorHeight;
 const saunaGroup = buildModel(THREE, saunaModel);
 scene.add(saunaGroup);
@@ -2013,7 +2011,6 @@ window.setPreset = function(name) {
     ground: [22, 1.7, 17],
     garage: [28.0, garageFloorY + 1.6, 26.0],
     sauna: [SA.x + SA.w + 2, saunaFloorY + 3.3, SA.y + SA.d + 4.8],
-    tubSeat: [SH.x + SH.w / 2, saunaFloorY + 1.1, SH.y + SH.d / 2 + 0.45],
     pergolaSeat: [PG.x + PG.w / 2, pergolaModel.floorHeight + 1.2, PG.y + PG.d - 1.1],
     westPath: [9.98, deckTop + 1.65, 10.5],
     cars: [26.8, garageFloorY + 2.2, 29],
@@ -2039,7 +2036,6 @@ window.setPreset = function(name) {
     ground: [22, 1.7, 30],
     garage: [33.2, garageFloorY + 0.7, 20.0],
     sauna: [(SH.x + SA.x + SA.w) / 2, saunaFloorY + 1.1, SA.y + SA.d / 2],
-    tubSeat: [SH.x + SH.w / 2 - 0.5, saunaFloorY + 1.1, SH.y],
     pergolaSeat: [FPC.cx, pergolaModel.floorHeight + 1.2, FPC.cy],
     westPath: [9.98, deckTop + 1.1, 5.2],
     cars: [26.5, garageFloorY + 0.75, 22.5],
@@ -2502,7 +2498,7 @@ function animate(dt=0) {
   return moving;
 }
 await ViewerLoading.stage('Preparing the first view…');
-const { mountViewerUI } = await import('./viewer-ui.js?v=852c5bfb5571');
+const { mountViewerUI } = await import('./viewer-ui.js?v=43c5f2613a66');
 const viewerUI=mountViewerUI({ stopTour() {
   if (!tourActive) return;
   tourActive = false;

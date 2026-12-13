@@ -33,7 +33,7 @@ try {
   for(const id of ['sauna','saunaDepth','compost','toolStore'])assert.equal(await page.locator(`[data-dimension="${id}"]`).count(),0);
   assert(await page.locator('[data-terrain-downhill="east-garage"]').isVisible());
   assert.equal(await page.locator('aside [data-zone-features]').count(),9);
-  assert.equal(await page.locator('[data-zone-features="G"]').textContent(),'Dřevostavba sauny, vířivka, vyvýšené záhony, skleník');
+  assert.equal(await page.locator('[data-zone-features="G"]').textContent(),'Dřevostavba sauny, vyvýšené záhony, skleník');
   assert.equal(await page.locator('[data-zone-features="L"]').textContent(),'Skalník (Cotoneaster)');
   assert.equal(await page.locator('[data-level-mark]').count(),4);
   for(const [id,value] of [['carport','−0,51'],['A','−0,55'],['C','−0,60'],['raisedBeds','+0,50']])assert.equal(await page.locator(`[data-level-mark="${id}"] text`).textContent(),value);

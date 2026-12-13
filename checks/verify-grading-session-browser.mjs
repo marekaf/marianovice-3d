@@ -165,7 +165,7 @@ try {
   await page.locator('#panel-more > details > summary').click();
   await page.locator('#terrainPreview summary').click();
   await page.check('#gradingAreas');
-  const featureHints={B:'Brána, revizní kanalizační šachta',C:'Pergola, ohniště, jezírko, lavička',D:'Posezení, venkovní kuchyň',N:'Rovný pás 1,00 m před východní hranou, Navazující svah 40 %; konce navázat na cestu a přístřešek',G:'Dřevostavba sauny, vířivka, vyvýšené záhony, skleník',H:'Podzemní dešťová nádrž',L:'Skalník (Cotoneaster)',I:'Přístřešek na popelnice',O:'Plastový úložný box, kompostér'};
+  const featureHints={B:'Brána, revizní kanalizační šachta',C:'Pergola, ohniště, jezírko, lavička',D:'Posezení, venkovní kuchyň',N:'Rovný pás 1,00 m před východní hranou, Navazující svah 40 %; konce navázat na cestu a přístřešek',G:'Dřevostavba sauny, vyvýšené záhony, skleník',H:'Podzemní dešťová nádrž',L:'Skalník (Cotoneaster)',I:'Přístřešek na popelnice',O:'Plastový úložný box, kompostér'};
   assert.equal(await page.locator('#terrainPreview [data-zone-features]').count(),9);
   for(const [id,hint] of Object.entries(featureHints)){
     const row=page.locator(`#terrainPreview [data-zone-features="${id}"]`);
