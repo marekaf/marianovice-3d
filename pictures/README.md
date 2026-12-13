@@ -54,7 +54,7 @@ Photoreal pictures made from model views with `scripts/pictures`. Camera, sizes 
 
 The references are the house drawings D.1.1b_101 and D.1.1b_102 (February revision), the matching room plans in `interior/`, the chosen study plan, elevations in `outputs/drawings/` and the garden schematic `exterior/garden/design/zahrada-plan.svg`. The table records visible positions and counts. Ratios are estimates from the wall edges and opening jambs. Perspective and hidden corners limit the precision of offsets.
 
-Each matching `.prompt.txt` describes the candidate. Use the previous picture as the reference unless the prompt describes a standalone photograph. The study facing D04 and office 1.08 facing O3b use text alone for the first pass.
+Each matching `.prompt.txt` describes the candidate. The study facing D04 and office 1.08 facing O3b use text alone for the first pass.
 
 | Picture | Drawing | Visible layout or difference |
 | --- | --- | --- |
