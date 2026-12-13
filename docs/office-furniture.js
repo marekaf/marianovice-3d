@@ -233,7 +233,7 @@ const OfficeFurniture = (() => {
 
     function deskFrame(name, x, z, w, d, top, adjustable) {
       footprint(name, x, z, w, d);
-      box(`${name}_top`, x, z, top - 0.03, w, d, 0.03, 'oak', 0.009);
+      box(`${name}_top`, x, z, top - 0.03, w, d, 0.03, 'black', 0.009);
       if (!adjustable) {
         for (const [i, px] of [x + 0.08, x + w - 0.14].entries()) {
           for (const [j, pz] of [z + 0.08, z + d - 0.14].entries()) {
@@ -256,7 +256,7 @@ const OfficeFurniture = (() => {
       box(`${name}_crossbeam`, x + 0.18, z + d / 2 - 0.027, top - 0.095, w - 0.36, 0.054, 0.04, 'charcoal');
     }
     deskFrame('work_desk', deskX, deskZ, deskW, 0.8, deskTop, true);
-    notes.push('AlzaErgo ET1 NewGen frame with a 160 × 80 cm top; frame details are approximations.');
+    notes.push('AlzaErgo ET1 NewGen frame with a 160 × 80 cm black laminate top. Frame details are approximate.');
     const shelfWidth = 1.80, shelfHeight = 0.30, shelfDepth = 0.22, shelfBoard = 0.018;
     const shelfBays = 4;
     const shelfX = deskX, shelfZ = 8.29 - shelfDepth, shelfBottom = 1.80;

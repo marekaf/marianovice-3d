@@ -78,5 +78,9 @@ const leafBounds=local(leaf);
 close(leafBounds[0][0],320);close(leafBounds[0][1],400);close(leaf.position[1]-room.bounds.z0,1.2);
 for(const part of OfficeFurniture.build('1.05').parts.filter(p=>/^(recart_|g8_|autonomous_)/.test(p.name)&&p.type==='box'))
   assert(!overlap(bounds(part),bounds(leaf)),`${part.name} touches the open door`);
-assert(OfficeFurniture.build('1.08').parts.some(p=>p.name==='sofa_base'));
+const study=OfficeFurniture.build('1.08').parts;
+assert(study.some(p=>p.name==='sofa_base'));
+const deskTop=study.find(p=>p.name==='work_desk_top');
+assert.equal(deskTop.material,'black');
+assert.deepEqual(deskTop.size.slice(0,2),[1.6,.8]);
 console.log('Office 1.05: both G8 desk-arm states, PC, dimensions, door/window and under-top pedal clearance pass (2 mm column / 6 mm foot, estimated geometry).');
