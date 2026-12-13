@@ -36,30 +36,17 @@ export function buildUtilityEquipment(data) {
     cylinder(`heat_pump_union_${i}`,hx+.49,hz+.10+i*.12,1.84,.020,.026,'metal');
   }
 
-  const vx = room.x1-.645, vz = room.z0+1.12, vy = 1.24;
-  start('Bosch Vent 5000 C reference', {x0:vx,z0:vz,x1:vx+.595,z1:vz+.785,y0:vy,y1:vy+.84},
-    { product:'V5001C envelope; output variant to confirm', service:{x0:vx-.8,z0:vz,x1:vx,z1:vz+.785} });
-  box('ventilation_body',vx,vz,vy,.595,.785,.76,'white',.025);
-  box('ventilation_filter_joint',vx-.001,vz+.018,vy+.45,.003,.749,.002,'dark',0);
-  cylinder('ventilation_latch',vx-.003,vz+.12,vy+.21,.008,.005,'metal','x');
-  for (const [i,x] of [vx+.16,vx+.43].entries()) for (const [j,z] of [vz+.18,vz+.60].entries()) {
-    cylinder(`ventilation_neck_${i}_${j}`,x,z,vy+.80,.080,.08,'dark');
-    cylinder(`ventilation_riser_${i}_${j}`,x,z,(vy+.84+2.50)/2,.079,2.50-vy-.84,'duct');
-    for (const [k,y] of [vy+.87,2.46].entries()) cylinder(`ventilation_clamp_${i}_${j}_${k}`,x,z,y,.084,.018,'metal');
-  }
-  cylinder('ventilation_condensate_stub',vx+.52,vz+.70,vy-.08,.012,.16,'white');
-
   const rw=.600, rd=.598, rh=.639;
   const rx = 0, rz = 0, ry = 1.62;
   start('UniFi 12U wall rack', {x0:rx,z0:rz,x1:rx+rw,z1:rz+rd,y0:ry,y1:ry+rh},
-    {product:'UACC-Rack-12U-Wall-600-G',service:{x0:rx-.8,z0:rz,x1:rx,z1:rz+rd}});
+    {product:'UACC-Rack-12U-Wall-600-G',service:{x0:rx-.8,z0:rz,x1:rx,z1:rz+rd},door:{hinge:'left'}});
   box('rack_back',rx+rw-.012,rz,ry,.012,rd,rh);
   for(const[i,z]of[rz,rz+rd-.012].entries())box(`rack_side_${i}`,rx,z,ry,rw,.012,rh);
   for(const[i,y]of[ry,ry+rh-.012].entries())box(`rack_plate_${i}`,rx,rz,y,rw,rd,.012);
   for(const[i,z]of[rz+.022,rz+rd-.044].entries())box(`rack_door_side_${i}`,rx-.005,z,ry+.015,.020,.022,rh-.03);
   for(const[i,y]of[ry+.015,ry+rh-.038].entries())box(`rack_door_edge_${i}`,rx-.005,rz+.022,y,.020,rd-.044,.023);
   box('rack_door_glass',rx+.002,rz+.044,ry+.038,.004,rd-.088,rh-.076,'glass',0);
-  cylinder('rack_lock',rx-.009,rz+.055,ry+rh*.52,.009,.006,'metal','x');
+  cylinder('rack_lock',rx-.009,rz+rd-.055,ry+rh*.52,.009,.006,'metal','x');
   for(const[i,z]of[rz+.065,rz+rd-.080].entries()) {
     box(`rack_rail_${i}`,rx+.050,z,ry+.05,.02,.015,.54,'dark');
     for(let j=0;j<36;j++)box(`rack_rail_hole_${i}_${j}`,rx+.048,z+.004,ry+.057+j*.0148,.003,.006,.006,'metal',0);
@@ -135,11 +122,10 @@ export function buildUtilityEquipment(data) {
     ...(joinery?.notes ?? []),
     'Equipment positions are a coordination proposal. Laundry/tall joinery, the room footprint, window and entrance are unchanged.',
     'Bosch indoor tower includes the 170.7L cylinder. No separate hot-water tank is added. Allow 800mm front, 50mm sides/back and 400mm overhead access.',
-    'The ventilation brief describes a small ceiling unit; the Vent 5000 C envelope modeled here is upright 785×595×840mm. Confirm exact variant and mounting against the revised HVAC drawings.',
-    'The four ventilation risers only show connection space. Distribution ducts, condensate and hydraulic routes are not an installation design.',
+    'The house record puts the Bosch Vent 5000 C at the ceiling of this room without a position or size, so the model draws no ventilation unit or risers.',
     'Existing electrical notes place heat-pump/ventilation supplies at the bathroom wall, where the current joinery already sits. Proposed east-wall equipment therefore needs installer coordination.',
     'The rack sits 100 mm above the board on the north wall. The socket and cabinet offsets along this wall are estimates.',
-    'Jablotron sits 150 mm east of the entrance. The ventilation unit overlaps the proposed rack service space. Confirm access before installation.',
+    'Jablotron sits 150 mm east of the entrance. The rack glass door hinges on its left (west) side and swings open into the room.',
   ];
   return {models,equipment,notes,presets:{
     utility:{position:[room.x0+1.05,1.60,room.z0+.50],target:[room.x1-.20,1.32,room.z0+1.48]},

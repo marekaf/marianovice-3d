@@ -41,8 +41,21 @@ for(const model of moved)for(const p of model.parts){
 }
 for(let i=0;i<moved.length;i++)for(let j=i+1;j<moved.length;j++)for(const p of moved[i].parts)for(const q of moved[j].parts)assert(!overlap(bounds(p),bounds(q)),`${p.name} intersects ${q.name}`);
 const conflicts=others.filter(m=>m.parts.some(q=>overlap({...rack.service,y0:rack.bounds.y0,y1:rack.bounds.y1},bounds(q))));
-assert.deepEqual(conflicts.map(m=>m.name),['Bosch Vent 5000 C reference']);
+assert.deepEqual(conflicts.map(m=>m.name),[]);
 const rackModel=result.models.find(m=>m.name===rack.name),glass=rackModel.parts.find(p=>p.name==='rack_door_glass');
+const rackPart=name=>bounds(rackModel.parts.find(p=>p.name===name));
+const hingeSide=rackPart('rack_door_side_0'),lockSide=rackPart('rack_door_side_1'),lock=rackPart('rack_lock');
+assert.equal(rack.door.hinge,'left','rack.md: the glass door is hinged on the left');
+assert(hingeSide.x1<lockSide.x0&&lock.x0>(rack.bounds.x0+rack.bounds.x1)/2,'Seen from the room the hinge is on the west, the lock on the east');
+const leafLength=lockSide.x1-hingeSide.x0,front=Math.max(hingeSide.z1,lockSide.z1),leafY=[hingeSide.y0,hingeSide.y1];
+assert(Math.abs(leafLength-.554)<1e-8);
+const obstacles=[...result.models.filter(m=>m!==rackModel).flatMap(m=>m.parts.map(q=>({name:q.name,...bounds(q)}))),
+  ...data.furniture.filter(f=>f.room==='1.02').map(f=>({name:f.label,...f,y0:f.y0??0,y1:(f.y0??0)+f.h}))];
+for(let degrees=0;degrees<=90;degrees++)for(let s=0;s<=leafLength+1e-9;s+=.01){
+  const angle=degrees*Math.PI/180,x=hingeSide.x0+s*Math.cos(angle),z=front+s*Math.sin(angle);
+  assert(x>room.x0&&x<room.x1&&z<room.z1,`Rack door leaves the room at ${degrees} degrees`);
+  for(const o of obstacles)assert(!(x>o.x0&&x<o.x1&&z>o.z0&&z<o.z1&&leafY[0]<o.y1&&leafY[1]>o.y0),`Rack door hits ${o.name} at ${degrees} degrees`);
+}
 assert(Math.abs(data.clearH-Math.max(...rackModel.parts.map(p=>bounds(p).y1))-.255)<1e-8,'Highest rack component leaves 255 mm to the ceiling');
 for(const[i,size]of[.51,.004,.563].entries())assert(Math.abs(glass.size[i]-size)<1e-8);
 assert.equal(rackModel.parts.find(p=>p.name==='rack_router_screen').axis,'y');
@@ -58,8 +71,8 @@ for(let i=1;i<ports.length;i++)assert(Math.abs(ports[i].position[0]-ports[i-1].p
 const sockets=result.models.find(m=>m.name==='Utility service accessories').parts.filter(p=>/^rack_socket_\d$/.test(p.name));
 assert(sockets.every(p=>p.position[2]>rack.bounds.y1&&Math.abs(p.position[1]-room.z0)<.05));
 assert(!overlap({...rack.service,y0:rack.bounds.y0,y1:rack.bounds.y1},door));
-assert(result.notes.some(note=>note.includes('rack service space')));
-console.log('Utility rack and board share the north wall and clear the door.');
+assert(result.notes.some(note=>note.includes('rack glass door hinges on its left')));
+console.log('Utility rack and board share the north wall and clear the door; the left-hinged rack door swings 90 degrees clear.');
 if(process.env.UTILITY_RACK_BROWSER==='1'){
   const browser=await launchChrome();
   try{
