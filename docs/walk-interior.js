@@ -36,7 +36,7 @@ export async function buildWalkInterior(THREE,data,{buildModel,renderer,floorY,e
     import('./office-integration.js?v=471bde263ff5'),import('./living-interior.js?v=b803a750047d'),import('./bathroom-finishes.js?v=c47c5a356d8f'),
     import('./utility-equipment.js?v=f1f15de5707d'),import('./stair-finishes.js?v=d0b41ddd3d2f'),import('./interior-led.js?v=e3bb81bf1b5d'),
     import('./entrance-interior.js?v=950d15af1135'),import('./kitchen-window-worktop.js?v=a0228501ff54'),import('./cathedral-interior.js?v=fec7a14e6f2f'),
-    import('./electrical-model.js?v=bd3cbdabcce7'),import('./electrical-points.js?v=49df79822d9c'),import('./electrical-view.js?v=c0cc914aa8c5'),
+    import('./electrical-model.js?v=bd3cbdabcce7'),import('./electrical-points.js?v=0ecb5e908dd2'),import('./electrical-view.js?v=c0cc914aa8c5'),
     import('three/addons/environments/RoomEnvironment.js'),
   ]);
   const offices=await officeModule.loadOfficeIntegration();

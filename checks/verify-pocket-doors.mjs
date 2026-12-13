@@ -19,6 +19,8 @@ for(const [id,sign,approach]of [['W15',-1,1],['W24',1,-1]]){
   const splits=model.parts.filter(p=>p.name.includes('pocket_split_jamb'));
   assert.equal(splits.length,2,`${id}: the pocket side has a split jamb on each face`);
   const leafPart=model.parts.find(p=>p.name===`${model.name}_leaf`),across=1,along=0;
+  const topLiner=model.parts.find(p=>p.name.endsWith('pocket_liner_top')),topBottom=topLiner.position[2]-topLiner.size[2]/2;
+  for(const s of [...splits,model.parts.find(p=>/pocket_liner_(start|end)$/.test(p.name))])assert(Math.abs(s.position[2]+s.size[2]/2-topBottom)<1e-9,`${id}: ${s.name} meets the top liner`);
   for(const s of splits){
     assert(Math.abs(s.position[across]-leafPart.position[across])-s.size[across]/2>=leafPart.size[across]/2-1e-9,`${id}: the split jamb leaves the leaf slot clear`);
     assert(Math.abs(s.size[along]-(.1-.003))<1e-9,`${id}: the split jamb reaches from the opening edge to the leaf gap`);

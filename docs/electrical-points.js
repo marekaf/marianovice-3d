@@ -1480,7 +1480,7 @@ export const ELECTRICAL_POINTS = [
     "resolved": true,
     "wallId": "P2",
     "position": [
-      7.25,
+      8.05,
       0.3,
       18.8
     ],
@@ -1510,7 +1510,7 @@ export const ELECTRICAL_POINTS = [
     "resolved": true,
     "wallId": "P2",
     "position": [
-      5.9,
+      5.8,
       0.3,
       18.8
     ],
