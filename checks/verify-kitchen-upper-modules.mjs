@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
+import {prepareLivingData} from '../docs/living-interior.js';
+import {kitchenWindowWorktopLayout} from '../docs/kitchen-window-worktop.js';
 const require=createRequire(import.meta.url),{HOUSE_INTERIOR:data}=require('../house-interior.js');
 const {FurnitureModel}=require('../furniture-model.js');
 const close=(a,b)=>assert(Math.abs(a-b)<1e-9,`${a} != ${b}`);
@@ -25,6 +27,12 @@ for(const [index,front]of fronts.entries()){
 }
 close(Math.max(...model.parts.filter(p=>p.type==='box').map(p=>p.position[0]+p.size[0]/2)),9.458);
 const base=data.furniture.find(f=>f.label.startsWith('kuchyň base run'));
+const kitchen=prepareLivingData(data);
+const windowTop=kitchenWindowWorktopLayout(kitchen);
+close(windowTop.bottom+windowTop.thickness,.93);
+close(base.h+base.worktop.th,.93);
+close(kitchen.furniture.find(f=>f.label.startsWith('kuchyň base run')).h,windowTop.bottom);
+close(data.extWalls.find(w=>w.id==='W9').openings[0].sill,.88);
 const filler=data.furniture.find(f=>f.label==='kuchyň roh filler E');
 assert.deepEqual(base.modules,[.6,.6,.6,.6,.262]);
 close(base.x0,tall.x1);close(base.x1,9.12);close(filler.x0,base.x1);close(filler.x1,9.15);

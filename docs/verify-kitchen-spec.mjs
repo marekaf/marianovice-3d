@@ -28,8 +28,8 @@ assert(Math.abs(top.size[1]-.9)<1e-9,'Built worktop must retain the specified 90
 assert(Math.abs(top.position[1]-top.size[1]/2-5.95)<1e-9,'Built work-side finish must be at 5.95 m');
 for(const f of data.furniture.filter(f=>f.kind==='cab'&&['1.06','nika'].includes(f.room)&&!f.y0&&!f.label.startsWith('TV'))){
   assert.equal(f.plinth,.125,`${f.label}: kitchen plinth must be 125 mm`);
-  if(f.label.startsWith('kuchyň base run')||f.label.startsWith('kuchyň L-leg'))assert(Math.abs(f.h+f.worktop.th-.91)<1e-9,'Main run and window counter finished top are 910 mm');
-  else if(f.label.startsWith('kuchyň roh filler'))assert(Math.abs(f.h-.872)<1e-9,'Corner fillers finish below the 38 mm worktop');
+  if(f.label.startsWith('kuchyň base run')||f.label.startsWith('kuchyň L-leg'))assert(Math.abs(f.h+f.worktop.th-.93)<1e-9,'Main run and window counter finish at 930 mm');
+  else if(f.label.startsWith('kuchyň roh filler'))assert(Math.abs(f.h-.892)<1e-9,'Corner fillers finish below the 38 mm worktop');
   else if(f.label==='nika base')assert(Math.abs(f.h+f.worktop-.91)<1e-9);
   else if(!f.label.startsWith('ostrov'))assert.equal(f.h,HOUSE_INTERIOR.furniture.find(source=>source.label===f.label).h,'Other counter and cabinet heights stay unchanged');
 }

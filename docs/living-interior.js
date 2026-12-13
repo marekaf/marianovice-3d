@@ -59,14 +59,13 @@ export function prepareLivingData(data) {
     if(['1.12','1.04'].includes(f.room)&&f.label.startsWith('noční stolek'))return [];
     if(f.type==='bath'&&f.room==='1.10')return [];
     if(f.room!=='1.06'&&f.room!=='nika')return [f];
+    if(f.label==='TV'&&f.mount)return [];
     if(f.kind==='cab'&&f.label.startsWith('TV stolek'))return [{...f,fmat:'green',cmat:'green',wmat:'green',handle:'push'}];
     if(f.room==='nika'&&['nika back panel','nika uppers'].includes(f.label))return [];
     if(f.label==='dřez Blanco PLEON 5'||f.label==='varná deska Siemens')return [];
-    if(f.kind==='cab'&&f.label.startsWith('kuchyň roh filler'))return [{...f,h:.872}];
     if(f.kind!=='cab'||f.fmat!=='green')return [f];
     const next={...f,cmat:'green',handle:f.label.startsWith('ostrov')?'push':'gola'};
     if(f.label==='nika base')next.h=.910-f.worktop;
-    if(f.label.startsWith('kuchyň base run')||f.label.startsWith('kuchyň L-leg'))next.h=.910-f.worktop.th;
     if(f.label.startsWith('ostrov')){
       next.h=.910-f.worktop.th;
       next.worktop={...f.worktop,x0:f.x0,x1:f.x1,z0:f.z0};
@@ -82,6 +81,40 @@ export function prepareLivingData(data) {
     }
     return [next];
   }).map(f=>f.kind==='cab'&&['1.06','nika'].includes(f.room)&&!f.y0&&!f.label.startsWith('TV')?{...f,plinth:.125}:f).map(prepareUtilityJoinery).map(joineryFinish)};
+}
+
+export function buildLivingTV(THREE,tv) {
+  const root=new THREE.Group();
+  root.name='AlzaErgo M310B';
+  root.position.set((tv.x0+tv.x1)/2,tv.y0+tv.h/2,tv.z1);
+  const black=new THREE.MeshStandardMaterial({color:0x151719,roughness:.48});
+  function block(name,w,h,d){
+    const part=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),black);
+    part.name=name;
+    part.castShadow=true;
+    root.add(part);
+    return part;
+  }
+  const depth=tv.z1-tv.z0;
+  const screen=block('Living TV',tv.x1-tv.x0,tv.h,depth);
+  block('Wall plate',.48,.18,.012).position.z=-.006;
+  const carrier=block('Display plate',.44,.28,.012);
+  // Two folding links approximate the arm between its published travel limits.
+  const linkLength=(tv.mount.max-.024)/2;
+  const links=[block('Wall link',.02,.04,linkLength),block('Display link',.02,.04,linkLength)];
+  function setDistance(metres){
+    const gap=THREE.MathUtils.clamp(metres,tv.mount.min,tv.mount.max);
+    screen.position.z=-gap-depth/2;
+    carrier.position.z=-gap+.006;
+    const run=(gap-.024)/2;
+    const angle=Math.acos(run/linkLength);
+    links.forEach((link,i)=>{
+      link.position.set(linkLength*Math.sin(angle)/2,0,-.012-(i+.5)*run);
+      link.rotation.y=i?angle:-angle;
+    });
+  }
+  setDistance(tv.mount.min);
+  return {root,screen,setDistance,...tv.mount};
 }
 
 export function buildLivingFurniture() {
@@ -139,26 +172,27 @@ export function buildLivingFurniture() {
 export function attachLivingInterior(THREE,house,data,{buildModel,applyChampagneFloor,renderer}) {
   const {parts,materials,box,cylinder}=buildLivingFurniture();
   const {base,sinkX,hobX}=kitchenRun(data);
-  box('kitchen_white_glass_backsplash',base.worktop.x0,4.200,.910,base.worktop.x1-base.worktop.x0,.006,.540,'whiteGlass',.001);
+  const top=data.kitchenWorktopHeight;
+  box('kitchen_white_glass_backsplash',base.worktop.x0,4.200,top,base.worktop.x1-base.worktop.x0,.006,1.45-top,'whiteGlass',.001);
   box('niche_white_glass_backsplash',4.10,7.10,.910,.025,1.20,.550,'whiteGlass',.001);
-  box('sink_bottom',sinkX-.235,4.36,.708,.47,.35,.018,'sink');
-  box('sink_north',sinkX-.255,4.34,.708,.51,.02,.20,'sink');
-  box('sink_south',sinkX-.255,4.71,.708,.51,.02,.20,'sink');
-  box('sink_west',sinkX-.255,4.36,.708,.02,.35,.20,'sink');
-  box('sink_east',sinkX+.235,4.36,.708,.02,.35,.20,'sink');
-  cylinder('sink_drain',sinkX,4.535,.728,.039,.004,'metal');
-  cylinder('sink_drain_dark',sinkX,4.535,.731,.027,.003,'dark');
-  cylinder('tap_foot',sinkX,4.265,.916,.025,.017,'tapGraphite');
-  cylinder('tap_riser',sinkX,4.265,1.052,.014,.26,'tapGraphite');
-  cylinder('tap_spout',sinkX,4.375,1.182,.014,.22,'tapGraphite','y');
-  cylinder('tap_outlet',sinkX,4.48,1.164,.016,.04,'tapGraphite');
-  cylinder('tap_lever',sinkX+.045,4.265,1.022,.008,.07,'tapGraphite');
-  box('hob_glass',hobX-.28,4.32,.911,.56,.43,.009,'glass',.006);
+  box('sink_bottom',sinkX-.235,4.36,top-.202,.47,.35,.018,'sink');
+  box('sink_north',sinkX-.255,4.34,top-.202,.51,.02,.20,'sink');
+  box('sink_south',sinkX-.255,4.71,top-.202,.51,.02,.20,'sink');
+  box('sink_west',sinkX-.255,4.36,top-.202,.02,.35,.20,'sink');
+  box('sink_east',sinkX+.235,4.36,top-.202,.02,.35,.20,'sink');
+  cylinder('sink_drain',sinkX,4.535,top-.182,.039,.004,'metal');
+  cylinder('sink_drain_dark',sinkX,4.535,top-.179,.027,.003,'dark');
+  cylinder('tap_foot',sinkX,4.265,top+.006,.025,.017,'tapGraphite');
+  cylinder('tap_riser',sinkX,4.265,top+.142,.014,.26,'tapGraphite');
+  cylinder('tap_spout',sinkX,4.375,top+.272,.014,.22,'tapGraphite','y');
+  cylinder('tap_outlet',sinkX,4.48,top+.254,.016,.04,'tapGraphite');
+  cylinder('tap_lever',sinkX+.045,4.265,top+.112,.008,.07,'tapGraphite');
+  box('hob_glass',hobX-.28,4.32,top+.001,.56,.43,.009,'glass',.006);
   for(const[i,x]of[hobX-.145,hobX+.145].entries())for(const[j,z]of[4.43,4.64].entries()){
-    cylinder(`hob_ring_${i}_${j}`,x,z,.921,.080,.001,'metal');
-    cylinder(`hob_zone_${i}_${j}`,x,z,.922,.078,.001,'glass');
+    cylinder(`hob_ring_${i}_${j}`,x,z,top+.011,.080,.001,'metal');
+    cylinder(`hob_zone_${i}_${j}`,x,z,top+.012,.078,.001,'glass');
   }
-  for(let i=0;i<5;i++)box(`hob_touch_${i}`,hobX-.13+i*.045,4.727,.923,.016,.006,.001,'metal',0);
+  for(let i=0;i<5;i++)box(`hob_touch_${i}`,hobX-.13+i*.045,4.727,top+.013,.016,.006,.001,'metal',0);
   box('coffee_machine_body',4.23,7.27,.910,.31,.26,.34,'dark',.024);
   box('coffee_machine_front',4.53,7.28,.931,.012,.24,.27,'metal',.008);
   box('coffee_machine_tray',4.52,7.285,.927,.10,.23,.012,'dark',.007);
@@ -166,6 +200,8 @@ export function attachLivingInterior(THREE,house,data,{buildModel,applyChampagne
   box('coffee_machine_screen',4.544,7.32,1.152,.005,.10,.039,'glass');
 
   const group=buildModel(THREE,{name:'Living and kitchen detail',floorHeight:house.dims.floorY,materials,parts,lights:[]});
+  const tv=buildLivingTV(THREE,data.furniture.find(f=>f.label==='TV'&&f.mount));
+  group.add(tv.root);
   house.furniture.add(group);
   const coffeeNicheModel=buildCoffeeNicheUpper(data),coffeeNiche=buildModel(THREE,{...coffeeNicheModel,floorHeight:house.dims.floorY});
   house.furniture.add(coffeeNiche);
@@ -218,7 +254,7 @@ export function attachLivingInterior(THREE,house,data,{buildModel,applyChampagne
   const livingRoom=data.rooms.find(r=>r.id==='1.06');
   for(let z=livingRoom.z0;z<7;z+=.625)panel(livingRoom.x0,livingRoom.x1,z,Math.min(z+.623,7),2.515,2.515);
   ceilingFinish.position.y=house.dims.floorY;house.ceiling.add(ceilingFinish);
-  return {group,flooring,parts,bathtub,bathModel,hearth,nightstands,nightstandModel,showers,showerModel,coffeeNiche,coffeeNicheModel,proposal:group.userData.proposal,presets:{
+  return {group,tv,flooring,parts,bathtub,bathModel,hearth,nightstands,nightstandModel,showers,showerModel,coffeeNiche,coffeeNicheModel,proposal:group.userData.proposal,presets:{
     ...showerModel.presets,
     overview:{position:[5.05,2.3,8.9],target:[7.35,.75,10.9]},
     living:{position:[8.45,1.12,9.94],target:[8.35,1.05,12.72]},
