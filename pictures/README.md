@@ -54,5 +54,5 @@ No current view shows the hot tub or the former network of paths. The curved con
 | [sauna-v1-evening](sauna-v1-evening.jpg) | C.4, garden brief | Store and anteroom doors face the deck. Right end of facade solid even at dusk. House out of frame. |
 | [sauna-v1-house](sauna-v1-house.jpg) | C.4, garden brief | Two timber doors on the front, solid right end, planks at landing. House out of frame. |
 | [sauna-v1-shelter](sauna-v1-shelter.jpg) | C.4, garden brief | Clear greenhouse corner left. Two timber doors at the landing, solid end and wire mesh fence. House out of frame. |
-| [zasivarna-v2-angle](zasivarna-v2-angle.jpg) | C.4, garden brief | Red bench on slab in the southwest orchard, mesh boundary beyond. Garage out of frame. |
-| [zasivarna-v2-front](zasivarna-v2-front.jpg) | C.4, garden brief | Bench on a slab between trunks with gravel to the fence. House and garage out of frame. |
+| [zasivarna-v2-angle](zasivarna-v2-angle.jpg) | C.4, garden brief | Red bench on a plain slab between fruit trees. The mesh follows the slope above a low gravel board. No retaining wall. |
+| [zasivarna-v2-front](zasivarna-v2-front.jpg) | C.4, garden brief | Red bench and slab between the trunks. The mesh turns at the corner post with only a low gravel board beneath it. |
