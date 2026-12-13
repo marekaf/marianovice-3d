@@ -7,8 +7,10 @@ const {HOUSE_INTERIOR:data}=createRequire(import.meta.url)('../house-interior.js
 const before=JSON.stringify(data),result=buildUtilityEquipment(data),room=data.rooms.find(r=>r.id==='1.02');
 assert.equal(JSON.stringify(data),before);
 const rack=result.equipment.find(e=>e.name==='UniFi 12U wall rack'),board=result.equipment.find(e=>e.name==='Electrical distribution board');
-assert.equal(rack.wallId,'W27');
-assert.equal(board.wallId,'W27');
+assert.equal(rack.wallId,'W28');
+assert.equal(board.wallId,'W28');
+const rackWall=data.intWalls.find(w=>w.id==='W28');
+for(const item of [rack,board])assert(item.bounds.x0>=rackWall.a[0]&&item.bounds.x1<=rackWall.b[0],`${item.name} lies along its wall`);
 assert(Math.abs(rack.bounds.x1-room.x1+.05)<1e-8);
 assert(Math.abs(rack.bounds.z0-room.z0-.02)<1e-8);
 assert(Math.abs(board.bounds.x0+board.bounds.x1-rack.bounds.x0-rack.bounds.x1)<1e-8);

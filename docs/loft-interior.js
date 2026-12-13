@@ -73,11 +73,11 @@ export function loftInteriorModel(data) {
   box('rack_rear_brace', rack.x0, rack.z0, rackFloor + .045, 1.23, .07, .07, 'equipment');
   cylinder('rack_pullup_bar', [cx, rack.z1 - .17, rackFloor + 2.1], .0135, 1.16, 'equipment', 'x');
   for (let i = 0; i < 2; i++) beam(`rack_neutral_grip_${i}`, [cx - .235 + i * .47, rack.z1 - .07, rackFloor + 2.1], [cx - .235 + i * .47, rack.z1 - .32, rackFloor + 2.1], .027, .027);
-  cylinder('rack_barbell_shaft', [cx, rack.z1 - .285, rackFloor + .677], .014, 2.2, 'steel', 'x');
+  cylinder('rack_barbell_shaft', [cx, rack.z1 - .285, rackFloor + .704], .014, 2.2, 'steel', 'x');
   for (const sign of [-1, 1]) {
-    cylinder(`rack_barbell_sleeve_${sign}`, [cx + sign * .88, rack.z1 - .285, rackFloor + .677], .025, .40, 'steel', 'x');
-    for (let plate = 0; plate < 2; plate++) cylinder(`rack_plate_${sign}_${plate}`, [cx + sign * (.74 + plate * .038), rack.z1 - .285, rackFloor + .677], plate ? .18 : .225, .032, 'rubber', 'x');
-    cylinder(`rack_collar_${sign}`, [cx + sign * .84, rack.z1 - .285, rackFloor + .677], .044, .045, 'accent', 'x');
+    cylinder(`rack_barbell_sleeve_${sign}`, [cx + sign * .88, rack.z1 - .285, rackFloor + .704], .025, .40, 'steel', 'x');
+    for (let plate = 0; plate < 2; plate++) cylinder(`rack_plate_${sign}_${plate}`, [cx + sign * (.74 + plate * .038), rack.z1 - .285, rackFloor + .704], plate ? .18 : .225, .032, 'rubber', 'x');
+    cylinder(`rack_collar_${sign}`, [cx + sign * .84, rack.z1 - .285, rackFloor + .704], .044, .045, 'accent', 'x');
   }
   const bike = { x0: 8.22, z0: 16.52, x1: 9.10, z1: 18.48, height: 1.15 };
   footprints.push({ name: 'Bike and smart trainer', ...bike, provisional: true, source: 'Generic direct-drive trainer and road bike; owned models not found in notes' });

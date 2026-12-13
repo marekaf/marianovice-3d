@@ -14,4 +14,6 @@ assert(Math.abs(gym.x1-gym.x0-6.85)<1e-8);
 assert(Math.abs(rack.x0+rack.x1-gym.x0-gym.x1)<1e-8);
 const z=name=>model.parts.find(p=>p.name===name).position[1];
 assert(z('rack_rear_brace')<z('rack_barbell_shaft')&&z('rack_barbell_shaft')<z('rack_pullup_bar'));
+const part=name=>model.parts.find(p=>p.name===name),shaft=part('rack_barbell_shaft'),safety=part('rack_safety_0');
+assert(Math.abs(shaft.position[2]-shaft.radiusTop-safety.position[2]-safety.size[2]/2)<1e-9,'The barbell rests on the safety arms');
 console.log('Loft has no PC desk or duplicate racing cockpit; gym remains');

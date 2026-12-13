@@ -117,7 +117,7 @@ export function buildUtilityEquipment(data) {
   const west=room.x1-.05-rd, back=room.z0+.02;
   const place=({x0,x1,z0,z1,...rest})=>({...rest,x0:west+z0,x1:west+z1,z0:back+rw-x1,z1:back+rw-x0});
   for(const item of equipment.filter(e=>rackAssembly.has(e.name))){
-    item.wallId=entranceWall.id;
+    item.wallId='W28';
     item.horizontalPlacement='proposed';
     item.bounds=place(item.bounds);
     if(item.service)item.service=place(item.service);
