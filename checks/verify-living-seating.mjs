@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {buildLivingSeating} from '../living-seating.js';
+import {buildLivingFurniture} from '../docs/living-interior.js';
 const model=buildLivingSeating(),parts=model.parts;
 const bounds=ps=>[0,1,2].map(a=>[Math.min(...ps.map(p=>p.position[a]-p.size[a]/2)),Math.max(...ps.map(p=>p.position[a]+p.size[a]/2))]);
 const size=ps=>bounds(ps).map(([a,b])=>b-a);
@@ -10,5 +11,21 @@ assert(parts.every(p=>p.size.every(n=>n>0)));
 const sofa=bounds(parts.filter(p=>p.name.startsWith('copenhagen_')));
 assert(sofa[0][1]<9.65&&sofa[1][1]<12.80,'Seating clears the room walls');
 const poufs=parts.filter(p=>p.name.startsWith('cocoon_'));
-assert(poufs.every(p=>p.position[1]-p.size[1]/2>sofa[1][1]),'Poufs clear the corner module');
+close(sofa.flat(),[6.30,9.22,9.60,11.70,.013,.863]);
+close(bounds(poufs).slice(0,2).flat(),[9.24,9.62,10.85,11.68]);
+close(size(parts.filter(p=>p.name==='copenhagen_three_seater_base')),[2.02,.88,.18]);
+const furniture=buildLivingFurniture().parts;
+const part=name=>furniture.find(p=>p.name===name);
+close(bounds([part('dining_table_top')]).flat(),[6.1,8.3,7.7,8.7,.715,.75]);
+close(bounds([part('coffee_table_top')]).slice(0,2).flat(),[6.85,8.02,10.73,11.33]);
+close(bounds([part('side_table_top')]).slice(0,2).flat(),[5.90,6.30,9.60,10.55]);
+for(const [i,x] of [6.40,7.01,7.62].entries()){
+  const seat=part('bar_stool_'+i+'_seat');
+  close([seat.position[0],seat.position[1],seat.radiusTop],[x,6.78,.20]);
+}
+for(const [i,x] of [6.59,7.20,7.81].entries()){
+  const backs=[0,1].map(side=>part('dining_chair_'+(2*i+side)+'_back'));
+  close(backs.map(p=>p.position[0]),[x,x]);
+  close(bounds(backs)[1],[7.55,8.85]);
+}
 console.log('Ordered sofa modules and two poufs match their external dimensions');

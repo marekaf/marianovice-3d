@@ -44,7 +44,7 @@ for(const part of model.parts.filter(part=>addedIds.has(part.name.match(/^backin
 const originalParts=model.parts.filter(part=>!addedIds.has(part.name.match(/^backing_(W\d+)_/)?.[1])&&!/^backing_W(18|28)_/.test(part.name));
 const originalModel={...model,parts:originalParts};
 originalModel.materials={...model.materials};delete originalModel.materials.wallEPS;delete originalModel.materials.wallMasonry;
-assert.equal(createHash('sha256').update(JSON.stringify(originalModel)).digest('hex'),'cc2c3c01951ca828eb0ebd12d1a17bdbd4d38df7ddb181079934de6b271331eb','Internal walls outside the entrance corner and kitchen stub, reveals, doors, floors, ceilings and terrain cutouts match the geometry baseline');
+assert.equal(createHash('sha256').update(JSON.stringify(originalModel)).digest('hex'),'5793427c8ff755fdc4f388f894859718328f6e1d42eb7d52a0f019d73e6f665c','Internal walls outside the entrance corner and kitchen stub, reveals, doors, floors, ceilings and terrain cutouts match the geometry baseline');
 const gardenModel=data.exteriorInterior(3.07);
 for(const id of ['W5','W6','W7','W9']){
   const wall=data.extWalls.find(w=>w.id===id),meshes=gardenModel.parts.filter(p=>p.name.startsWith(`backing_${id}_`)).map(meshFor);

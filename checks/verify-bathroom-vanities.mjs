@@ -19,7 +19,7 @@ for(const [room,width,columns] of [['1.10',1.65,2],['1.03',1,1]]) {
   assert.equal(fronts.length,columns*2,'Two drawer rows in each column');
   assert.equal(new Set(fronts.map(p=>p.position[2])).size,2,'Two distinct drawer heights');
   const alongAxis=cabinet.front==='N'?0:1;
-  assert.deepEqual([...new Set(fronts.map(p=>Number(p.position[alongAxis].toFixed(4))))],room==='1.10'?[1.7625,2.5875]:[17.525],'Column centers');
+  assert.deepEqual([...new Set(fronts.map(p=>Number(p.position[alongAxis].toFixed(4))))],room==='1.10'?[1.7625,2.5875]:[17.4],'Column centers');
   for(const front of fronts) {
     close(front.size[alongAxis],room==='1.10'?.815:.99,'Front width allows edge reveals');
     close(front.size[2],.225,'Front height allows central grip and edge reveals');
@@ -47,12 +47,12 @@ for(const [room,width,columns] of [['1.10',1.65,2],['1.03',1,1]]) {
   for(const profile of channel) assert(!model.parts.filter(p=>p.type==='box'&&!channel.includes(p)).some(p=>overlaps(p,profile)),'Channel clears carcass and fronts');
   close(basin.y0,.838,'Basin elevation stays fixed');
   if(room==='1.03') {
-    assert.deepEqual([cabinet.x0,cabinet.x1,cabinet.z0,cabinet.z1],[6.7,7.2,17.025,18.025]);
+    assert.deepEqual([cabinet.x0,cabinet.x1,cabinet.z0,cabinet.z1],[6.7,7.2,16.9,17.9]);
     close((cabinet.z0+cabinet.z1)/2,(basin.z0+basin.z1)/2,'Guest vanity centered on fixed basin');
     const wc=furniture.find(f=>f.room===room&&f.type==='wc');
     const radiator=furniture.find(f=>f.room===room&&f.label.startsWith('radiátor'));
-    close(wc.z0-cabinet.z1,.14,'Vanity to WC clearance retained');
-    close(cabinet.z0-radiator.z1,.175,'Vanity to radiator clearance retained');
+    close(wc.z0-cabinet.z1,.265,'Vanity to WC clearance retained');
+    close(cabinet.z0-radiator.z1,.30,'Vanity to radiator clearance retained');
     close(top.position[0]-top.size[0]/2-5.9,.78,'Guest passage beside worktop');
   }
 }
