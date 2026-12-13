@@ -1,19 +1,5 @@
 {
-  "aerial-se": {
-    "pos": [
-      50,
-      32,
-      48
-    ],
-    "look": [
-      20,
-      0,
-      14
-    ],
-    "fov": 45,
-    "hour": 14
-  },
-  "aerial-nw": {
+  "aerial-nw-v17": {
     "pos": [
       -8,
       26,
@@ -27,36 +13,134 @@
     "fov": 45,
     "hour": 14
   },
-  "top": {
+  "aerial-se-v11": {
     "pos": [
-      21,
-      70,
-      15.5
+      50,
+      32,
+      48
     ],
     "look": [
-      21,
+      20,
       0,
-      15.4999
+      14
     ],
-    "fov": 38,
-    "hour": 12
+    "fov": 45,
+    "hour": 14
   },
-  "north-side": {
-    "pos": [
-      27,
-      10,
-      0
+  "atrium-north-wall-v2": {
+    "eye": [
+      9.35,
+      1.9,
+      7.15
     ],
     "look": [
-      15,
-      2.4,
-      6
+      7.65,
+      0.12,
+      13.4
     ],
-    "fov": 48,
+    "fov": 60,
     "hour": 15
   },
-  "awning-closed": {"eye":[22.5,1.65,9.5],"look":[31,1,17],"fov":55,"hour":15,"awningExtended":false},
-  "pergola-garage": {
+  "atrium-steps-v7": {
+    "eye": [
+      13.5,
+      1.65,
+      17.6
+    ],
+    "look": [
+      3,
+      1.2,
+      17.6
+    ],
+    "fov": 60,
+    "hour": 16
+  },
+  "dining-steps-v9": {
+    "pos": [
+      29.4,
+      4.1,
+      17.41
+    ],
+    "look": [
+      20.58,
+      3.15,
+      17.41
+    ],
+    "fov": 53,
+    "awningExtended": false
+  },
+  "dry-wood-v3": {
+    "pos": [
+      24.45,
+      4.05,
+      20.72
+    ],
+    "look": [
+      20.58,
+      3.54,
+      20.72
+    ],
+    "fov": 52,
+    "awningExtended": false
+  },
+  "east-deck-joint-v1": {
+    "eye": [
+      25.2,
+      1.1,
+      12
+    ],
+    "look": [
+      23.58,
+      0.08,
+      16
+    ],
+    "fov": 53,
+    "hour": 12
+  },
+  "firepit-circle-v4": {
+    "pos": [
+      38.5,
+      10.5,
+      11
+    ],
+    "look": [
+      31.5,
+      2,
+      6.5
+    ],
+    "fov": 51,
+    "hour": 15
+  },
+  "fresh-wood-v2": {
+    "eye": [
+      34.4,
+      1.8,
+      8.85
+    ],
+    "look": [
+      31.5,
+      0.85,
+      2.1
+    ],
+    "fov": 58,
+    "hour": 14
+  },
+  "garage-awning-closed-v1": {
+    "eye": [
+      22.5,
+      1.65,
+      9.5
+    ],
+    "look": [
+      31,
+      1,
+      17
+    ],
+    "fov": 55,
+    "hour": 15,
+    "awningExtended": false
+  },
+  "garage-awning-open-v1": {
     "awningExtended": true,
     "eye": [
       22.5,
@@ -71,35 +155,49 @@
     "fov": 55,
     "hour": 15
   },
-  "atrium-steps": {
-    "eye": [
-      13.5,
-      1.65,
-      17.6
-    ],
-    "look": [
-      3,
-      1.2,
-      17.6
-    ],
-    "fov": 60,
-    "hour": 16
-  },
-  "southwest": {
+  "north-eye-after-v8": {
     "pos": [
-      8,
-      10,
-      20
+      24.5,
+      3.965,
+      4.8
     ],
     "look": [
-      3,
-      3.8,
-      29
+      14,
+      2.4,
+      6
     ],
-    "fov": 60,
+    "fov": 65,
     "hour": 15
   },
-  "parking-east": {
+  "north-eye-before": {
+    "pos": [
+      24.5,
+      3.965,
+      4.8
+    ],
+    "look": [
+      14,
+      2.4,
+      6
+    ],
+    "fov": 65,
+    "hour": 15
+  },
+  "north-side-v12": {
+    "pos": [
+      27,
+      10,
+      0
+    ],
+    "look": [
+      15,
+      2.4,
+      6
+    ],
+    "fov": 48,
+    "hour": 15
+  },
+  "parking-east-v6": {
     "eye": [
       40,
       1.65,
@@ -113,35 +211,60 @@
     "fov": 55,
     "hour": 15
   },
-  "east-deck-joint": {"eye":[25.2,1.1,12.0],"look":[23.58,0.08,16.0],"fov":53,"hour":12},
-  "dining-steps": {"eye":[28.7,2.0,13.2],"look":[25.05,0.58,16.3],"fov":62,"hour":14},
-  "atrium-north-wall": {"eye":[9.35,1.9,7.15],"look":[7.65,0.12,13.4],"fov":60,"hour":15},
-  "dry-wood": {"eye":[23.65,1.9,17.90],"look":[20.76,1.10,20.36],"fov":60,"hour":14},
-  "fresh-wood": {"eye":[34.4,1.8,8.85],"look":[31.5,0.85,2.1],"fov":58,"hour":14},
-  "firepit-circle": {
-    "pos": [38.5, 10.5, 11],
-    "look": [31.5, 2, 6.5],
-    "fov": 51,
-    "hour": 15
-  },
-  "sauna-walk": {
-    "pos": [11.4, 4.65, 6.85],
-    "look": [8.4, 2.92, 5.2],
+  "sauna-walk-v7": {
+    "pos": [
+      11.4,
+      4.65,
+      6.85
+    ],
+    "look": [
+      8.4,
+      2.92,
+      5.2
+    ],
     "fov": 63,
     "hour": 15
   },
-  "north-eye": {
+  "southwest-v3": {
     "pos": [
-      24.5,
-      3.965,
-      4.8
+      8,
+      10,
+      20
     ],
     "look": [
-      14,
-      2.4,
-      6
+      3,
+      3.8,
+      29
     ],
-    "fov": 65,
+    "fov": 60,
     "hour": 15
+  },
+  "terrace-walk-awning-v1": {
+    "eye": [
+      25.2,
+      1.65,
+      12.8
+    ],
+    "look": [
+      30.9,
+      1,
+      17.2
+    ],
+    "fov": 55,
+    "awningExtended": true
+  },
+  "top-v9": {
+    "pos": [
+      21,
+      70,
+      15.5
+    ],
+    "look": [
+      21,
+      0,
+      15.4999
+    ],
+    "fov": 38,
+    "hour": 12
   }
 }

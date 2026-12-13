@@ -1,0 +1,240 @@
+{
+  "bathroom-v1-main": {
+    "interior": "house",
+    "eye": [
+      1.4,
+      1.65,
+      2.95
+    ],
+    "look": [
+      2.75,
+      0.52,
+      1.56
+    ],
+    "fov": 68
+  },
+  "bathroom-v1-shower": {
+    "interior": "house",
+    "eye": [
+      2.26,
+      1.5,
+      1.3
+    ],
+    "look": [
+      0.45,
+      1.15,
+      1.09
+    ],
+    "fov": 65
+  },
+  "bedroom-v1-eye": {
+    "interior": "house",
+    "eye": [
+      9.05,
+      1.5,
+      3.8
+    ],
+    "look": [
+      7.95,
+      0.94,
+      0.55
+    ],
+    "fov": 62
+  },
+  "bedroom-v1-windowseat": {
+    "interior": "house",
+    "eye": [
+      6.1,
+      1.55,
+      2.2
+    ],
+    "look": [
+      10.35,
+      1.2,
+      2.2
+    ],
+    "fov": 52
+  },
+  "dining-v4-eye": {
+    "interior": "house",
+    "eye": [
+      5.1,
+      1.58,
+      8.2
+    ],
+    "look": [
+      9.3,
+      0.96,
+      8.2
+    ],
+    "fov": 62
+  },
+  "entrance-v1-hall": {
+    "interior": "house",
+    "eye": [
+      5.1,
+      1.5,
+      14.74
+    ],
+    "look": [
+      9.85,
+      1.33,
+      14
+    ],
+    "fov": 62
+  },
+  "gym-v4-rack": {
+    "interior": "loft",
+    "eye": [
+      6.93,
+      1.42,
+      14.52
+    ],
+    "look": [
+      6.93,
+      1.02,
+      18.75
+    ],
+    "fov": 66
+  },
+  "gym-v4-trainers": {
+    "interior": "loft",
+    "eye": [
+      6.22,
+      1.4,
+      15.95
+    ],
+    "look": [
+      8.95,
+      1,
+      17.4
+    ],
+    "fov": 68
+  },
+  "kitchen-v1-eye": {
+    "interior": "house",
+    "eye": [
+      7.45,
+      1.63,
+      8.56
+    ],
+    "look": [
+      7.6,
+      1.32,
+      4.4
+    ],
+    "fov": 64
+  },
+  "living-v1-cathedral": {
+    "interior": "house",
+    "eye": [
+      5.55,
+      1.6,
+      11.7
+    ],
+    "look": [
+      7.15,
+      4.15,
+      8.9
+    ],
+    "fov": 64
+  },
+  "living-v3-overview": {
+    "interior": "house",
+    "eye": [
+      5.1,
+      2.42,
+      9.12
+    ],
+    "look": [
+      7.9,
+      0.9,
+      11.5
+    ],
+    "fov": 66
+  },
+  "living-v3-seated": {
+    "interior": "house",
+    "eye": [
+      8.45,
+      1.12,
+      9.94
+    ],
+    "look": [
+      8.35,
+      1.05,
+      12.72
+    ],
+    "fov": 64
+  },
+  "office-v1-acoustics-door": {
+    "interior": "house",
+    "eye": [
+      4.34,
+      1.55,
+      14
+    ],
+    "look": [
+      0.5,
+      1.26,
+      14
+    ],
+    "fov": 62
+  },
+  "office-v1-acoustics-window": {
+    "interior": "house",
+    "eye": [
+      0.6,
+      1.55,
+      14
+    ],
+    "look": [
+      4.4,
+      1.3,
+      14
+    ],
+    "fov": 62
+  },
+  "office108-v1-desk": {
+    "interior": "house",
+    "eye": [
+      3.18,
+      1.52,
+      5.25
+    ],
+    "look": [
+      1.84,
+      1.15,
+      8.2
+    ],
+    "fov": 62
+  },
+  "office108-v1-sofa": {
+    "interior": "house",
+    "eye": [
+      3.55,
+      1.6,
+      6.97
+    ],
+    "look": [
+      1.01,
+      0.82,
+      5.9
+    ],
+    "fov": 82
+  },
+  "office108-v2-door": {
+    "interior": "house",
+    "eye": [
+      4.32,
+      1.55,
+      6.3
+    ],
+    "look": [
+      0.5,
+      1.25,
+      6.3
+    ],
+    "fov": 64
+  }
+}
