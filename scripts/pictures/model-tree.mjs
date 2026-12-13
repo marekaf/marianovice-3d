@@ -1,5 +1,5 @@
 import {execFileSync} from 'node:child_process';
-import {existsSync,readFileSync} from 'node:fs';
+import {existsSync,readFileSync,realpathSync} from 'node:fs';
 import {basename,resolve,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -55,8 +55,8 @@ export function renderTree(files){
 
 // A picture is painted over a render of this checkout's model, never over an earlier picture.
 export function renderInput(files,repo){
-  const pictures=resolve(repo,'pictures')+sep;
-  const final=files.find(file=>resolve(file).startsWith(pictures));
+  const pictures=resolve(realpathSync(repo),'pictures')+sep;
+  const final=files.find(file=>existsSync(file)&&realpathSync(file).startsWith(pictures));
   if(final)throw new Error(final+' is a finished picture. Render the view from the model.');
   const hash=renderTree(files);
   if(hash!==currentModelTree(repo))throw new Error('The renders come from another model than this checkout. Render the views again.');

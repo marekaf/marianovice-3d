@@ -12,9 +12,10 @@ export function checkPictures({repo,base,head='HEAD',pictures='pictures',modelRe
   const files=git(repo,'ls-tree','-rz','--name-only',head,'--',pictures).split('\0').filter(path=>IMAGE.test(path));
   const expected=modelTree(modelRepo,modelRef);
   const problems=[],stale=[];
-  let changed=null;
+  let changed=null,fork;
+  const blob=(ref,path)=>{try{return git(repo,'rev-parse','--verify','-q',ref+':'+path);}catch{return null;}};
   if(base){
-    const fork=git(repo,'merge-base',base,head);
+    fork=git(repo,'merge-base',base,head);
     changed=new Set(git(repo,'diff','-z','--name-only','--no-renames',fork,head,'--',pictures).split('\0').filter(Boolean));
     const touched=files.some(picture=>changed.has(picture)||changed.has(sidecar(picture)));
     // A push to main can change the model before a branch has incorporated it.
@@ -30,7 +31,7 @@ export function checkPictures({repo,base,head='HEAD',pictures='pictures',modelRe
     const strict=!changed||changed.has(picture)||changed.has(path);
     const report=strict?problems:stale;
     // Only a render writes a stamp, so a stamp that moved alone vouches for a picture nobody rendered.
-    if(changed?.has(path)&&!changed.has(picture)){problems.push(path+' changed and '+picture+' did not. Render the view again.');continue;}
+    if(changed?.has(path)&&blob(fork,picture)===blob(head,picture)){problems.push(path+' changed and '+picture+' did not. Render the view again.');continue;}
     let stamp;
     try{stamp=git(repo,'show',head+':'+path);}
     catch{report.push(picture+': no '+path);continue;}
