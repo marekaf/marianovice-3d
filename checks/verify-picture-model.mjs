@@ -99,6 +99,10 @@ try{
   chmodSync(join(dir,'pictures/jezírko.jpg'),0o755);
   commit(dir,{},'change only the mode of the picture');
   assert.equal(check().problems.length,1,'A mode change is not a new picture');
+  git(dir,'mv','pictures/jezírko.jpg','pictures/pond.jpg');
+  git(dir,'mv','pictures/jezírko.model','pictures/pond.model');
+  commit(dir,{},'rename the picture and its stamp');
+  assert.deepEqual(check().problems,['pictures/pond.model changed and pictures/pond.jpg did not. Render the view again.'],'A rename is not a new picture');
   git(dir,'checkout','-q','main');
   assert.deepEqual(check().problems,[]);
   const invalid=checkPictures({repo:dir});
