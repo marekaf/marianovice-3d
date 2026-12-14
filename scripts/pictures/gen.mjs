@@ -6,8 +6,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {renderTree,sidecar} from './model-tree.mjs';
+import {loadViews} from './views.mjs';
 
 const [outDir,name,renders,...promptFiles]=process.argv.slice(2);
+if(outDir==='--dry-run'&&name){
+  const views=await loadViews(name,process.argv.slice(4));
+  fs.writeFileSync(1,JSON.stringify(Object.fromEntries(views))+'\n');
+  process.exit(0);
+}
 if(!outDir||!name||!renders||!promptFiles.length){console.error('usage: gen.mjs <outdir> <name> <render.png>[,...] <prompt.txt> ...');process.exit(2);}
 const target=path.resolve(outDir,`${name}.png`);
 if(fs.existsSync(target)){console.error(`${target} exists; pick a new name`);process.exit(1);}

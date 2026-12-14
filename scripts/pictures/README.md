@@ -1,6 +1,6 @@
 # Photoreal pictures from the model
 
-Two steps. A plain render of the garden model fixes the geometry and the camera. Codex then paints a photoreal picture over it from a text prompt.
+Two steps. A plain render of the garden or interior model fixes the geometry and the camera. A text prompt guides the photoreal picture.
 
 Run `yarn install` first. The render needs Chrome; the picture step needs the `codex` CLI with a login that can use its image tool.
 
@@ -10,7 +10,9 @@ Run `yarn install` first. The render needs Chrome; the picture step needs the `c
 node scripts/pictures/render-view.mjs views.json out/ [name ...]
 ```
 
-`views.json` maps a file name to a camera. The script loads `index.html`, waits for the whole garden, and writes `out/<name>.png` at 1536 x 1024 for each view, or only for the names given.
+The files `exterior.views.json`, `interior.views.json` and `garden-architect.views.json` map each published filename without its extension to a camera. Run `node scripts/pictures/gen.mjs --dry-run scripts/pictures/interior.views.json [name ...]` to check the selected cameras without launching Chrome or generating images.
+
+Garden views use `index.html` at 1536 x 1024. Views with `interior` set to `house` or `loft` use `interior.html` at 900 x 600. Their `eye` and `look` coordinates are relative to the building origin and the selected floor. Both modes write `out/<name>.png` for each selected camera.
 
 ```json
 {
@@ -19,7 +21,7 @@ node scripts/pictures/render-view.mjs views.json out/ [name ...]
 }
 ```
 
-- `eye` is `[x, height above the ground, z]` and `look` is the point the camera faces, also with its height above the ground at that point. x and z are the `layout.js` coordinates in metres.
+- In the garden, `eye` is `[x, height above the ground, z]` and `look` is the point the camera faces, also with its height above the ground at that point. x and z are the `layout.js` coordinates in metres.
 - `pos` instead of `eye` takes an absolute `[x, y, z]`, and `look` is then absolute too.
 - `fov` is the vertical field of view in degrees (default 50), `hour` and `day` set the sun (defaults 14 and day 172).
 
