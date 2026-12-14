@@ -37,7 +37,7 @@ export function checkPictures({repo,base,head='HEAD',pictures='pictures',modelRe
     const path=sidecar(picture);
     const strict=!changed||changed.has(picture)||changed.has(path);
     const report=strict?problems:stale;
-    // Only a render writes a stamp, so an image the base already held, under any name, keeps the stamp it had there.
+    // A rename or mode change can hide a stamp change in a path-based diff.
     const image=now.get(picture);
     if(images.has(image)&&!stamped.has(image+' '+now.get(path))){problems.push(path+' changed and '+picture+' did not. Render the view again.');continue;}
     let stamp;

@@ -53,7 +53,6 @@ export function renderTree(files){
   return [...hashes][0];
 }
 
-// A picture is painted over a render of this checkout's model, never over an earlier picture.
 export function renderInput(files,repo){
   const pictures=resolve(realpathSync(repo),'pictures')+sep;
   const final=files.find(file=>existsSync(file)&&realpathSync(file).startsWith(pictures));
