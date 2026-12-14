@@ -191,7 +191,7 @@ HOUSE_INTERIOR.buildOpening = function (wall, opening, index, { doorOpen = false
     reverseSwing:['D11','D03','D02','D01'].includes(doorId),
     pocket,pocketDirection:doorId==='D08'?-1:1,
     provisional:pocket, bottomGap:key==='W27:2'?.002:.01, acousticThreshold:key==='W27:2',
-    doorModel:key==='W27:2'?'Superior M10':'Elegant Komfort M10' } : null;
+    doorModel:'Elegant Komfort M10' } : null;
   const spec = specification||HOUSE_OPENINGS[key]||fallback;
   if (!spec) return null;
   if (spec.provisional) doorOpen = false;
