@@ -9,12 +9,20 @@ const HISTORICAL='pictures/garden-architect/north-eye-before.png';
 // With a base, only pictures the branch adds or changes (image or stamp) must match the model;
 // the others are reported as stale. Without a base every picture must match.
 export function checkPictures({repo,base,head='HEAD',pictures='pictures',modelRepo=repo,modelRef=head}){
-  const files=git(repo,'ls-tree','-rz','--name-only',head,'--',pictures).split('\0').filter(path=>IMAGE.test(path));
+  const blobs=ref=>new Map(git(repo,'ls-tree','-rz',ref,'--',pictures).split('\0').filter(Boolean).map(entry=>{
+    const tab=entry.indexOf('\t');
+    return [entry.slice(tab+1),entry.slice(0,tab).split(' ')[2]];
+  }));
+  const now=blobs(head);
+  const files=[...now.keys()].filter(path=>IMAGE.test(path));
   const expected=modelTree(modelRepo,modelRef);
   const problems=[],stale=[];
   let changed=null;
+  const images=new Set(),stamped=new Set();
   if(base){
     const fork=git(repo,'merge-base',base,head);
+    const before=blobs(fork);
+    for(const [path,blob] of before)if(IMAGE.test(path)){images.add(blob);stamped.add(blob+' '+before.get(sidecar(path)));}
     changed=new Set(git(repo,'diff','-z','--name-only','--no-renames',fork,head,'--',pictures).split('\0').filter(Boolean));
     const touched=files.some(picture=>changed.has(picture)||changed.has(sidecar(picture)));
     // A push to main can change the model before a branch has incorporated it.
@@ -29,6 +37,9 @@ export function checkPictures({repo,base,head='HEAD',pictures='pictures',modelRe
     const path=sidecar(picture);
     const strict=!changed||changed.has(picture)||changed.has(path);
     const report=strict?problems:stale;
+    // A rename or mode change can hide a stamp change in a path-based diff.
+    const image=now.get(picture);
+    if(images.has(image)&&!stamped.has(image+' '+now.get(path))){problems.push(path+' changed and '+picture+' did not. Render the view again.');continue;}
     let stamp;
     try{stamp=git(repo,'show',head+':'+path);}
     catch{report.push(picture+': no '+path);continue;}

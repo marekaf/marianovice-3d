@@ -1,6 +1,6 @@
 import {execFileSync} from 'node:child_process';
-import {existsSync,readFileSync} from 'node:fs';
-import {basename} from 'node:path';
+import {existsSync,readFileSync,realpathSync} from 'node:fs';
+import {basename,resolve,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const inputs={'':['js','html','jpg'],'docs/':['js','html']};
@@ -51,6 +51,15 @@ export function renderTree(files){
   }));
   if(hashes.size!==1)throw new Error('The renders come from different model trees.');
   return [...hashes][0];
+}
+
+export function renderInput(files,repo){
+  const pictures=resolve(realpathSync(repo),'pictures')+sep;
+  const final=files.find(file=>existsSync(file)&&realpathSync(file).startsWith(pictures));
+  if(final)throw new Error(final+' is a finished picture. Render the view from the model.');
+  const hash=renderTree(files);
+  if(hash!==currentModelTree(repo))throw new Error('The renders come from another model than this checkout. Render the views again.');
+  return hash;
 }
 
 if(process.argv[1]===fileURLToPath(import.meta.url)){
