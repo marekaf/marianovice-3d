@@ -90,11 +90,13 @@ const OfficeRooms = (() => {
         const cutA = Math.max(lo, a - revealExtra), cutB = Math.min(hi, b + revealExtra);
         segment(cursor, cutA, 0, house.clearH);
         segment(cutA, cutB, 0, sill);
-        segment(cutA, cutB, sill + o.h, house.clearH);
+        const revealTop = sill + (o.reveal?.height ?? o.h);
+        segment(cutA, cutB, revealTop, house.clearH);
         if (o.reveal) {
           for (const [d0, d1] of [[depth0, o.reveal.depth0], [o.reveal.depth1, depth1]]) {
             segment(cutA, a, sill, sill + o.h, 'wallPaint', d0, d1);
             segment(b, cutB, sill, sill + o.h, 'wallPaint', d0, d1);
+            segment(cutA, cutB, sill + o.h, revealTop, 'wallPaint', d0, d1);
           }
         }
         const isWindow = wallId === 'W3' || wallId === 'W4';

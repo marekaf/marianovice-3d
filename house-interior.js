@@ -162,18 +162,18 @@ const HOUSE_OPENINGS = {
   'W8:0': { kind: 'window', width: 2, height: 1.75, sill:.395, split: .71, movingHalf: 'south', hinge: 'south', concealedHinges: true },
   'W9:0': { kind: 'window', width: 2.3, height: 1.35, split: .74, movingHalf: 'south', hinge: 'south', concealedHinges: true },
   'W9:1': { kind: 'window', width: 5.16, height: 2.27, sliding: true, movingHalf: 'north' },
-  'W22:0': { kind: 'door', width: 1, height: 2.2, leafWidth: 0.8, leafHeight: 2.1, hinge: 'north' },
-  'W26:0': { kind: 'door', width: 1, height: 2.2, leafWidth: 0.8, leafHeight: 2.1, hinge: 'north', leafInset: .05, depthOffset: 0 },
+  'W22:0': { kind: 'door', width: 1, height: 2.2, openingHeight: 2.15, leafWidth: 0.8, leafHeight: 2.1, hinge: 'north' },
+  'W26:0': { kind: 'door', width: 1, height: 2.2, openingHeight: 2.15, leafWidth: 0.8, leafHeight: 2.1, hinge: 'north', leafInset: .05, depthOffset: 0 },
   'W9:2': { kind: 'entrance', width: 1.425, height: 2.27, hinge: 'south', sidelight: 'north' },
 };
 for (const [key, spec] of Object.entries(HOUSE_OPENINGS)) {
   const [id, index] = key.split(':');
   const wall = [...HOUSE_INTERIOR.extWalls, ...HOUSE_INTERIOR.intWalls].find(w => w.id === id);
   const opening = wall.openings[Number(index)];
-  opening.h = spec.height;
+  opening.h = spec.openingHeight ?? spec.height;
   if(spec.sill!==undefined)opening.sill=spec.sill;
   const alongX=wall.b[0]-wall.a[0]>wall.b[1]-wall.a[1],cross=alongX?1:0;
-  opening.reveal = { width: spec.width,
+  opening.reveal = { width: spec.width, height: spec.height,
     depth0: spec.kind === 'window' ? wall.a[cross] : wall.a[0],
     depth1: spec.kind === 'window' ? wall.b[cross] : wall.b[0] - 0.07 };
 }
@@ -315,7 +315,7 @@ HOUSE_INTERIOR.buildOpening = function (wall, opening, index, { doorOpen = false
       leafThickness = 0.042;
       rail('jamb_north', start, start + edge, 0, spec.height, 'casing', 0.14);
       rail('jamb_south', leafEnd, end, 0, spec.height, 'casing', 0.14);
-      rail('head', leafStart, leafEnd, spec.height - 0.08, spec.height, 'casing', 0.14);
+      rail('head', leafStart, leafEnd, bottom + leafHeight + 0.003, spec.height, 'casing', 0.14);
     } else {
       // Sapeli NORMAL lining frame for rebateless leaves: a lining across the wall thickness
       // and a 65 mm casing lying on each wall face, mitred at the head. The casing projection
@@ -486,10 +486,10 @@ HOUSE_INTERIOR.exteriorInterior = function (exteriorWallHeight = this.clearH) {
       }
     }
     let cursor = 0, serial = 0;
-    const segment = (a, b, y0, y1) => {
+    const segment = (a, b, y0, y1, c0 = min[1 - axis], c1 = max[1 - axis]) => {
       const name=`backing_${wall.id}_${serial++}`,rect={
-        x0:alongX?Math.max(min[0],wall.a[0]+a):min[0],z0:alongX?min[1]:Math.max(min[1],wall.a[1]+a),y0,
-        x1:alongX?Math.min(max[0],wall.a[0]+b):max[0],z1:alongX?max[1]:Math.min(max[1],wall.a[1]+b),y1};
+        x0:alongX?Math.max(min[0],wall.a[0]+a):c0,z0:alongX?c0:Math.max(min[1],wall.a[1]+a),y0,
+        x1:alongX?Math.min(max[0],wall.a[0]+b):c1,z1:alongX?c1:Math.min(max[1],wall.a[1]+b),y1};
       if(rect.x1<=rect.x0||rect.z1<=rect.z0||y1<=y0)return;
       const cells=this.subtractWallRecesses(rect,recesses).flatMap(cell=>layers.split(this,wall,cell));
       for(const [i,cell]of cells.entries()){
@@ -497,12 +497,23 @@ HOUSE_INTERIOR.exteriorInterior = function (exteriorWallHeight = this.clearH) {
         else box(name,cell.x0,cell.z0,cell.y0,cell.x1,cell.z1,cell.y1,'wall');
       }
     };
-    for (const o of wall.openings) {
+    for (const [index, o] of wall.openings.entries()) {
       const width = o.reveal?.width || o.w, a = o.at + (o.w - width) / 2;
       segment(cursor, a, 0, height);
-      segment(a, a + width, 0, o.sill || 0);
-      segment(a, a + width, (o.sill || 0) + o.h, height);
       cursor = a + width;
+      // A door reveal stops short of the wall's far face; the rest of the thickness keeps the opening's own jambs and head.
+      if (HOUSE_OPENINGS[`${wall.id}:${index}`]?.kind === 'door') {
+        const { depth0, depth1 } = o.reveal, b = o.at + o.w;
+        segment(a, cursor, o.reveal.height, height, depth0, depth1);
+        for (const [c0, c1] of [[min[1 - axis], depth0], [depth1, max[1 - axis]]]) {
+          segment(a, o.at, 0, height, c0, c1);
+          segment(b, cursor, 0, height, c0, c1);
+          segment(o.at, b, o.h, height, c0, c1);
+        }
+        continue;
+      }
+      segment(a, cursor, 0, o.sill || 0);
+      segment(a, cursor, (o.sill || 0) + (o.reveal?.height ?? o.h), height);
     }
     segment(cursor, length, 0, height);
   }

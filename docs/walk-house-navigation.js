@@ -1,4 +1,4 @@
-import {createWalkDoors} from '../walk-doors.js?v=e80df7b1a1c5';
+import {createWalkDoors} from '../walk-doors.js?v=071b8390aed5';
 import {createWalkLevels} from '../walk-levels.js?v=78df656ee16d';
 
 export function createWalkHouseNavigation(THREE,{house,data,exteriorDoors,floorY,groundHeight,roof}) {

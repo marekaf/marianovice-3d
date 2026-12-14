@@ -32,6 +32,14 @@ for(const wall of data.extWalls){
     if(hits.length)assert(Math.abs(hits[0].distance-.1)<1e-5,'Room-side finished wall position is unchanged');
   }
 }
+for(const id of ['W22','W26']){
+  const wall=data.intWalls.find(w=>w.id===id),o=wall.openings[0],start=wall.a[1]+o.at,end=start+o.w;
+  const solid=(x,z,y)=>model.parts.some(p=>p.name.startsWith(`backing_${id}_`)&&p.type==='box'&&[x,z,y].every((v,i)=>Math.abs(v-p.position[i])<p.size[i]/2));
+  const strip=(o.reveal.depth1+wall.b[0])/2,reveal=(o.reveal.depth0+o.reveal.depth1)/2;
+  for(const z of [start-.025,end+.025])assert(solid(strip,z,1)&&!solid(reveal,z,1),`${id}: 50 mm jamb step between the 1000 mm reveal and the 900 mm opening`);
+  assert(solid(strip,start+.45,2.175)&&!solid(reveal,start+.45,2.175),`${id}: 50 mm head step between the 2200 mm reveal and the 2150 mm opening`);
+  assert(!solid(strip,start+.45,2.1),`${id}: the 900 x 2150 opening stays open through the far strip`);
+}
 const addedIds=new Set(data.extWalls.map(w=>w.id));
 for(const part of model.parts.filter(part=>addedIds.has(part.name.match(/^backing_(W\d+)_/)?.[1]))){
   const min=part.vertices?[0,1,2].map(i=>Math.min(...part.vertices.map(v=>v[i]))):part.position.map((v,i)=>v-part.size[i]/2),max=part.vertices?[0,1,2].map(i=>Math.max(...part.vertices.map(v=>v[i]))):part.position.map((v,i)=>v+part.size[i]/2);
@@ -44,7 +52,7 @@ for(const part of model.parts.filter(part=>addedIds.has(part.name.match(/^backin
 const originalParts=model.parts.filter(part=>!addedIds.has(part.name.match(/^backing_(W\d+)_/)?.[1])&&!/^backing_W(18|28)_/.test(part.name));
 const originalModel={...model,parts:originalParts};
 originalModel.materials={...model.materials};delete originalModel.materials.wallEPS;delete originalModel.materials.wallMasonry;
-assert.equal(createHash('sha256').update(JSON.stringify(originalModel)).digest('hex'),'d1bec1f96dc9d6a43465739b863d26030af2e05497a4d2221e824d98bf258694','Internal walls outside the entrance corner and kitchen stub, reveals, doors, floors, ceilings and terrain cutouts match the geometry baseline');
+assert.equal(createHash('sha256').update(JSON.stringify(originalModel)).digest('hex'),'bb5ad4f66d33fdb98b8d2496119f7f48d022e62e0c75e37c9fb544f946e3f3cb','Internal walls outside the entrance corner and kitchen stub, reveals, doors, floors, ceilings and terrain cutouts match the geometry baseline');
 const gardenModel=data.exteriorInterior(3.07);
 for(const id of ['W5','W6','W7','W9']){
   const wall=data.extWalls.find(w=>w.id===id),meshes=gardenModel.parts.filter(p=>p.name.startsWith(`backing_${id}_`)).map(meshFor);
