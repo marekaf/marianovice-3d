@@ -169,7 +169,7 @@ body.viewer-loading > :not(#viewerLoading):not(script):not(style):not(link) { vi
 <script src="tree-model.js?v=f6d3de2d16df"></script>
 <script src="planting-profiles.js?v=8cb64402df59"></script>
 <script src="cotoneaster-model.js?v=047460b27306"></script>
-<script src="selected-planting.js?v=d571bb203f6d"></script>
+<script src="selected-planting.js?v=edba0f3ad823"></script>
 <script src="planting-guide.js?v=64e2e8dcd4e7"></script>
 <script src="perennial-model.js?v=bf97f31b37d7"></script>
 <script src="seasonal-planting.js?v=73a125d14e5a"></script>
@@ -567,36 +567,6 @@ function addExtrudedPoly(verts2d, h, color, baseY) {
   return { mesh, baseY };
 }
 
-// Open structure (carport/pergola): roof + 4 posts on terrain
-function addOpenStructure(plotX, plotY, w, d, h, roofColor, postColor = 0x5a3e25, opacity = 0.55) {
-  const group = new THREE.Group();
-  const cx = plotX + w/2;
-  const cz = plotY + d/2;
-  // Roof at highest footprint corner + h; each post stretched from its local terrain to the roof
-  const roofY = Math.max(...[[0,0],[w,0],[0,d],[w,d]].map(([ox, oz]) => terrainHeight(plotX + ox, plotY + oz))) + h;
-  const roof = new THREE.Mesh(
-    new THREE.BoxGeometry(w, 0.18, d),
-    new THREE.MeshStandardMaterial({ color: roofColor, transparent: true, opacity, roughness: 0.7 })
-  );
-  roof.position.set(cx, roofY, cz);
-  roof.castShadow = true;
-  group.add(roof);
-  for (const [ox, oz] of [[0,0],[w,0],[0,d],[w,d]]) {
-    const pY = terrainHeight(plotX + ox, plotY + oz);
-    const ph = roofY - pY;
-    const post = new THREE.Mesh(
-      new THREE.BoxGeometry(0.15, ph, 0.15),
-      new THREE.MeshStandardMaterial({ color: postColor, roughness: 0.6 })
-    );
-    post.position.set(plotX + ox, pY + ph/2, plotY + oz);
-    post.castShadow = true;
-    group.add(post);
-  }
-  scene.add(group);
-  return group;
-}
-
-
 // Plastic garden storage box (bin store / tool store) — body + slightly domed overhanging lid,
 // sitting flat on terrain (base sunk to the lowest footprint corner).
 function addStorageBox(plotX, plotY, w, d, h, bodyColor = 0x41454b, lidColor = 0x4c515a) {
@@ -652,37 +622,7 @@ function addCompostBin(plotX, plotY, w, d, h = 1.0) {
   scene.add(g);
 }
 
-// Canopy material palettes — 6 jittered materials per base color to limit material count
-const canopyPalettes = new Map();
-function canopyMats(baseColor) {
-  if (!canopyPalettes.has(baseColor)) {
-    const base = new THREE.Color(baseColor);
-    canopyPalettes.set(baseColor, Array.from({ length: 6 }, () => new THREE.MeshStandardMaterial({
-      color: base.clone().offsetHSL((Math.random() - 0.5) * 0.06, (Math.random() - 0.5) * 0.2, (Math.random() - 0.5) * 0.14),
-      roughness: 0.9,
-    })));
-  }
-  return canopyPalettes.get(baseColor);
-}
-
-// ── Low-poly stylized foliage: clusters of flat-shaded icosphere "leaf blobs", layered so lower/
-// inner blobs are darker and upper/outer ones lighter (fake canopy shading). Reads as a designed
-// tree from every angle — no flat cards, no smooth pastel balloons. ──
 const icoGeo = new THREE.IcosahedronGeometry(1, 1);
-const LEAF_GREENS = [0x2f5222, 0x3d6b2c, 0x4e7d35, 0x5f9440, 0x74ad51];   // dark → light
-const foliageMatCache = new Map();
-function foliageMatFor(color) {
-  if (!foliageMatCache.has(color)) foliageMatCache.set(color,
-    new THREE.MeshStandardMaterial({ color, roughness: 0.9, flatShading: true }));
-  return foliageMatCache.get(color);
-}
-const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6b4f34, roughness: 0.9, flatShading: true });
-const flowerDotGeo = new THREE.IcosahedronGeometry(0.08, 0);
-const flowerMatCache = new Map();
-function flowerMatFor(color) {
-  if (!flowerMatCache.has(color)) flowerMatCache.set(color, new THREE.MeshStandardMaterial({ color, roughness: 0.6, flatShading: true }));
-  return flowerMatCache.get(color);
-}
 // Canopy instances share a rooted plant group so comparison scaling keeps branches and leaves together.
 function leafyMass(cx, cy, cz, radius, count, flatten, target, color = 0x5f8452) {
   leafyMass.material ||= new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.96 });

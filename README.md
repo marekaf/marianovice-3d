@@ -108,7 +108,7 @@ Run `node checks/verify-site-terrain.mjs` to compare grading with the saved brow
 
 ## Browser garden details in Blender
 
-Export the visible summer planting, pond, east deck and portal drain into a verified supplement. The source root must contain the viewer dependencies and private survey inputs. The output directory must be ignored by Git.
+Export the visible summer planting, terrace decks and portal drain into a verified supplement. The source root must contain the viewer dependencies and private survey inputs. The output directory must be ignored by Git.
 
 ```sh
 node blender/export-details.mjs --source-root /absolute/viewer/root --output blender/generated

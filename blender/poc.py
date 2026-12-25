@@ -317,33 +317,6 @@ def mat_pavers(name):
     return m
 
 
-def mat_soil_grass(name, c1, c2, rough=0.95, scale=14.0):
-    m, nt, b = new_mat(name)
-    b.inputs["Roughness"].default_value = rough
-    noise = nt.nodes.new("ShaderNodeTexNoise")
-    noise.inputs["Scale"].default_value = scale
-    mix = nt.nodes.new("ShaderNodeMix")
-    mix.data_type = "RGBA"
-    mix.inputs["A"].default_value = (*c1, 1.0)
-    mix.inputs["B"].default_value = (*c2, 1.0)
-    nt.links.new(noise.outputs["Fac"], mix.inputs["Factor"])
-    nt.links.new(mix.outputs["Result"], b.inputs["Base Color"])
-    return m
-
-
-def mat_blade(name):
-    """Grass blade with per-instance color variation via Object Info random."""
-    m, nt, b = new_mat(name)
-    b.inputs["Roughness"].default_value = 0.65
-    oi = nt.nodes.new("ShaderNodeObjectInfo")
-    ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].color = (*hexc("#3f683f"), 1.0)
-    ramp.color_ramp.elements[1].color = (*hexc("#7fb37a"), 1.0)
-    nt.links.new(oi.outputs["Random"], ramp.inputs["Fac"])
-    nt.links.new(ramp.outputs["Color"], b.inputs["Base Color"])
-    return m
-
-
 MAT = {
     "soil": mat_concrete("garden_gravel", hexc("#b3aa98"), hexc("#9b927f")),
     "meadow": mat_concrete("orchard_gravel", hexc("#b3aa98"), hexc("#9b927f")),
@@ -369,7 +342,6 @@ MAT = {
     "trunk": mat_wood("trunk", hexc("#5a4630"), hexc("#453522"), stretch=(2.0, 2.0, 0.5)),
     "fence": mat_wood("fence", hexc("#6b5844"), hexc("#54432f")),
     "manhole": mat_simple("manhole", hexc("#666666"), rough=0.5, metal=0.4),
-    "blade": mat_blade("blade"),
     "tire": mat_simple("tire", hexc("#101010"), rough=0.95),
     "cabin": mat_simple("cabin", hexc("#14171a"), rough=0.15),
     "car_blue": mat_simple("car_blue", hexc("#224488"), rough=0.35, metal=0.3),
@@ -440,10 +412,6 @@ def box_b(name, x0, x1, y0, y1, z0, z1, mat):
 def box_p(name, x0, y0s, x1, y1s, z0, z1, mat):
     """Box in plan coords (x east, y south)."""
     return box_b(name, x0, x1, -y1s, -y0s, z0, z1, mat)
-
-
-def rect_box(name, r, z0, z1, mat):
-    return box_p(name, r["x"], r["y"], r["x"] + r["w"], r["y"] + r["d"], z0, z1, mat)
 
 
 def rect_center(r):
@@ -595,32 +563,6 @@ def place_rock(name, px, py, z, size, squash=0.75):
     return ob
 
 
-def circle_pts(cx, cy, r, n=24):
-    return [(cx + r * math.cos(2 * math.pi * i / n), cy + r * math.sin(2 * math.pi * i / n))
-            for i in range(n)]
-
-
-def wedge_we(name, x0, x1, y0s, y1s, z_base, z_high, mat, high="w"):
-    """Triangular prism: flat z_base, rising to z_high at one x edge, spanning y."""
-    ya, yb = -y1s, -y0s
-    hx = x0 if high == "w" else x1
-    lx = x1 if high == "w" else x0
-    bm = bmesh.new()
-    co = [(hx, ya, z_base), (lx, ya, z_base), (hx, ya, z_high),
-          (hx, yb, z_base), (lx, yb, z_base), (hx, yb, z_high)]
-    vs = [bm.verts.new(cc) for cc in co]
-    bm.faces.new([vs[0], vs[1], vs[2]])
-    bm.faces.new([vs[5], vs[4], vs[3]])
-    bm.faces.new([vs[0], vs[3], vs[4], vs[1]])
-    bm.faces.new([vs[1], vs[4], vs[5], vs[2]])
-    bm.faces.new([vs[2], vs[5], vs[3], vs[0]])
-    bm.normal_update()
-    mesh = bpy.data.meshes.new(name)
-    bm.to_mesh(mesh)
-    bm.free()
-    return link_obj(name, mesh, mat)
-
-
 def roof_seams(prefix, x_eave, z_eave, x_ridge, z_ridge, y0s, y1s, mat, step=0.4):
     ang = math.atan2(z_ridge - z_eave, x_ridge - x_eave)
     ln = math.hypot(x_ridge - x_eave, z_ridge - z_eave)
@@ -738,7 +680,6 @@ def clip_to_plot(fn):
 
 
 PLANT_ZONES = [e for e in GARDEN["elements"] if e.get("meta", {}).get("plant")]
-pond_el = next(x for x in els["pond"]["parts"] if x["kind"] == "ellipse")
 ZONE_SHAPES = []  # (zone id, plant, fn, bbox)
 for zone in PLANT_ZONES:
     if zone["id"] == "atriumPots":
@@ -748,9 +689,9 @@ for zone in PLANT_ZONES:
             fn, bbox = rect_fn(prt)
         elif prt["kind"] == "polygon":
             fn, bbox = poly_fn(prt["points"])
-        elif prt["kind"] == "ellipse":
+        elif prt["kind"] == "ellipse" and POND:
             fn, bbox = ellipse_ring_fn((prt["cx"], prt["cy"], prt["rx"], prt["ry"]),
-                                       (pond_el["cx"], pond_el["cy"], pond_el["rx"] + 0.3, pond_el["ry"] + 0.3))
+                                       (POND[0], POND[1], POND[2] + 0.3, POND[3] + 0.3))
         else:
             continue
         ZONE_SHAPES.append((zone["id"], zone["meta"]["plant"], clip_to_plot(fn), bbox))
@@ -780,21 +721,10 @@ def grass_weight(x, y):
     return 1.0
 
 
-def grass_scale(x, y):
-    for fn, _ in MEADOW_SHAPES:
-        if fn(x, y):
-            return 1.55
-    return 1.0
-
-
 # ---------------- terrain ----------------
-GRASS_DENSITY = 340.0  # blades per m^2
-
-terrain_ob = None
 
 
 def build_terrain():
-    global terrain_ob
     bm = bmesh.new()
     vs = [bm.verts.new((p[0], -p[1], 0.0)) for p in plot]
     bm.faces.new(vs)
@@ -809,23 +739,12 @@ def build_terrain():
     mesh = bpy.data.meshes.new("terrain")
     bm.to_mesh(mesh)
     bm.free()
-    terrain_ob = link_obj("terrain", mesh, MAT["soil"])
+    link_obj("terrain", mesh, MAT["soil"])
     for poly in mesh.polygons:
         poly.use_smooth = True
     attr = mesh.attributes.new("grass_w", "FLOAT", "POINT")
     vals = [grass_weight(v.co.x, -v.co.y) for v in mesh.vertices]
     attr.data.foreach_set("value", vals)
-    attr_s = mesh.attributes.new("grass_s", "FLOAT", "POINT")
-    attr_s.data.foreach_set("value", [grass_scale(v.co.x, -v.co.y) for v in mesh.vertices])
-    area = 0.0
-    n = len(plot)
-    for i in range(n):
-        x1p, y1p = plot[i]
-        x2p, y2p = plot[(i + 1) % n]
-        area += x1p * y2p - x2p * y1p
-    area = abs(area) / 2.0
-    lawn = area * sum(vals) / len(vals)
-    print("GRASS estimate: lawn %.0f m2 -> ~%dk blades" % (lawn, lawn * GRASS_DENSITY / 1000))
 
 
 def build_surround():
@@ -841,92 +760,6 @@ def build_surround():
 
 build_terrain()
 build_surround()
-
-
-# ---------------- grass scatter (geometry nodes) ----------------
-def build_blade():
-    bm = bmesh.new()
-    w = 0.013
-    co = [(-w / 2, 0, 0), (w / 2, 0, 0),
-          (-w * 0.32, 0.012, 0.055), (w * 0.32, 0.012, 0.055), (0, 0.03, 0.105)]
-    vs = [bm.verts.new(c) for c in co]
-    bm.faces.new([vs[0], vs[1], vs[3], vs[2]])
-    bm.faces.new([vs[2], vs[3], vs[4]])
-    mesh = bpy.data.meshes.new("blade")
-    bm.to_mesh(mesh)
-    bm.free()
-    ob = link_obj("blade", mesh, MAT["blade"])
-    ob.location = (0, 0, -30)
-    ob.hide_render = True
-    return ob
-
-
-def rand_node(nt, dtype, vmin, vmax, seed):
-    n = nt.nodes.new("FunctionNodeRandomValue")
-    n.data_type = dtype
-    vecs = [sk for sk in n.inputs if sk.type == "VECTOR"]
-    flts = [sk for sk in n.inputs if sk.type == "VALUE"]
-    ints = [sk for sk in n.inputs if sk.type == "INT"]
-    if dtype == "FLOAT_VECTOR":
-        vecs[0].default_value = vmin
-        vecs[1].default_value = vmax
-    elif dtype == "FLOAT":
-        flts[0].default_value = vmin
-        flts[1].default_value = vmax
-    ints[-1].default_value = seed
-    out_type = {"FLOAT_VECTOR": "VECTOR", "FLOAT": "VALUE"}[dtype]
-    out = next(sk for sk in n.outputs if sk.type == out_type)
-    return n, out
-
-
-def build_grass(blade_ob):
-    ng = bpy.data.node_groups.new("GrassScatter", "GeometryNodeTree")
-    try:
-        ng.is_modifier = True
-    except AttributeError:
-        pass
-    ng.interface.new_socket(name="Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
-    ng.interface.new_socket(name="Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
-    n_in = ng.nodes.new("NodeGroupInput")
-    n_out = ng.nodes.new("NodeGroupOutput")
-    attr = ng.nodes.new("GeometryNodeInputNamedAttribute")
-    attr.data_type = "FLOAT"
-    attr.inputs["Name"].default_value = "grass_w"
-    mul = ng.nodes.new("ShaderNodeMath")
-    mul.operation = "MULTIPLY"
-    mul.inputs[1].default_value = GRASS_DENSITY
-    dist = ng.nodes.new("GeometryNodeDistributePointsOnFaces")
-    dist.distribute_method = "RANDOM"
-    dist.inputs["Seed"].default_value = 4
-    oinfo = ng.nodes.new("GeometryNodeObjectInfo")
-    oinfo.inputs["Object"].default_value = blade_ob
-    oinfo.inputs["As Instance"].default_value = True
-    rot_n, rot_out = rand_node(ng, "FLOAT_VECTOR", (-0.22, -0.22, 0.0), (0.22, 0.22, 6.2832), 7)
-    scl_n, scl_out = rand_node(ng, "FLOAT", 0.6, 1.15, 11)
-    sattr = ng.nodes.new("GeometryNodeInputNamedAttribute")
-    sattr.data_type = "FLOAT"
-    sattr.inputs["Name"].default_value = "grass_s"
-    smul = ng.nodes.new("ShaderNodeMath")
-    smul.operation = "MULTIPLY"
-    inst = ng.nodes.new("GeometryNodeInstanceOnPoints")
-    join = ng.nodes.new("GeometryNodeJoinGeometry")
-    lk = ng.links.new
-    lk(attr.outputs["Attribute"], mul.inputs[0])
-    lk(n_in.outputs["Geometry"], dist.inputs["Mesh"])
-    lk(mul.outputs["Value"], dist.inputs["Density"])
-    lk(dist.outputs["Points"], inst.inputs["Points"])
-    lk(oinfo.outputs["Geometry"], inst.inputs["Instance"])
-    lk(rot_out, inst.inputs["Rotation"])
-    lk(scl_out, smul.inputs[0])
-    lk(sattr.outputs["Attribute"], smul.inputs[1])
-    lk(smul.outputs["Value"], inst.inputs["Scale"])
-    lk(n_in.outputs["Geometry"], join.inputs[0])
-    lk(inst.outputs["Instances"], join.inputs[0])
-    lk(join.outputs["Geometry"], n_out.inputs["Geometry"])
-    mod = terrain_ob.modifiers.new("grass", "NODES")
-    mod.node_group = ng
-
-
 
 
 # ---------------- house ----------------
@@ -2189,7 +2022,7 @@ for _me in bpy.data.meshes:
     tri_unique += len(_me.loop_triangles)
 tri_scene = sum(len(ob.data.loop_triangles) for ob in bpy.data.objects
                 if ob.type == "MESH" and not ob.hide_render)
-print("TRIS unique %.0fk / placed %.0fk (excl. GN grass blades)" % (tri_unique / 1e3, tri_scene / 1e3))
+print("TRIS unique %.0fk / placed %.0fk" % (tri_unique / 1e3, tri_scene / 1e3))
 
 set_lighting("day")
 scene.camera = CAMS["iso"]

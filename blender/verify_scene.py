@@ -179,12 +179,13 @@ for pad in garden['siteTerrain'].get('fixedFences', {}).get('levelPads', []):
                 terrain_inverse.to_3x3() @ Vector((0, 0, -1)))
             assert hit and abs((terrain_mesh.matrix_world @ position).z-pad['level']) < 2e-5, ('Pergola ground mesh must be flat', x, z)
 if garden.get('terrainMeshBoundaries'):
-    pond= garden['siteTerrain']['pond']
-    for i in range(720):
-        angle=i*math.tau/720
-        x,z=pond['cx']+pond['rx']*math.cos(angle),pond['cz']+pond['rz']*math.sin(angle)
-        hit,position,_,_=terrain_mesh.ray_cast(terrain_inverse@Vector((x,-z,pond['edge']+1)),terrain_inverse.to_3x3()@Vector((0,0,-1)))
-        assert hit and abs((terrain_mesh.matrix_world@position).z-pond['edge'])<2e-5, ('Pond rim terrain follows its finished edge',x,z)
+    if garden['siteTerrain'].get('pond'):
+        pond = garden['siteTerrain']['pond']
+        for i in range(720):
+            angle=i*math.tau/720
+            x,z=pond['cx']+pond['rx']*math.cos(angle),pond['cz']+pond['rz']*math.sin(angle)
+            hit,position,_,_=terrain_mesh.ray_cast(terrain_inverse@Vector((x,-z,pond['edge']+1)),terrain_inverse.to_3x3()@Vector((0,0,-1)))
+            assert hit and abs((terrain_mesh.matrix_world@position).z-pond['edge'])<2e-5, ('Pond rim terrain follows its finished edge',x,z)
     lawn=next(p for p in garden['siteTerrain']['regionalGrades'] if p['id']=='north-lawn')
     garage_rect=next(p for p in elements['garage']['parts'] if p['kind']=='rect')
     for ix in range(math.ceil((lawn['x1']-house[2])/.1)):
