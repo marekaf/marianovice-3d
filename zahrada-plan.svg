@@ -2357,24 +2357,6 @@
     <text x="817.2" y="493.2" class="strana" transform="rotate(82, 817.2, 493.2)">↔ 12.01 m</text>
     <text x="384.3" y="610.2" class="strana">↔ 42.28 m (jih)</text>
     <text x="-48.6" y="277.92" class="strana" transform="rotate(-90, -48.6, 277.92)">↔ 30.36 m (západ)</text>
-    <g stroke="#b22" stroke-width="0.6" fill="#b22">
-      <line x1="189" y1="0" x2="189" y2="129.06" stroke-dasharray="3,2"/>
-      <line x1="186" y1="0" x2="192" y2="0" stroke-width="1"/>
-      <line x1="186" y1="129.06" x2="192" y2="129.06" stroke-width="1"/>
-      <text x="194.94" y="68.04" font-size="9" font-style="italic" stroke="none" text-anchor="start">7.18 m</text>
-      <line x1="18" y1="482.04" x2="189" y2="475.92" stroke-dasharray="3,2"/>
-      <line x1="18.11" y1="485.04" x2="17.89" y2="479.04" stroke-width="1"/>
-      <line x1="189.11" y1="478.92" x2="188.89" y2="472.92" stroke-width="1"/>
-      <text x="102.96" y="471.06" font-size="9" font-style="italic" stroke="none" text-anchor="middle">10.48 m</text>
-      <line x1="189" y1="475.92" x2="178.02" y2="565.92" stroke-dasharray="3,2"/>
-      <line x1="186.02" y1="475.56" x2="191.98" y2="476.28" stroke-width="1"/>
-      <line x1="175.04" y1="565.56" x2="181" y2="566.28" stroke-width="1"/>
-      <text x="199.98" y="525.06" font-size="9" font-style="italic" stroke="none" text-anchor="start">5.05 m</text>
-      <line x1="626.04" y1="349.02" x2="793.98" y2="349.02" stroke-dasharray="3,2"/>
-      <line x1="626.04" y1="352.02" x2="626.04" y2="346.02" stroke-width="1"/>
-      <line x1="793.98" y1="352.02" x2="793.98" y2="346.02" stroke-width="1"/>
-      <text x="709.92" y="345.06" font-size="9" font-style="italic" stroke="none" text-anchor="middle">9.35 m</text>
-    </g>
     <g class="el" data-id="northGravelDrifts"><title>North gravel perennials</title>
       <rect x="194.4" y="54" width="180" height="25.2" fill="#b7b09c" opacity="0.4"/>
     </g>
@@ -2658,6 +2640,24 @@
       <circle cx="162" cy="486" r="1.26" fill="#8a6a1a"/>
       <circle cx="622.8" cy="223.2" r="3.96" fill="#ffd54a" stroke="#8a6a1a" stroke-width="0.8"/>
       <circle cx="622.8" cy="223.2" r="1.26" fill="#8a6a1a"/>
+    </g>
+    <g pointer-events="none" stroke="#b22" stroke-width="0.6" fill="#b22">
+      <line x1="189" y1="0" x2="189" y2="129.06" stroke-dasharray="3,2"/>
+      <line x1="186" y1="0" x2="192" y2="0" stroke-width="1"/>
+      <line x1="186" y1="129.06" x2="192" y2="129.06" stroke-width="1"/>
+      <text x="194.94" y="68.04" font-size="9" font-style="italic" paint-order="stroke" stroke="white" stroke-width="2" text-anchor="start">7.18 m</text>
+      <line x1="0.54" y1="491.04" x2="188.64" y2="475.74" stroke-dasharray="3,2"/>
+      <line x1="0.78" y1="494.03" x2="0.3" y2="488.05" stroke-width="1"/>
+      <line x1="188.88" y1="478.73" x2="188.4" y2="472.75" stroke-width="1"/>
+      <text x="102.96" y="471.06" font-size="9" font-style="italic" paint-order="stroke" stroke="white" stroke-width="2" text-anchor="middle">10.48 m</text>
+      <line x1="189" y1="475.92" x2="178.02" y2="565.92" stroke-dasharray="3,2"/>
+      <line x1="186.02" y1="475.56" x2="191.98" y2="476.28" stroke-width="1"/>
+      <line x1="175.04" y1="565.56" x2="181" y2="566.28" stroke-width="1"/>
+      <text x="199.98" y="525.06" font-size="9" font-style="italic" paint-order="stroke" stroke="white" stroke-width="2" text-anchor="start">5.05 m</text>
+      <line x1="614.34" y1="348.84" x2="781.92" y2="335.16" stroke-dasharray="3,2"/>
+      <line x1="614.58" y1="351.83" x2="614.1" y2="345.85" stroke-width="1"/>
+      <line x1="782.16" y1="338.15" x2="781.68" y2="332.17" stroke-width="1"/>
+      <text x="742.5" y="323.1" font-size="9" font-style="italic" paint-order="stroke" stroke="white" stroke-width="2" text-anchor="middle">9.35 m</text>
     </g>
 <path d="M5.4,550.26L5.2,547.74" fill="none" stroke="white" stroke-width="4"/><path data-zone-boundary="I" d="M5.4,550.26L5.2,547.74" fill="none" stroke="#9a9381" stroke-width="2.1"/>
 <path d="M5.2,547.74L5.1,546.61" fill="none" stroke="white" stroke-width="4"/><path data-zone-boundary="I" d="M5.2,547.74L5.1,546.61" fill="none" stroke="#9a9381" stroke-width="2.1"/>

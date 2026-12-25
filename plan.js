@@ -91,22 +91,6 @@
       out.push(`    <text x="${px(sl.at[0])}" y="${px(sl.at[1])}" class="strana"${t}>${esc(sl.text)}</text>`);
     }
 
-    out.push(`    <g stroke="#b22" stroke-width="0.6" fill="#b22">`);
-    for (const sb of garden.setbacks) {
-      const [x1, y1] = [px(sb.from[0]), px(sb.from[1])];
-      const [x2, y2] = [px(sb.to[0]), px(sb.to[1])];
-      const len = Math.hypot(x2 - x1, y2 - y1) || 1;
-      const tick = 3;
-      const nx = (-(y2 - y1) / len) * tick;
-      const ny = ((x2 - x1) / len) * tick;
-      out.push(`      <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-dasharray="3,2"/>`);
-      for (const [ex, ey] of [[x1, y1], [x2, y2]]) {
-        out.push(`      <line x1="${r2(ex + nx)}" y1="${r2(ey + ny)}" x2="${r2(ex - nx)}" y2="${r2(ey - ny)}" stroke-width="1"/>`);
-      }
-      out.push(`      <text x="${px(sb.at[0])}" y="${px(sb.at[1])}" font-size="9" font-style="italic" stroke="none" text-anchor="${sb.anchor || "start"}">${esc(sb.label)}</text>`);
-    }
-    out.push(`    </g>`);
-
     const renderElement = el => {
       out.push(`    <g class="el" data-id="${esc(el.id)}"><title>${esc(el.name)}</title>`);
       for (const p of el.parts) {
@@ -121,6 +105,23 @@
       out.push(`<polyline data-route="${esc(route.id)}" points="${points}" fill="none" stroke="#c8bea5" stroke-width="${px(route.width)}" stroke-linecap="round" stroke-linejoin="round"><title>${esc(routeName)}</title></polyline>`);
     }
     garden.elements.filter(el=>!el.meta?.plant).forEach(renderElement);
+
+    out.push(`    <g pointer-events="none" stroke="#b22" stroke-width="0.6" fill="#b22">`);
+    for (const sb of garden.setbacks) {
+      const [x1, y1] = [px(sb.from[0]), px(sb.from[1])];
+      const [x2, y2] = [px(sb.to[0]), px(sb.to[1])];
+      const len = Math.hypot(x2 - x1, y2 - y1) || 1;
+      const tick = 3;
+      const nx = (-(y2 - y1) / len) * tick;
+      const ny = ((x2 - x1) / len) * tick;
+      out.push(`      <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-dasharray="3,2"/>`);
+      for (const [ex, ey] of [[x1, y1], [x2, y2]]) {
+        out.push(`      <line x1="${r2(ex + nx)}" y1="${r2(ey + ny)}" x2="${r2(ex - nx)}" y2="${r2(ey - ny)}" stroke-width="1"/>`);
+      }
+      out.push(`      <text x="${px(sb.at[0])}" y="${px(sb.at[1])}" font-size="9" font-style="italic" paint-order="stroke" stroke="white" stroke-width="2" text-anchor="${sb.anchor || "start"}">${esc(sb.label)}</text>`);
+    }
+    out.push(`    </g>`);
+
     for(const zone of presentation.boundaryOrder(grading.zones))for(const [a,b] of zone.boundaries??[])out.push(`<path d="M${px(a[0])},${px(a[1])}L${px(b[0])},${px(b[1])}" fill="none" stroke="white" stroke-width="4"/><path data-zone-boundary="${zone.id}" d="M${px(a[0])},${px(a[1])}L${px(b[0])},${px(b[1])}" fill="none" stroke="${presentation.colorFor(zone)}" stroke-width="2.1"/>`);
     for(const dim of grading.dimensions.filter(d=>d.from&&d.to)) {
       const [x1,y1]=dim.from.map(px),[x2,y2]=dim.to.map(px);
