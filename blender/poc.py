@@ -1087,18 +1087,18 @@ def window(name, axis, wall, out_sign, along_c, width, sill, height, door=False)
     layer(name + "_fT", 0.02, 0.11, a0, a1, z1 - fw, z1, MAT["frame"])
 
 
-window("w_kitchen", "x", 20.58, +1, 12.9, 2.3, 0.9, 1.35)
+window("w_kitchen", "x", 20.58, +1, 12.9, 2.3, 0.88, 1.35)
 window("w_portal", "x", 20.58, +1, 16.78, 5.16, 0.05, 2.27)
-window("w_bedroom", "x", 21.28, +1, 9.5, 2.0, 0.8, 1.75)
+window("w_bedroom", "x", 21.28, +1, 9.38, 2.0, 0.395, 1.75)
 window("w_north", "y", 7.18, -1, 15.88, 0.9, 0.3, 2.27)
 window("w_west1", "x", 10.48, -1, 10.5, 1.6, 0.05, 2.27)   # offices, floor-level (0 step)
 window("w_west2", "x", 10.48, -1, 13.5, 1.6, 0.05, 2.27)
 window("w_west3", "x", 10.48, -1, 22.0, 1.25, 0.05, 2.27)  # guest + bathroom, floor-level
 window("w_west4", "x", 10.48, -1, 24.5, 1.25, 0.05, 2.27)
-window("w_livingportal", "x", 14.78, -1, 17.55, 2.5, 0.05, 2.27)  # onto the atrium, floor-level (0 step)
+window("w_livingportal", "x", 14.93, -1, 17.55, 3.25, 0.0, 2.27)  # onto the atrium, floor-level (0 step)
 window("w_south1", "y", 26.43, +1, 16.05, 0.9, 0.9, 1.25)
 window("w_south2", "y", 26.43, +1, 19.3, 0.9, 0.9, 1.25)
-window("w_door", "x", 21.28, +1, 23.31, 1.42, 0.0, 2.15, door=True)
+window("w_door", "x", 20.58, +1, 21.84, 1.425, 0.0, 2.27, door=True)
 # HS2 east portal split: central vertical mullion + a handle on the north half
 box_p("hs_mull", 20.58, 16.72, 20.69, 16.84, ft + 0.05, ft + 0.05 + 2.27, MAT["frame"])
 box_p("hs_handle", 20.66, 16.38, 20.70, 16.42, ft + 0.89, ft + 1.21, MAT["frame"])
