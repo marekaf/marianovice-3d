@@ -2022,7 +2022,7 @@ for _me in bpy.data.meshes:
     tri_unique += len(_me.loop_triangles)
 tri_scene = sum(len(ob.data.loop_triangles) for ob in bpy.data.objects
                 if ob.type == "MESH" and not ob.hide_render)
-print("TRIS unique %.0fk / placed %.0fk (excl. GN grass blades)" % (tri_unique / 1e3, tri_scene / 1e3))
+print("TRIS unique %.0fk / placed %.0fk" % (tri_unique / 1e3, tri_scene / 1e3))
 
 set_lighting("day")
 scene.camera = CAMS["iso"]
