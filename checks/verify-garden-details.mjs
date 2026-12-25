@@ -49,8 +49,8 @@ try{
   const {site}=GradingSite.create({garden:GARDEN,terrain:TERRAIN});
   const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
   writeFileSync(join(directory,'source.js'),'source');writeFileSync(join(directory,'part.glb'),'geometry');
-  const categories=Object.fromEntries(['planting','pond','deck_0','drain'].map(name=>[name,{meshes:[name]}]));
-  const metadata={formatVersion:1,roundtrip:'passed',units:'metres',upAxis:'Y',sourceOrigin:[0,0,0],assets:[{file:'part.glb',sha256:hash('geometry'),meshes:4}],meshes:4,categories,
+  const categories=Object.fromEntries(['planting','deck_0','drain'].map(name=>[name,{meshes:[name]}]));
+  const metadata={formatVersion:1,roundtrip:'passed',units:'metres',upAxis:'Y',sourceOrigin:[0,0,0],assets:[{file:'part.glb',sha256:hash('geometry'),meshes:3}],meshes:3,categories,
     sources:{viewer:{fileHashes:{'/source.js':hash('source')}},tooling:{fileHashes:{'/source.js':hash('source')}}},layout:GARDEN,terrain:site.spec,
     treeAnchors:[{cx:0,cy:0}],controlPoints:[{position:[0,site.height(0,0),0],ground:site.height(0,0)}]};
   writeFileSync(join(directory,'manifest.json'),JSON.stringify(metadata));writeFileSync(join(directory,'garden.json'),JSON.stringify({...GARDEN,siteTerrain:site.spec}));

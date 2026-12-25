@@ -15,7 +15,8 @@ for obj in list(bpy.data.objects):
 data, objects = import_details(manifest, garden, source_root)
 assert not any(obj.name in {'terrain', 'driveway', 'house_walls'} for obj in objects)
 assert data['coverage']['planting']['instances'] > 0
-assert data['coverage']['pond']['instances'] > 0
+if garden['siteTerrain'].get('pond'):
+    assert data['coverage']['pond']['instances'] > 0
 assert data['coverage']['drain']['instances'] > 0
 bpy.ops.wm.save_as_mainfile(filepath=str(Path(output).resolve()))
 bpy.ops.wm.open_mainfile(filepath=str(Path(output).resolve()))

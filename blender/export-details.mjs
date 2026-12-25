@@ -18,7 +18,7 @@ const inputs=await createExportInputs({sourceRoot:values['source-root'],toolRoot
 await mkdir(output,{recursive:true});
 const assetsDir=await mkdtemp(resolve(output,'assets-'));
 const marker='ViewerLoading.finish();';
-const injection='window.gardenDetailSource={THREE,scene,GARDEN,siteTerrain,treesGroup,pondModel,portalDrainGroup,perennialPlants,PerennialModel,seasonalPlanting,overlapsStructureAccess};';
+const injection='window.gardenDetailSource={THREE,scene,GARDEN,siteTerrain,treesGroup,portalDrainGroup,perennialPlants,PerennialModel,seasonalPlanting,overlapsStructureAccess};';
 const errors=[];
 const server=createServer(async(req,res)=>{
   try{
@@ -36,7 +36,7 @@ const server=createServer(async(req,res)=>{
 await new Promise(done=>server.listen(0,'127.0.0.1',done));
 let browser;
 try{
-  const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
+  const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright-core');
   browser=await chromium.launch({channel:'chrome',headless:true});
   const page=await browser.newPage({acceptDownloads:true,viewport:{width:1280,height:900}});
   page.on('pageerror',error=>errors.push(error.message));
@@ -53,7 +53,7 @@ try{
     for(const plant of s.perennialPlants)s.PerennialModel.update(plant,7);
     const decks=s.scene.children.filter(object=>object.name==='terrace-decks');
     if(!decks.length)throw new Error('Terrace decks are missing');
-    const roots=[{name:'planting',object:s.treesGroup},{name:'pond',object:s.pondModel.group},
+    const roots=[{name:'planting',object:s.treesGroup},
       ...decks.map((object,i)=>({name:`deck_${i}`,object})),{name:'drain',object:s.portalDrainGroup}];
     for(const root of roots)if(!root.object?.visible)throw new Error('Missing or hidden detail root '+root.name);
     const boundsOf=object=>{const b=new THREE.Box3().setFromObject(object);return{min:b.min.toArray(),max:b.max.toArray()};};
@@ -92,7 +92,7 @@ try{
       console.log('Garden details '+JSON.stringify({stage:'asset-saved',file,time:Date.now()}));
     }
     return {...exported.manifest,categories,controlPoints,treeAnchors,layout:s.GARDEN,terrain:s.siteTerrain.spec,
-      waterLevel:s.pondModel.waterLevel,season:'summer',planting:'established',bounds,roundtrip:'passed',assets,bytes:assets.reduce((sum,a)=>sum+a.bytes,0)};
+      season:'summer',planting:'established',bounds,roundtrip:'passed',assets,bytes:assets.reduce((sum,a)=>sum+a.bytes,0)};
   });
   assert.deepEqual(errors,[]);
   inputs.recordFile({owner:'tooling',pathname:'/blender/export-details.mjs'},await readFile(fileURLToPath(import.meta.url)));
