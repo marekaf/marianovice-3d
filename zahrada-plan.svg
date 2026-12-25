@@ -2657,7 +2657,7 @@
       <line x1="614.34" y1="348.84" x2="781.92" y2="335.16" stroke-dasharray="3,2"/>
       <line x1="614.58" y1="351.83" x2="614.1" y2="345.85" stroke-width="1"/>
       <line x1="782.16" y1="338.15" x2="781.68" y2="332.17" stroke-width="1"/>
-      <text x="742.5" y="323.1" font-size="9" font-style="italic" paint-order="stroke" stroke="white" stroke-width="2" text-anchor="middle">9.35 m</text>
+      <text x="716.4" y="362.7" font-size="9" font-style="italic" paint-order="stroke" stroke="white" stroke-width="2" text-anchor="middle">9.35 m</text>
     </g>
 <path d="M5.4,550.26L5.2,547.74" fill="none" stroke="white" stroke-width="4"/><path data-zone-boundary="I" d="M5.4,550.26L5.2,547.74" fill="none" stroke="#9a9381" stroke-width="2.1"/>
 <path d="M5.2,547.74L5.1,546.61" fill="none" stroke="white" stroke-width="4"/><path data-zone-boundary="I" d="M5.2,547.74L5.1,546.61" fill="none" stroke="#9a9381" stroke-width="2.1"/>

@@ -507,7 +507,7 @@ function setbackFoot([x,y], [ax,ay], [bx,by]) {
     { from: [10.5, 0], to: [10.5, 7.17], label: "7.18 m", at: [10.83, 3.78], anchor: "start" },
     { from: setbackFoot(houseCorner, sw, nw), to: houseCorner, label: "10.48 m", at: [5.72, 26.17], anchor: "middle" },
     { from: [10.5, 26.44], to: [9.89, 31.44], label: "5.05 m", at: [11.11, 29.17], anchor: "start" },
-    { from: garageCorner, to: setbackFoot(garageCorner, ne, east), label: "9.35 m", at: [41.25, 17.95], anchor: "middle" }
+    { from: garageCorner, to: setbackFoot(garageCorner, ne, east), label: "9.35 m", at: [39.8, 20.15], anchor: "middle" }
   ];
 }
 
