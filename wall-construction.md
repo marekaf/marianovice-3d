@@ -11,10 +11,9 @@ The geometry preserves the existing wall boundaries, room sizes,
 window frames and door openings. It is a design visualization, not a survey of
 the completed wall assembly.
 
-The south atrium return W6 retains its existing 460 mm envelope. Its split is
-200 mm EPS and a 260 mm nominal core region, not a claim that 260 mm bricks
-were specified. This unreconciled coordinate difference is preserved rather
-than moving the office wall to force a uniform 450 mm total.
+The west side of floor plan D.1.1b_101 reads 8750 + 3250 + 7250 = 19250 mm.
+The south atrium return W6 starts 12000 mm from the north edge and ends
+at 12450 mm.
 
 ## Dimensional basis
 

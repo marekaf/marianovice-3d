@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {prepareLoftRoofData,attachLoftRoofWindows} from '../docs/loft-roof-windows.js';
 const require=createRequire(import.meta.url),{HOUSE_LOFT}=require('../house-interior.js');
 const {HouseRoof}=require('../house-roof.js'),RoofWindows=require('../docs/house-roof-windows.js');
-const roof=HouseRoof.describe({bbox:[0,0,10.8,19.25],atrium:[0,8.75,4.45,11.99],gable:[3.2,10.8]});
+const roof=HouseRoof.describe({bbox:[0,0,10.8,19.25],atrium:[0,8.75,4.45,12.00],gable:[3.2,10.8]});
 const windows=RoofWindows.build({gable:[3.2,10.8],ridgeY:7.15,eaveY:2.9,windows:[
   {side:'e',z:17.58,width:.78,height:1.4},{side:'e',z:13.6,width:.78,height:1.4},{side:'w',z:13.6,width:.78,height:1.4}]});
 const before=JSON.stringify(HOUSE_LOFT),windowBefore=JSON.stringify(windows);

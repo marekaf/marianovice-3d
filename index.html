@@ -157,7 +157,7 @@ body.viewer-loading > :not(#viewerLoading):not(script):not(style):not(link) { vi
 <script src="terrain.js?v=f11b9d65254d"></script>
 <script src="layout.js?v=ac1123c8caee"></script>
 <script src="garden-route-model.js?v=2dbe46a9d7aa"></script>
-<script src="house-wall-layers.js?v=6f5a07b8c6d3"></script>
+<script src="house-wall-layers.js?v=8eb535c114e6"></script>
 <script src="interiors3d.js?v=d5e1a41d331e"></script>
 <script src="vehicle-model.js?v=839682f7868b"></script>
 <script src="exterior-furniture-model.js?v=f26cc5549973"></script>
@@ -227,7 +227,7 @@ import { buildWalkingDoor, createWalkDoors } from './walk-doors.js?v=071b8390aed
 await ViewerLoading.stage('Reading the house and garden drawings…');
 await new Promise(resolve => {
   const script = document.createElement('script');
-  script.src = './house-interior.js?v=a0b611fe9119';
+  script.src = './house-interior.js?v=4f414189daff';
   script.dataset.loadingOptional='true';
   script.onload = script.onerror = resolve;
   document.head.appendChild(script);
