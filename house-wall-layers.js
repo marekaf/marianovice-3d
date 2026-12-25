@@ -1,6 +1,6 @@
 const HouseWallLayers=(()=>{
   const basis={masonry:.25,eps:.20,actualMasonrySubstitution:.24,
-    note:'Typical nominal section: clay-coloured 250mm masonry + grey 200mm EPS. Existing widths are preserved: the south atrium return W6 is 460mm, with a 260mm nominal core region. Neither this coordinate difference nor the 240mm brick substitution is reconciled with finished dimensions. Paint and tiles are surface finishes, not dimensioned plaster layers. Narrow portal returns, gables, plinth and garage are not detailed.'};
+    note:'Typical nominal section: clay-coloured 250mm masonry + grey 200mm EPS. The 240mm brick substitution does not change model dimensions. Paint and tiles are surface finishes, not dimensioned plaster layers. Narrow portal returns, gables, plinth and garage are not detailed.'};
   const materials={wallEPS:{color:'#c9ccca',roughness:.96},wallMasonry:{color:'#bd9680',roughness:.95}};
   const faces={W1:'N',W2:'S',W3:'W',W4:'W',W5:'S',W6:'N',W8:'E',W9:'E',W10:'E'};
   function mapped(data,wall){return data.wallLayerModel==='project250-200'&&!!faces[wall.id]&&data.extWalls.some(w=>w.id===wall.id)&&!wall.profile;}

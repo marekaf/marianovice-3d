@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import * as THREE from 'three';
-const require=createRequire(import.meta.url),{HOUSE_INTERIOR:data}=require('../house-interior.js');
+const require=createRequire(import.meta.url),{HOUSE_INTERIOR:data,HOUSE_LOFT}=require('../house-interior.js');
 const {HouseWallLayers}=require('../house-wall-layers.js');
 const wall=data.extWalls.find(w=>w.id==='W1');
 const cells=HouseWallLayers.split(data,wall,{x0:1,x1:2,z0:0,z1:.45,y0:0,y1:2.52});
@@ -10,9 +10,18 @@ const eps=cells.find(c=>c.layer==='eps'),masonry=cells.find(c=>c.layer==='masonr
 assert.equal(eps.z0,0);assert.equal(eps.z1,.2);
 assert.equal(masonry.z0,.2);assert.equal(masonry.z1,.45);
 const returnWall=data.extWalls.find(w=>w.id==='W6');
-const returnCells=HouseWallLayers.split(data,returnWall,{x0:1,x1:2,z0:11.99,z1:12.45,y0:0,y1:2.52});
+const atrium=require('../layout.js').GARDEN.elements.find(e=>e.id==='house').meta.atrium;
+assert.equal(atrium[3]-atrium[1],3.25);
+const southZ=atrium[3]-data.originPlot.z;
+assert.equal(returnWall.a[1],southZ);
+assert.equal(data.extWalls.find(w=>w.id==='W4').a[1],southZ);
+for(const floor of [data,HOUSE_LOFT]){
+  assert(floor.outline.some(([x,z])=>x===0&&z===southZ));
+  assert(floor.outline.some(([x,z])=>x===4.45&&z===southZ));
+}
+const returnCells=HouseWallLayers.split(data,returnWall,{x0:1,x1:2,z0:returnWall.a[1],z1:returnWall.b[1],y0:0,y1:2.52});
 const returnCore=returnCells.find(c=>c.layer==='masonry');
-assert(Math.abs(returnCore.z1-returnCore.z0-.26)<1e-9,'The nonstandard atrium envelope is preserved, not forced to the typical 250 mm core');
+assert(Math.abs(returnCore.z1-returnCore.z0-.25)<1e-9,'W6 has a 250 mm masonry core');
 for(const [id,point,layer]of[['W1',[.1,.3],'eps'],['W1',[10.7,.3],'eps'],['W1',[.3,.3],'masonry'],
   ['W2',[.1,19],'eps'],['W2',[10.7,19],'eps'],['W2',[.3,19],'masonry'],['W5',[2,8.65],'eps'],['W6',[2,12.09],'eps']]){
   const w=data.extWalls.find(w=>w.id===id),pieces=HouseWallLayers.split(data,w,{x0:w.a[0],x1:w.b[0],z0:w.a[1],z1:w.b[1],y0:0,y1:2.52});

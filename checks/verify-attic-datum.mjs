@@ -37,7 +37,7 @@ assert(Math.abs(windowBounds.min.y-3.87)<1e-6 && Math.abs(windowBounds.max.y-4.8
 assert(Math.abs(windowBounds.max.x-windowBounds.min.x-.75)<1e-6, 'Gable window retains its 750 mm width');
 const separate = loft.buildOpening(loft.extWalls.find(wall=>wall.id==='P1'));
 assert(Math.abs(separate.opening.sill+loft.floorY-3.87)<1e-6, 'Standalone loft and garden use the same absolute O7 sill');
-const roof = HouseRoof.describe({ bbox:[0,0,10.8,19.25], atrium:[0,8.75,4.45,11.99], gable:[3.2,10.8] });
+const roof = HouseRoof.describe({ bbox:[0,0,10.8,19.25], atrium:[0,8.75,4.45,12.00], gable:[3.2,10.8] });
 const prepared = prepareLoftRoofData(loft, roof, { parts:[], cutouts:[], materials:{}, lights:[], floorHeight:0 });
 const view = { ceiling:new THREE.Group() };
 const lining = attachLoftRoofWindows(THREE, view, prepared, { buildModel });
